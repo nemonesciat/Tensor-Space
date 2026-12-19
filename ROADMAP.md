@@ -33,6 +33,18 @@ These are proposed milestones. Each ends with a demonstration a reader can repro
 
 Stages 2 and 3 establish the common representation. Stage 6 can begin with the current replay files. Differential and geometric work can proceed independently once types and conventions are fixed. Formal correspondence starts with a small target before extending the rule set.
 
+## Lean as an input language
+
+The first bridge is working in **Proofs → Lean reader**. Two inputs serve different purposes. An offline source outline lets a reader locate a theorem and common tactics in a .lean file. The [Lean exporter](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/Export.lean) runs inside a trusted project. It extracts an elaborated statement, types, reported axioms and a subset of referenced theorems. The app draws the explicit application tree of the conclusion. The bundled [ATG.gen_tensor](gen_tensor.json) has a hand-authored display of repeated exponents. This is the start of stage 7.
+
+Next, use these three tests to guide the bridge.
+
+1. **Same symbol, different meaning.** Register visual interpretations by resolved declaration name, type and project revision. A list product, a matrix Kronecker product and a tensor product of modules need distinct diagrams. Unknown constants stay as labelled expressions.
+2. **One proof, several readings.** Capture Lean elaboration information for source ranges and goals before and after each tactic. Keep proof-term dependencies separate. Let a reader collapse induction, expand just its step and follow a selected symbol back into the source. Test on ATG.gen_tensor and ATG.gen_power, including local hypotheses that are absent from the global declaration list.
+3. **Round trip.** Let a student propose one rewrite. Generate a Lean snippet with a named lemma and its arguments, and require a fresh check against pinned imports before recording formal success. Reject a changed type or an unresolved placeholder. Never execute an imported file in the viewer.
+
+The initial reader accepts at most 512 KiB per file. The structured format is lean.statement/1. Keep exported trees shallow and expose truncation. The source outline is heuristic. Nested syntax, macros, notation and tactic state require Lean itself.
+
 ## The proof surface
 
 For the next iteration, place the diagram and conventional notation side by side. Under them, give each line a short justification. A selected index should illuminate its occurrences in both views. A fold should hide a subargument while keeping its inputs, output and hypotheses on screen. A proof may contain a picture, a calculation and a formal lemma. Label each item separately.

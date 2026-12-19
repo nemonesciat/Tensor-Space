@@ -1,3 +1,4 @@
+import { leanReader } from './lean-ui.ts'
 import { exampleSheet, replay, rings, type Sheet } from './diagonal.ts'
 const $ = (id: string) => document.getElementById(id)!
 const indices = (n: number) => [Math.floor((n - 1) / 3) + 1, ((n - 1) % 3) + 1]
@@ -17,6 +18,7 @@ function diagram(g: number[], ordered: boolean) {
   return `<svg viewBox="0 0 480 134" role="img" aria-label="Contributions with identical variable products" fill="#ecf3ff">${term(i, j, g.length === 1 ? 120 : 0, false)}${g.length === 2 ? '<text x="234" y="76" font-size="25">+</text>' + term(j, i, 240, true) : ''}</svg>`
 }
 export function desk() {
+  leanReader()
   let sheet = exampleSheet(),
     focus = 2
   const body = $('proofBody'),

@@ -1,14 +1,29 @@
 <div id="studio" hidden>
-  <div class="curveflex">
-    <div class="grow">
-      <label>Proof desk &nbsp; / &nbsp; 01 &nbsp; / &nbsp; bilinear forms</label>
-      <h2>What did the diagonal lose?</h2>
-    </div>
-    <button id="restartProof">Example</button><button id="importProof">Replay file</button
-    ><input id="proofFile" type="file" accept=".json" hidden /><button id="exportProof">
-      Export proof
-    </button>
+  <div class="curveflex" style="margin-bottom: 18px">
+    <button id="bilinearMode" class="on">Bilinear forms</button
+    ><button id="leanMode">Lean reader</button>
   </div>
-  <p id="proofNotice" role="status"></p>
-  <div id="proofBody"></div>
+  <div id="leanDesk" hidden>
+    <div class="curveflex">
+      <h2 class="grow">From Lean to a diagram</h2>
+      <button id="leanExample">ATG.gen_tensor</button
+      ><button id="leanOpen">Open .lean or JSON</button
+      ><input type="file" accept=".lean,.json" id="leanFile" hidden />
+    </div>
+    <div id="leanResult" class="sheet"></div>
+  </div>
+  <div id="bilinearDesk">
+    <div class="curveflex">
+      <div class="grow">
+        <label>Proof desk &nbsp; / &nbsp; 01 &nbsp; / &nbsp; bilinear forms</label>
+        <h2>What did the diagonal lose?</h2>
+      </div>
+      <button id="restartProof">Example</button><button id="importProof">Replay file</button
+      ><input id="proofFile" type="file" accept=".json" hidden /><button id="exportProof">
+        Export proof
+      </button>
+    </div>
+    <p id="proofNotice" role="status"></p>
+    <div id="proofBody"></div>
+  </div>
 </div>

@@ -122,3 +122,75 @@ body.proving #tabs .on:not(#proofTab) {
     grid-template-columns: 1fr;
   }
 }
+#leanResult {
+  margin-top: 14px;
+}
+#leanResult summary {
+  padding: 9px 0;
+  color: #68e7cd;
+  cursor: pointer;
+}
+#leanResult pre {
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 55vh;
+  position: relative;
+  background: #0b121e;
+  padding: 12px;
+}
+#leanResult select {
+  max-width: 100%;
+  margin: 10px 0;
+}
+.exprtree {
+  overflow: auto;
+  padding: 16px 0;
+}
+.exprnode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: max-content;
+}
+.exprnode button {
+  max-width: 300px;
+  white-space: normal;
+}
+.children {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid #567183;
+}
+.children:before {
+  display: none;
+}
+.exprnode:has(> .children) > button:after {
+  content: '';
+  display: block;
+  height: 16px;
+  width: 1px;
+  background: #567183;
+  margin: 8px auto -24px;
+}
+.exprnode:has(> .children) > button {
+  margin-bottom: 16px;
+  color: #7fe5de;
+}
+.children > .exprnode:before {
+  content: '';
+  height: 15px;
+  width: 1px;
+  background: #567183;
+}
+.monomials {
+  display: grid;
+  overflow: auto;
+  gap: 5px;
+  margin-top: 16px;
+}
+.monomials button {
+  padding: 10px 3px;
+}

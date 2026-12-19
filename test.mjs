@@ -501,3 +501,29 @@ test('torsion exposes a diagonal obstruction and large integers remain exact', (
   assert.equal(replay(s).witness.right, 1n)
   assert.throws(() => replay({ ...s, right: Array(9).fill('<img>') }))
 })
+import { statement, outline, products } from './lean-reader.ts'
+test('Lean export preserves the tensor application, theorem references and axioms', () => {
+  const d = statement(JSON.parse(fs.readFileSync('gen_tensor.json', 'utf8')))
+  assert.equal(d.name, 'ATG.gen_tensor')
+  assert.equal(d.goal.head, 'Eq')
+  assert.equal(d.goal.args[0].args[1].head, 'ATG.tensor')
+  assert.equal(d.goal.args[1].head, 'HMul.hMul')
+  assert.ok(d.references.some((t) => t.name === 'ATG.gen_shift'))
+  assert.ok(!d.axioms.includes('sorryAx'))
+  assert.throws(() => statement({ ...d, goal: { ...d.goal, args: [null] } }))
+  assert.deepEqual(
+    products([0, 1, 2], [0, 1, 1]).map((t) => t.degree),
+    [0, 1, 2, 1, 2, 3, 1, 2, 3],
+  )
+  assert.deepEqual(products([], [1]), [])
+})
+test('source outline filters nested comments and records tactic line numbers', () => {
+  const ds = outline(
+    '/- /- theorem false -/\ntheorem hidden -/\n-- lemma lost\ntheorem visible : True := by\n  exact True.intro\nlemma next : True := by\n  simp',
+  )
+  assert.deepEqual(
+    ds.map((d) => d.name),
+    ['visible', 'next'],
+  )
+  assert.equal(ds[0].tactics[0].line, 5)
+})

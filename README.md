@@ -4,6 +4,14 @@ An offline laboratory for tensor networks, curvature and visual proofs. [Develop
 
 Save [the standalone HTML](<Tensor Space.html>) and open it in a modern browser. Choose **Proofs** to compare two bilinear forms. Select **Check this group**, finish the remaining zeros and then **Separate the slots**. Use **Export proof** and **Replay file** for proof records. The ordinary Save button stores the network, spaces and curvature.
 
+## Read a Lean theorem
+
+Select **Proofs → Lean reader**. The bundled example is ATG.gen_tensor. Click an expression node to see its type, expand the theorem references and try the repeated exponents in the illustration. Select **Open .lean or JSON** to read a named theorem or lemma outline directly from source, or load an elaborated statement exported by Lean. The outline recognizes common tactic lines and does not execute source code.
+
+[Export a theorem with Lean 4.24](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs#reproduce-the-lean-export) · [Pinned sample source](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/204855c6637b5172c313a0e624e06e9331a8f424/lean/ATG/Bias.lean#L56)
+
+The generic view shows an explicit application tree, parameter types, reported axioms and a bounded list of references. Only the bundled theorem has a custom exponent grid. The reader cannot verify arbitrary Lean proofs or reconstruct a full tactic trace. Keep the source and pinned imports for verification. Imported files remain local.
+
 ## 0.4 development · Geodesic deviation and forms
 
 Open Tensor Space.html, select Curvature, choose Lorentzian +++− and then load Pure Weyl. Press Reset and Play. Compare the changing beam with the unchanged Ricci panel. Next load Mixed curvature. The three panels share the parameter and spatial scale. The left panel follows the checkboxes, the other two always isolate the full tensor's Weyl and Ricci contributions. The Ricci panel includes the scalar term.
