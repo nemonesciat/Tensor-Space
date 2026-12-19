@@ -1,0 +1,109 @@
+<div id="modelSpace" hidden>
+  <div id="modelView">
+    <div class="tools3">
+      <button id="orbit3" class="on">Orbit</button><button id="translate3">Move</button
+      ><button id="rotate3">Rotate</button><button id="scale3">Scale</button
+      ><button id="fit3">Fit</button><button id="reset3">Reset pose</button>
+    </div>
+    <div id="read3"></div>
+  </div>
+  <aside id="modelPanel">
+    <section>
+      <label>Model · local coordinates</label>
+      <h2 id="modelTitle"></h2>
+      <select id="module3" aria-label="Model library"></select>
+      <div class="tools3">
+        <button id="install3">Load plugin</button><button id="save3">Export plugin</button
+        ><input hidden id="json3" type="file" accept=".json" />
+      </div>
+      <div class="tools3">
+        <button id="pin3">Pin comparison</button><button id="clear3">Clear pins</button>
+      </div>
+      <div id="pinned3"></div>
+      <p id="error3" role="alert"></p>
+      <div class="tools3">
+        <button id="apply3" class="on">Apply equations</button><button id="undo3">Undo</button>
+      </div>
+      <div class="tools3">
+        <label for="slider3">t</label
+        ><input id="slider3" class="grow" type="range" min="-2" max="2" step=".01" /><output
+          id="t3"
+        ></output>
+      </div>
+      <div class="tools3">
+        <select id="style3" aria-label="Display">
+          <option>Surface</option>
+          <option>Wireframe</option>
+          <option>Points</option></select
+        ><label><input type="checkbox" id="ghost3" /> Input</label
+        ><label><input type="checkbox" id="arrows3" /> Arrows</label>
+      </div>
+    </section>
+    <section>
+      <label>1 · Source</label>
+      <div class="tools3">
+        <button id="csv3">Load CSV</button
+        ><input id="points3" type="file" hidden accept=".csv,.txt" /><button id="surface3">
+          Use surface
+        </button>
+      </div>
+      <p id="source3"></p>
+      <details open>
+        <summary>Variables and surface equations</summary>
+        <p>
+          0 ≤ u ≤ 2π and −1 ≤ v ≤ 1. Define variables in order. Use * for multiplication, ^ for
+          powers and pi for π.
+        </p>
+        <textarea
+          id="vars3"
+          aria-label="Variables"
+          rows="3"
+          placeholder="r = 1 + 0.3*cos(u)"
+        ></textarea>
+        <div id="chart3"></div>
+        <div class="tools3">
+          Resolution <input id="res3" type="number" min="8" max="100" step="1" />
+        </div>
+      </details>
+    </section>
+    <section>
+      <label>2 · Tensor field T(x,y,z)</label>
+      <p>
+        Each output is T times the input column. Use the input coordinates x, y, z, the variables
+        above or t.
+      </p>
+      <div id="field3"></div>
+      <div class="tools3">
+        <button id="identity3">Identity</button><button id="twist3">Twist</button
+        ><button id="from3">Use selected map</button>
+      </div>
+    </section>
+    <section>
+      <label>3 · Functional</label>
+      <p>
+        Evaluate a density using output coordinates X, Y, Z. Integrate on the sampled surface or sum
+        over data rows.
+      </p>
+      <input id="density3" aria-label="Density" />
+      <div class="tools3"><button id="data3">Export result CSV</button></div>
+      <details>
+        <summary>Controls and supported functions</summary>
+        <p>
+          Drag to orbit. Scroll to zoom. Move, Rotate and Scale adjust the display pose only. Pin a
+          copy to compare in the same coordinates. Pinned layers stay fixed while you edit the
+          active model. Arrows show the displacement from input to output. Colour runs from violet
+          at low density to mint at high density.
+        </p>
+        <p>
+          sin, cos, tan, cosh, sinh, tanh, atan, atan2, abs, min, max, exp, log and sqrt. Use three
+          numeric columns, or a header and 3–24 numeric columns. Additional fields are available as
+          col_name. Data uses u = row fraction, v = 0.
+        </p>
+        <p>
+          Plugins are JSON definitions. Export plugin saves the equations and parameters. Data, pose
+          and imported plugins are session-only.
+        </p>
+      </details>
+    </section>
+  </aside>
+</div>

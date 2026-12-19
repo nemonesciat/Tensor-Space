@@ -158,7 +158,7 @@ export function draw(
       p ** 3 +
       ' points   ·   ' +
       F.fiber +
-      ' preimages each'
+      (F.fiber === 1 ? ' preimage each' : ' preimages each')
   } else if (periodic) {
     if (Math.max(...A.slice(0, 2).flatMap((r) => r.slice(0, 2).map(Math.abs))) > 100)
       throw Error('Winding too dense to display. Use smaller coefficients.')

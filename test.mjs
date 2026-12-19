@@ -527,3 +527,169 @@ test('source outline filters nested comments and records tactic line numbers', (
   )
   assert.equal(ds[0].tactics[0].line, 5)
 })
+import {
+  smith,
+  determinantZ,
+  valuation,
+  profile,
+  flatten,
+  branch,
+  cayley,
+  slotProof,
+} from './exact.ts'
+import { readPoints, models, expression, sample, compile, unit } from './model.ts'
+import { lessons } from './lessons.ts'
+import { initialVertex, validateVertex } from './vertex.ts'
+test('raw modular zero cases and exact integer rank near degeneracy', () => {
+  for (const p of [2, 3, 5, 7, 11]) {
+    assert.equal(rank(m(I.map((r) => r.map((x) => x * p))), p), 0)
+    assert.equal(rank(m([[p], [-p], [p * 3]]), p), 0)
+    assert.equal(rank(m([[p, p, p]]), p), 0)
+  }
+  const a = [
+    [999999, 999998, 0],
+    [1000000, 999999, 0],
+    [0, 0, 1],
+  ]
+  assert.equal(rank(m(a)), 3)
+  assert.equal(determinantZ(a.map((r) => r.map(BigInt))), 1n)
+})
+test('Smith factors and first visible precision, including permanent loss', () => {
+  const matrix = [
+    [2n, 2n, 0n],
+    [2n, 6n, 0n],
+    [0n, 0n, 8n],
+  ]
+  assert.deepEqual(smith(matrix), [2n, 4n, 8n])
+  assert.deepEqual(profile(matrix, 2, 2).visible, [1, 2, 2])
+  assert.equal(valuation(0n, 2), Infinity)
+  assert.deepEqual(
+    smith([
+      [0n, 0n, 0n],
+      [0n, 0n, 0n],
+      [0n, 0n, 0n],
+    ]),
+    [0n, 0n, 0n],
+  )
+  assert.deepEqual(
+    smith([
+      [2n, 0n, 0n],
+      [0n, 3n, 0n],
+      [0n, 0n, 5n],
+    ]),
+    [1n, 1n, 30n],
+  )
+  assert.deepEqual(
+    smith([
+      [0n, -2n, 4n, 6n],
+      [0n, -4n, 8n, 12n],
+    ]),
+    [2n, 0n],
+  )
+})
+test('all 256 binary vertices reconstruct each slot, all three flattenings and diagonal comparison', () => {
+  const vs = [
+    [0n, 0n],
+    [0n, 1n],
+    [1n, 0n],
+    [1n, 1n],
+  ]
+  for (let n = 0; n < 256; n++) {
+    const t = Array.from({ length: 8 }, (_, i) => BigInt((n >> i) & 1))
+    for (let axis = 0; axis < 3; axis++) {
+      const [a, b] = flatten(t, axis)
+      const expected = [a, b].filter((row) => row.some(Boolean)).map((row) => String(row))
+      assert.equal(profile([a, b], 2, 3).rank, new Set(expected).size)
+    }
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++)
+        assert.deepEqual(branch(t, vs[2 - i], vs[2 - j]), [t[2 * i + j], t[4 + 2 * i + j]])
+    const other = t.slice().reverse(),
+      same = (x, y) => branch(t, x, y).every((v, i) => (v - branch(other, x, y)[i]) % 2n === 0n)
+    const proof = slotProof(t, other, 2)
+    assert.equal(
+      proof.diagonal,
+      vs.every((x) => same(x, x)),
+    )
+    assert.equal(
+      proof.ordered,
+      vs.every((x) => vs.every((y) => same(x, y))),
+    )
+  }
+})
+test('catalog and exact W, GHZ, alternating and multiplication examples', () => {
+  assert.equal(lessons.length, new Set(lessons.map((l) => l.id)).size)
+  const get = (id) => lessons.find((l) => l.id === id).t.map(BigInt)
+  for (const l of lessons.filter((l) => l.t)) {
+    assert.equal(l.t.length, 8)
+    validateVertex({ ...initialVertex(), t: l.t.map(String) })
+  }
+  for (let i = -4n; i <= 4n; i++) {
+    const w = get('w')
+    w[7] = i
+    assert.equal(cayley(w), 4n * i)
+  }
+  assert.equal(cayley(get('ghz')), 1n)
+  assert.deepEqual(branch(get('alternating'), [9n, 3n], [9n, 3n]), [0n, 0n])
+  assert.deepEqual(branch(get('complex'), [0n, 1n], [0n, 1n]), [-1n, 0n])
+  assert.throws(() => validateVertex({ ...initialVertex(), t: ['bad'] }))
+})
+test('formula grammar, dependency order, domain and malformed plugin handling', () => {
+  assert.equal(expression('-2^2 + 2^3^2', [])({}), 508)
+  assert.equal(expression('sqrt(4)+sin(pi/2)', [])({}), 3)
+  for (const s of ['constructor(1)', 'x.foo', 'window', '1;2', '2pi', 'sin(', 'eval(1)', 'x=5'])
+    assert.throws(() => expression(s, ['x']))
+  assert.throws(() => compile({ ...models.sphere, vars: 'a = b\nb = 3' }))
+  assert.throws(() => compile({ ...models.sphere, res: 1000 }))
+  assert.throws(() => sample({ ...models.mobius, density: '1/0' }))
+  assert.throws(() => readPoints('x,y,z\n1,2,'))
+})
+test('all surface modules and example plugin return finite meshes at slider extremes', () => {
+  const plugin = JSON.parse(fs.readFileSync('examples/fluted-torus.json', 'utf8'))
+  for (const m of [...Object.values(models), plugin])
+    for (const t of [-2, 0, 2]) {
+      const r = sample({ ...m, t, res: 16 })
+      assert.equal(r.faces.length, 16 * 16 * 6)
+      assert.ok(Number.isFinite(r.area) && Number.isFinite(r.integral))
+    }
+  const torus = sample({ ...models.toroidal, res: 96 })
+  assert.ok(Math.abs(torus.area / (4 * Math.PI ** 2 * 1.5 * 0.55) - 1) < 0.001)
+  assert.equal(torus.area, torus.integral)
+  const sphere = sample({ ...models.sphere, t: 0, res: 96 })
+  assert.ok(Math.abs(sphere.area / (4 * Math.PI) - 1) < 0.001)
+})
+test('XYZ import and pointwise tensor action with functional', () => {
+  const p = readPoints('x,y,z\n1,2,3\n-1,0,4')
+  const r = sample(
+    { ...models.ripple, tensor: ['x', '0', '0', '0', '3', '0', '0', '0', '1'], density: 'Y^2' },
+    p,
+  )
+  assert.deepEqual(
+    r.vertices.map((v) => v.q),
+    [
+      [1, 6, 3],
+      [1, 0, 4],
+    ],
+  )
+  assert.equal(r.integral, 36)
+  const helix = readPoints(fs.readFileSync('examples/helix.csv', 'utf8'))
+  assert.equal(helix.length, 301)
+  assert.equal(sample({ ...models.mobius, tensor: unit }, helix).integral, 301)
+})
+test('named data columns supply variables and weighted functionals', () => {
+  const m = JSON.parse(fs.readFileSync('examples/weighted.json', 'utf8'))
+  const rows = readPoints(fs.readFileSync('examples/measurements.csv', 'utf8'))
+  assert.equal(sample(m, rows).integral, 30.5)
+  assert.throws(() => sample(m))
+  assert.throws(() => readPoints('x,y,z,z\n1,2,3,4'))
+  assert.throws(() => readPoints('x,y,z,height\n1,2,3'))
+})
+test('standalone file contains all static workbench controls', () => {
+  const html = fs.readFileSync('Tensor Space.html', 'utf8').split('<script>')[0]
+  for (const path of ['model-ui.ts', 'library.ts', 'vertex.ts']) {
+    const src = fs.readFileSync(path, 'utf8')
+    for (const [, name] of src.matchAll(/(?:\$|input|f)\('([a-zA-Z][\w]+)'\)/g)) {
+      if (name !== 'smith') assert.ok((html + src).includes('id="' + name + '"'), name)
+    }
+  }
+})

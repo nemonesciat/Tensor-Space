@@ -412,7 +412,8 @@ export function curveLab(remember: () => void) {
     }
   }
   $('curvature').onclick = () => activate(true)
-  for (const id of ['network', 'spaces']) $(id).addEventListener('click', () => activate(false))
+  for (const id of ['modelTab', 'network', 'spaces', 'branchTab'])
+    $(id).addEventListener('click', () => activate(false))
   $('curveundo').onclick = () => $('undo').click()
   const samples = $('curvesample') as HTMLSelectElement
   samples.onchange = () => {

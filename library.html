@@ -1,0 +1,31 @@
+<div id="lessonStrip" hidden>
+  <div class="grow"><b id="lessonName"></b> <span id="challenge"></span></div>
+  <button id="reveal">Explain</button><button id="again">Reset</button
+  ><button id="nextLesson">Next →</button
+  ><button id="hideLesson" aria-label="Hide lesson">×</button>
+</div>
+<dialog id="library" aria-labelledby="libtitle">
+  <div class="curveflex">
+    <div class="grow">
+      <label id="libcount"></label>
+      <h2 id="libtitle">What would you like to explore?</h2>
+    </div>
+    <button id="leaveLibrary">Continue to workspace</button>
+  </div>
+  <div id="startHere"></div>
+  <div class="curveflex">
+    <input
+      type="search"
+      id="searchLessons"
+      placeholder="Find a tensor, map or proof…"
+      aria-label="Search examples"
+    />
+    <div id="topicFilters" class="curveflex"></div>
+  </div>
+  <div id="matches"></div>
+  <div id="lessonList"></div>
+  <p>
+    Opening an example replaces the relevant workspace. Save your work first. Proofs use their own
+    export.
+  </p>
+</dialog>

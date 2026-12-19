@@ -2,6 +2,16 @@
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
 
+## From individual experiments to a shared scene
+
+The 0.5 development build adds a searchable library, exact three-leg contractions, Smith factors and a [Model workspace](MODELING.md). Its first plugin format describes a source, a matrix field and a functional. The next stages should keep the first experiment one click away.
+
+1. **Scene and history.** Give each dataset, chart, field and measurement a stable identity. Save the dependency graph, pins, view transforms and parameter values. Test a full round trip offline with missing-data diagnostics.
+2. **Composable modifiers.** Add a stack with a synchronized node view. Declare domain, codomain, base field, variance, shape and units on ports. Reject invalid compositions at the offending wire. Let a user reorder a shear and a rotation and compare the two results.
+3. **Manifolds.** Add chart domains, seam identifications, transitions and tangent frames. Start with two sphere charts and the orientation reversal around a Möbius strip. Compare the same tangent field on overlaps before adding covariant derivatives and geodesic solvers.
+4. **Data and extensions.** Generalize CSV bindings to explicit coordinate and feature selection. Give a module a versioned manifest, examples, resource budget and tests. Introduce reusable functions, constraints and solver diagnostics separately from exact algebra.
+5. **Visual arguments.** Fork a scene at a hypothesis, change one assumption and exhibit the first failed equality. Attach an exact witness or replayable rule to each step. Start with swapping the two input slots at a branching vertex. Keep sampled observations, exact checks and Lean-verified statements visibly distinct.
+
 ## The design question
 
 What should a mathematician be able to do with a diagram that is difficult on paper? Change one hypothesis in a proof and see exactly where the reasoning stops.

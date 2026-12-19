@@ -1,3 +1,4 @@
+import { smith } from './exact.ts'
 export type Z = [number, number]
 export type Mat = Z[][]
 export type Tensor = { id: string; m: Mat; x: number; y: number; z: number; next: string }
@@ -45,6 +46,11 @@ export function det(m: Mat, p = 0): Z {
   )
 }
 export function rank(m: Mat, p = 0): number {
+  if (p) m = m.map((r) => r.map(([v]): Z => [mod(v, p), 0]))
+  if (m.flat().every(([x, y]) => y === 0 && Number.isSafeInteger(x))) {
+    const f = smith(m.map((r) => r.map((z) => BigInt(z[0]))))
+    return f.filter((z) => (p ? z % BigInt(p) !== 0n : z !== 0n)).length
+  }
   const scale = Math.max(...m.flat().map(norm))
   if (!scale) return 0
   if (m.length === 1 || m[0].length === 1) return 1

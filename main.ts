@@ -1,4 +1,10 @@
-import {desk} from './desk.ts'
+import { modelUI } from './model-ui.ts'
+import { preset as curvePreset } from './curvature.ts'
+import { matrixProfile, vertexLab, validateVertex } from './vertex.ts'
+import { library } from './library.ts'
+import { camera as viewCamera } from './projection.ts'
+import { determinantZ } from './exact.ts'
+import { desk } from './desk.ts'
 import { curveLab } from './curve-ui.ts'
 import { laboratory } from './lab.ts'
 import * as T from 'three'
@@ -65,7 +71,15 @@ const identity = [
 ]
 const historyStack: string[] = []
 const snapshot = () =>
-  JSON.stringify({ nodes, selected, mode, prime, spaces: lab.get(), curvature: curves.get() })
+  JSON.stringify({
+    nodes,
+    selected,
+    mode,
+    prime,
+    spaces: lab.get(),
+    curvature: curves.get(),
+    vertex: vertex.get(),
+  })
 function remember() {
   historyStack.push(snapshot())
   if (historyStack.length > 80) historyStack.shift()
@@ -645,6 +659,10 @@ function inspect() {
     '</div>'
   const metric = (title: string, value: unknown) =>
     '<div class="metric">' + title + '<b>' + value + '</b></div>'
+  const exactMap =
+    k === 'Map' && a.m.flat().every(([x, y]) => !y && Number.isSafeInteger(x))
+      ? a.m.map((r) => r.map((z) => BigInt(z[0])))
+      : null
   panel.innerHTML =
     '<section><label>Inspector</label><h2 style="color:' +
     color(a) +
@@ -680,9 +698,12 @@ function inspect() {
     '</section>' +
     '<section><label>Properties</label>' +
     metric('Matrix rank', rank(m, p())) +
-    (k === 'Map' ? metric('Determinant', fmt(det(m, p()))) : '') +
+    (k === 'Map'
+      ? metric('Determinant', exactMap && !p() ? String(determinantZ(exactMap)) : fmt(det(m, p())))
+      : '') +
     (!p() ? metric('Frobenius norm', +Math.hypot(...m.flat().map(norm)).toPrecision(5)) : '') +
     '</section>' +
+    (exactMap ? '<section id="smith"></section>' : '') +
     '<section><label>Network result</label>' +
     list.map((t) => t.id).join(' · ') +
     (result.loop ? '  (trace)' : '') +
@@ -700,6 +721,7 @@ function inspect() {
         : 'Hue shows phase. Size shows magnitude relative to max(1, largest entry). Dark beads are zero.') +
     '</p></section>' +
     '<section class="row"><button id="detach">Disconnect</button><button id="delete">Remove</button></section>'
+  if (exactMap) matrixProfile(exactMap)
   const fields = Array.from(panel.querySelectorAll('input'))
   fields.forEach((input) => {
     const n = Number(input.dataset.i)
@@ -863,8 +885,10 @@ function restore(s: string) {
     )
       throw Error()
   }
+  if (d.vertex !== undefined) validateVertex(d.vertex)
   lab.restore(d.spaces)
   curves.restore(d.curvature)
+  vertex.restore(d.vertex)
   nodes = ns
   selected = d.selected
   mode = d.mode
@@ -1025,5 +1049,69 @@ const lab = laboratory(
 if (!renderer) ($('network') as HTMLButtonElement).disabled = true
 const curves = curveLab(remember)
 desk()
+const vertex = vertexLab(remember)
+const loadModel = modelUI(() => {
+  const a = current()
+  if (!a || kind(a.m) !== 'Map' || a.m.flat().some((z) => z[1])) return
+  return a.m.flat().map((z) => String(z[0]))
+})
+if (!renderer) ($('modelTab') as HTMLButtonElement).disabled = true
 lab.preset(1)
+library((l) => {
+  if (l.kind === 'model') {
+    $('modelTab').click()
+    loadModel(l.id)
+  } else if (l.t) {
+    remember()
+    $('branchTab').click()
+    vertex.load(l.t)
+  } else if (l.kind === 'network') {
+    remember()
+    $('network').click()
+    example(l.preset!)
+  } else if (l.kind === 'curvature') {
+    remember()
+    $('curvature').click()
+    const lorentz = l.id === 'weyl' || l.id === 'flat'
+    curves.restore({
+      open: true,
+      lorentz,
+      m: curvePreset(l.preset! - 1, lorentz),
+      indices: [0, 1, 0, 1],
+      layers: [true, true, true],
+    })
+  } else if (l.kind === 'pair' || l.kind === 'lean') {
+    $('proofTab').click()
+    if (l.kind === 'pair') {
+      $('bilinearMode').click()
+      $('restartProof').click()
+    } else {
+      $('leanMode').click()
+      $('leanExample').click()
+    }
+  } else if (l.kind === 'exterior' || l.kind === 'proof') {
+    $('curvature').click()
+    for (const id of ['proof', 'exterior']) ($(id) as HTMLDetailsElement).open = id === l.kind
+  } else {
+    remember()
+    $('spaces').click()
+    if (l.map) {
+      lab.restore()
+      const next = lab.get()
+      next.open = true
+      next.views = (
+        l.group === 'Arithmetic'
+          ? ['Sphere', 'Integers', 'Finite field', 'Finite field']
+          : ['Sphere', 'Cube', 'Grid', 'Basis']
+      ).map((t, i) => viewCamera(t, i === 3 ? 3 : 2))
+      nodes = [{ id: 'A', x: 0, y: 0, z: 0, next: '', m: matrix(l.map) }]
+      selected = 'A'
+      mode = 'real'
+      refresh()
+      fit()
+    } else lab.preset(l.preset!)
+  }
+  document.querySelector('main')!.scrollTop = 0
+  panel.scrollTop = 0
+}, !!renderer)
 render()

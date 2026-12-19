@@ -1,0 +1,10 @@
+{
+ "format":"tensor-space.model/1",
+ "name":"Weighted measurements",
+ "vars":"g = col_gain",
+ "surface":["u","v","0"],
+ "tensor":["g","0","0","0","g","0","0","0","g"],
+ "density":"col_weight*(X^2+Y^2+Z^2)",
+ "t":0,
+ "res":24
+}

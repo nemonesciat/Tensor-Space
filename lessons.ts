@@ -1,0 +1,487 @@
+export type Lesson = {
+  id: string
+  name: string
+  group: string
+  question: string
+  tryIt: string
+  why: string
+  t?: number[]
+  map?: number[][]
+  preset?: number
+  kind?: string
+}
+export const lessons: Lesson[] = []
+function add(
+  group: string,
+  id: string,
+  name: string,
+  question: string,
+  tryIt: string,
+  why: string,
+  extra: Partial<Lesson>,
+) {
+  lessons.push({ group, id, name, question, tryIt, why, ...extra })
+}
+const three = 'Three legs',
+  geo = 'Geometry',
+  ar = 'Arithmetic',
+  net = 'Networks',
+  cur = 'Curvature',
+  pr = 'Proofs'
+function tensor(
+  id: string,
+  name: string,
+  values: number[],
+  q: string,
+  action: string,
+  why: string,
+) {
+  add(three, id, name, q, action, why, { t: values })
+}
+tensor(
+  'w',
+  'W tensor',
+  [0, 1, 1, 0, 1, 0, 0, 0],
+  'Can three full flattenings hide degeneracy?',
+  'Change the bottom right entry of T₁ from 0 to 1. Watch Δ.',
+  'W has three nonzero entries with one index equal to 1. Its flattenings all have rank 2 but Δ is zero. With the new corner t, Δ = 4t.',
+)
+tensor(
+  'ghz',
+  'GHZ · copy',
+  [1, 0, 0, 0, 0, 0, 0, 1],
+  'How does a vertex copy a basis label?',
+  'Set the two inputs to different basis vectors, then match them.',
+  'Only 000 and 111 survive. The output is coordinatewise multiplication. Matching basis labels survive and different ones give zero.',
+)
+tensor(
+  'product',
+  'Simple tensor',
+  [1, 2, 2, 4, 3, 6, 6, 12],
+  'What does one outer product look like?',
+  'Compare the three pairs of rows below the vertex.',
+  'The entries factor as (1,3) ⊗ (1,2) ⊗ (1,2). Each flattening has rank one.',
+)
+tensor(
+  'bell',
+  'Entangled pair',
+  [1, 0, 0, 1, 0, 0, 0, 0],
+  'Which leg separates from the other two?',
+  'Find the flattening with a zero second row.',
+  'The output leg is fixed. The two input legs form the identity pairing.',
+)
+tensor(
+  'alternating',
+  'Alternating area',
+  [0, 1, -1, 0, 0, 0, 0, 0],
+  'What disappears when x and y coincide?',
+  'Swap the inputs, then choose Equal inputs. Inspect the proof below.',
+  'The first coordinate is x₀y₁ − x₁y₀. It vanishes for equal inputs over every commutative ring, including characteristic two.',
+)
+tensor(
+  'complex',
+  'Complex multiplication',
+  [1, 0, 0, -1, 0, 1, 1, 0],
+  'Where is i² = −1 stored?',
+  'Choose Two e₁ inputs, then compare primes 2 and 3.',
+  'The first slice subtracts the imaginary product and the second adds cross terms. The determinant discriminant is −4.',
+)
+tensor(
+  'dual',
+  'Dual numbers',
+  [1, 0, 0, 0, 0, 1, 1, 0],
+  'Can a nonzero input square to zero?',
+  'Choose Two e₁ inputs and look at the output.',
+  'The second basis element ε satisfies ε² = 0. These are the product rules for first-order infinitesimals.',
+)
+tensor(
+  'xor',
+  'Parity gate',
+  [1, 0, 0, 1, 0, 1, 1, 0],
+  'Which basis label records parity?',
+  'Compare different basis inputs with two e₁ inputs.',
+  'The output label is the sum of the two input labels modulo 2. The coefficients themselves are ordinary integers.',
+)
+tensor(
+  'weighted',
+  'Weighted copy',
+  [2, 0, 0, 0, 0, 0, 0, 4],
+  'Does rank zero mean both channels are alike?',
+  'At p = 2 raise precision from 1 to 3.',
+  'The two Smith factors are 2 and 4. They vanish together modulo 2, but the first reappears modulo 4.',
+)
+tensor(
+  'ordered',
+  'Ordered product',
+  [1, 0, 0, 0, 0, 1, 0, 0],
+  'Does swapping inputs change the output?',
+  'Swap e₀ and e₁. Compare T with its input transpose.',
+  'This vertex multiplies y by the first coordinate of x. Diagonal inputs hide the order.',
+)
+tensor(
+  'spin',
+  'Two-state branching',
+  [3, 1, 1, 2, 1, 2, 2, 3],
+  'How do two child states contribute to a parent?',
+  'Choose Equal inputs and inspect each slice sum.',
+  'With (1,1) at both leaves the two parent weights are 7 and 8. Compare their divisibility at 2.',
+)
+tensor(
+  'zero',
+  'Zero tensor',
+  [0, 0, 0, 0, 0, 0, 0, 0],
+  'Can you build a rank-one example?',
+  'Change one entry to 1.',
+  'A single basis product has matrix rank one in every flattening. All other entries stay zero.',
+)
+function map(
+  group: string,
+  id: string,
+  name: string,
+  m: number[][],
+  q: string,
+  action: string,
+  why: string,
+) {
+  add(group, id, name, q, action, why, { map: m })
+}
+add(
+  ar,
+  'five',
+  'One map, five spaces',
+  'Which prime loses which direction?',
+  'Change the top left 2 to 1 and press Enter.',
+  'The lattice index drops from 30 to 15. Only the panel at 2 gains a dimension.',
+  { preset: 1 },
+)
+map(
+  ar,
+  'powers',
+  'Powers of two',
+  [
+    [1, 0, 0],
+    [0, 2, 0],
+    [0, 0, 4],
+  ],
+  'Can two invisible directions return at different depths?',
+  'Open the prime profile in the inspector and raise depth to 3.',
+  'The exponents at 2 are 0, 1 and 2. A factor 2ᵉ becomes visible at depth e + 1.',
+)
+map(
+  ar,
+  'smith',
+  'Hidden factors',
+  [
+    [2, 2, 0],
+    [2, 6, 0],
+    [0, 0, 8],
+  ],
+  'Can a shear conceal the divisors?',
+  'Subtract the first row from the second by editing it to 0, 4, 0.',
+  'The determinant and Smith factors 2, 4, 8 stay fixed under an integral row addition.',
+)
+map(
+  ar,
+  'unimodular',
+  'Integer shear',
+  [
+    [1, 3, 0],
+    [0, 1, 2],
+    [0, 0, 1],
+  ],
+  'Does a large distortion lose lattice points?',
+  'Increase the 3 to 8.',
+  'Determinant one gives an integer inverse. All three Smith factors are units.',
+)
+map(
+  ar,
+  'singular',
+  'A missing direction',
+  [
+    [1, 2, 3],
+    [2, 4, 6],
+    [0, 0, 1],
+  ],
+  'Which channel never returns?',
+  'Compare the prime profile at 2 and 5.',
+  'The second row doubles the first. A zero Smith factor stays invisible at every depth.',
+)
+map(
+  geo,
+  'rotation',
+  'Quarter turn',
+  [
+    [0, -1, 0],
+    [1, 0, 0],
+    [0, 0, 1],
+  ],
+  'Can a moving frame leave a sphere unchanged?',
+  'Compare the coloured axes and the reference cube.',
+  'An orthogonal map preserves lengths and this one preserves orientation.',
+)
+map(
+  geo,
+  'reflection',
+  'Mirror plane',
+  [
+    [-1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ],
+  'How can a sphere turn inside out?',
+  'Change −1 to 1 and compare determinant signs.',
+  'Reflection preserves lengths while reversing orientation.',
+)
+map(
+  geo,
+  'projection',
+  'Orthogonal projection',
+  [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 0],
+  ],
+  'Where did the third dimension go?',
+  'Orbit the flat image. Restore the bottom right entry to 1.',
+  'Projection kills the z axis and fixes the xy plane.',
+)
+map(
+  geo,
+  'nilpotent',
+  'Nilpotent shift',
+  [
+    [0, 1, 0],
+    [0, 0, 1],
+    [0, 0, 0],
+  ],
+  'What happens after three applications?',
+  'Follow the coordinate axes from e₃ to e₂ to e₁.',
+  'The map has rank two, its square has rank one, and its cube vanishes.',
+)
+map(
+  geo,
+  'cross',
+  'Cross product with e₃',
+  [
+    [0, -1, 0],
+    [1, 0, 0],
+    [0, 0, 0],
+  ],
+  'Which vectors have zero cross product with e₃?',
+  'Compare with Quarter turn.',
+  'This skew map rotates the xy plane and kills the direction parallel to e₃.',
+)
+map(
+  geo,
+  'stress',
+  'Principal stresses',
+  [
+    [3, 1, 0],
+    [1, 3, 0],
+    [0, 0, 1],
+  ],
+  'Can principal directions differ from coordinate axes?',
+  'Compare the directions (1,1,0) and (1,−1,0).',
+  'Their stretch factors are 4 and 2. The third principal value is 1.',
+)
+for (const [id, name, q, action, why, n] of [
+  [
+    'stretch',
+    'Stretch and shear',
+    'How does the order of maps matter?',
+    'Move the bottom slider one stage at a time.',
+    'First stretch x, then add y to x. Reversing the order doubles the shear contribution.',
+    '2',
+  ],
+  [
+    'torus',
+    'Torus automorphism',
+    'What happens at the edge of the square?',
+    'Compare both coloured loops on the square and the torus.',
+    'Opposite sides are identified. The two winding columns have determinant one.',
+    '3',
+  ],
+  [
+    'boost',
+    'Lorentz boost',
+    'Can a distorted lattice keep its light cone?',
+    'Compare Metric with Grid. Change 1.25 to 1.',
+    'The initial map preserves the mixed metric. Changing one entry breaks that identity.',
+    '4',
+  ],
+])
+  add(geo, id, name, q, action, why, { preset: Number(n) })
+for (const [i, [id, name, q, action, why]] of [
+  [
+    'chain',
+    'Follow a vector',
+    'Where does the vector end up?',
+    'Select B and change the first 2 to 0.',
+    'The output changes from (3,1,1) to (1,1,1). The shear restores an x component.',
+  ],
+  [
+    'phase',
+    'Phase cancellation',
+    'Can two nonzero contributions disappear?',
+    'Change −i to i in the covector.',
+    'The bilinear pairing changes from zero to 2i. There is no implicit conjugation.',
+  ],
+  [
+    'prime',
+    'Prime collapse',
+    'How does rank depend on the prime?',
+    'Switch between 2 and 3.',
+    'The middle direction disappears only at 2.',
+  ],
+  [
+    'trace',
+    'Close a trace',
+    'Why does a loop give a scalar?',
+    'Detach one socket to reveal the matrix.',
+    'Closing the two legs sums the diagonal entries 2, 1 and 3.',
+  ],
+].entries())
+  add(net, id, name, q, action, why, { kind: 'network', preset: i + 1 })
+for (const [i, [id, name, q, why]] of [
+  [
+    'mixed',
+    'Mixed curvature',
+    'How does Ricci contract four slots?',
+    'Hover a Ricci entry to see the terms contributing to its sum.',
+  ],
+  [
+    'constant',
+    'Constant curvature',
+    'What stays fixed as a plane rotates?',
+    'All sectional curvatures are one and the scalar is twelve.',
+  ],
+  [
+    'weyl',
+    'Weyl light beam',
+    'Can a beam change shape with zero Ricci?',
+    'Weyl gives trace-free tidal distortion even though the Ricci contribution vanishes.',
+  ],
+  [
+    'ricci',
+    'Trace-free Ricci',
+    'Can the scalar vanish while Ricci survives?',
+    'The Ricci diagonal sums to zero. Its entries need not vanish individually.',
+  ],
+  [
+    'flat',
+    'Flat spacetime',
+    'What happens without tidal forces?',
+    'Initially parallel infinitesimal separations stay constant.',
+  ],
+].entries())
+  add(
+    cur,
+    id,
+    name,
+    q,
+    [2, 4].includes(i)
+      ? 'Press Reset, then Play. Compare the three panels.'
+      : 'Select a plane pair and inspect its decomposition.',
+    why,
+    { kind: 'curvature', preset: i + 1 },
+  )
+add(
+  pr,
+  'pair',
+  'What the diagonal hides',
+  'Which terms cancel in pairs?',
+  'Check the amber group, then separate the slots.',
+  'Independent inputs distinguish the two off-diagonal entries.',
+  { kind: 'pair' },
+)
+add(
+  pr,
+  'lean',
+  'Tensor products in Lean',
+  'Why do generating functions multiply?',
+  'Select a cell in the exponent table.',
+  'Repeated exponents contribute separate terms to the same coefficient.',
+  { kind: 'lean' },
+)
+add(
+  pr,
+  'forms',
+  'Exterior derivative',
+  'Why does d² vanish?',
+  'Hover over a signed term of the second derivative.',
+  'Interchanging the two inserted differentials reverses the sign.',
+  { kind: 'exterior' },
+)
+add(
+  pr,
+  'cartan',
+  'Lie derivative',
+  'Where does the lost alternating term go?',
+  'Vary a and compare the slot readings with dα.',
+  'The exterior derivative detects 2a. Reduction modulo two loses that coefficient.',
+  { kind: 'proof' },
+)
+import { models } from './model.ts'
+for (const [id, q, tryIt, why] of [
+  [
+    'mobius',
+    'What happens after a half twist?',
+    'Switch to Wireframe and follow one edge around the strip.',
+    'The two ends meet with opposite parameter directions. The mesh displays the embedding with a duplicated seam.',
+  ],
+  [
+    'torusknot',
+    'How can one tube wind around itself?',
+    'Drag t to twist the trefoil and turn on Input.',
+    'The local rotation depends on height. The original shape stays visible as an amber mesh.',
+  ],
+  [
+    'catenoid',
+    'How does a neck change the area?',
+    'Adjust t and compare the area estimates.',
+    'Changing the neck radius changes both the radius and the slope of the surface.',
+  ],
+  [
+    'helicoid',
+    'How can a plane wind around an axis?',
+    'Use the slider to apply a height-dependent rotation.',
+    'Each horizontal ruling is a straight line. The twist changes its angle.',
+  ],
+  [
+    'saddle',
+    'Which way does a saddle curve?',
+    'Orbit to view the two axes. Move t to shear the surface.',
+    'The input is quadratic with opposite signs in the two directions.',
+  ],
+  [
+    'ripple',
+    'Can a tensor turn a plane into a wave?',
+    'Show Input and Arrows. Move t through zero.',
+    'A matrix entry depends on z. It adds t sin(2z) times x to the height.',
+  ],
+  [
+    'shell',
+    'Can you see a harmonic on a sphere?',
+    'Move t through zero, then edit the frequency 4 and apply.',
+    'The radius uses the angular dependence of a degree-four spherical harmonic.',
+  ],
+  [
+    'sphere',
+    'How does a sphere become an ellipsoid?',
+    'Change t or use the selected map from Spaces.',
+    'The default principal stretches are 1+t/2, 1 and 1−t/2.',
+  ],
+  [
+    'enneper',
+    'Where does the surface fold?',
+    'Turn on Wireframe and orbit around the self-intersection.',
+    'A polynomial parametrization lets distinct parameter points meet in space.',
+  ],
+  [
+    'toroidal',
+    'How accurate is a mesh integral?',
+    'Raise resolution from 24 to 96 and apply. Compare the area with 4π² × 1.5 × 0.55.',
+    'The triangles approximate a torus of major radius 1.5 and tube radius 0.55.',
+  ],
+])
+  add('Model', id, models[id].name, q, tryIt, why, { kind: 'model' })

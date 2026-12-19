@@ -19,6 +19,9 @@ fs.writeFileSync(
     .replace('/*lab*/', () => fs.readFileSync('lab.css', 'utf8'))
     .replace('<!--curve-->', () => fs.readFileSync('curve.html', 'utf8'))
     .replace('/*curve*/', () => fs.readFileSync('curve.css', 'utf8'))
+    .replace('<!--model-->', () => fs.readFileSync('model.html', 'utf8'))
+    .replace('<!--library-->', () => fs.readFileSync('library.html', 'utf8'))
+    .replace('/*library*/', () => fs.readFileSync('library.css', 'utf8'))
     .replace('/*desk*/', () => fs.readFileSync('desk.css', 'utf8'))
     .replace('<!--desk-->', () => fs.readFileSync('desk.html', 'utf8'))
     .replace(

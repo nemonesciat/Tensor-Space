@@ -1,0 +1,10 @@
+{
+  "format": "tensor-space.model/1",
+  "name": "Fluted torus",
+  "vars": "r = 1.55 + 0.42*cos(pi*v)\nf = 1 + 0.16*t*cos(7*u)",
+  "surface": ["r*cos(u)", "0.42*sin(pi*v)", "r*sin(u)"],
+  "tensor": ["f","0","0","0","1","0","0","0","f"],
+  "density": "X^2 + Z^2",
+  "t": 1,
+  "res": 84
+}

@@ -173,7 +173,7 @@ export function desk() {
     $('proofTab').classList.add('on')
     ;($('settings') as HTMLDialogElement).close()
   }
-  for (const id of ['network', 'spaces', 'curvature', 'load'])
+  for (const id of ['modelTab', 'network', 'spaces', 'curvature', 'branchTab', 'load'])
     $(id).addEventListener('click', () => {
       document.body.classList.remove('proving')
       $('studio').hidden = true
