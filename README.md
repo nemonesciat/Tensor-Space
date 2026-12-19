@@ -1,3 +1,14 @@
+# Tensor Space 0.3 development · Curvature
+
+Open **Tensor Space.html** and choose **Curvature**. This experiment uses a four-dimensional positive-definite orthonormal frame at one point. It is independent of the three-dimensional network and its metric. It accepts an algebraic curvature tensor directly. It does not infer a curvature field from a metric or a mesh.
+
+1. Load Pure Weyl. The Ricci grid and scalar vanish. Select indices 1, 2, 3, 2 and rotate the plane below the grids. Sectional curvature varies despite zero Ricci. Compare Constant curvature, where every plane has curvature one and S = 12.
+2. Load Mixed curvature. Hover over a Ricci entry to highlight its sources, then click to see all four terms. The convention is Ric(j,l) = Σᵢ R(i,j,i,l). Swapping a pair changes sign. Exchanging the two pairs preserves the value.
+3. Select a plane pair or set the four indices individually. Editing the full tensor preserves its symmetries. The six plane labels are 12, 13, 14, 23, 24 and 34. A symmetric six-by-six matrix gives 21 entries, with R1423 = R1324 − R1234 leaving 20 independent components.
+4. Isolate Weyl, trace-free Ricci or scalar curvature, or toggle terms in combination. The top operator grid, contractions and rotating-plane plot follow the selection. The three smaller grids always show the full decomposition. They use a common scale with the selected grid. Finite precision may leave tiny residuals.
+5. Save and Open include the curvature entries, index selection and visible terms. The plane-angle slider is temporary. Undo applies to tensor edits and examples. Network tooltips explain tensor bodies, sockets, component fields and formula indices. Hover matching indices to see their contraction.
+
+The new files curvature.ts and curve-ui.ts contain the algebra and interface. The checks cover all 20 basis generators and all 256 component positions, reconstruction, orthogonality, contraction, serialized data and rotating planes. Run npm run verify before publishing. Interactive testing remains separate.
 # Tensor Space 0.2 · Spaces and projections
 
 Open **Tensor Space.html** directly. It runs offline. Refresh an already open copy to load 0.2. Network uses WebGL 2. Spaces projects three-dimensional data onto interactive 2D canvases and can run without WebGL.

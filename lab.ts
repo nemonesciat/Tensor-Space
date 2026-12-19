@@ -126,6 +126,21 @@ export function laboratory(
     const [reset, max, detach, close] = box.querySelectorAll('button')
     const canvas = box.querySelector('canvas')!,
       caption = box.lastElementChild as HTMLElement
+    const notes: Record<string, string> = {
+      Sphere: 'Images of unit directions show relative stretching.',
+      Basis: 'P⁻¹AP is the same operator expressed in the columns of P.',
+      Metric:
+        'AᵀgA evaluates the metric on transformed vectors. The counts give positive, negative and zero directions.',
+      Integers: 'Index counts cosets of the image lattice. A singular map has infinite index.',
+      'Finite field':
+        'Rank counts independent image directions. Every image point has the same number of preimages.',
+      Torus: 'The two loops record integer winding on the quotient of the xy plane.',
+      'Periodic square':
+        'Opposite edges are identified. The loops reappear when they cross a boundary.',
+    }
+    caption.dataset.tip =
+      notes[v.target] || 'The signed determinant measures oriented volume scaling.'
+    caption.tabIndex = 0
     type.value = v.target
     prime.value = String(v.p)
     prime.hidden = v.target !== 'Finite field'

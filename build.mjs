@@ -17,6 +17,8 @@ fs.writeFileSync(
     .readFileSync('index.html', 'utf8')
     .replace('<!--lab-->', () => fs.readFileSync('lab.html', 'utf8'))
     .replace('/*lab*/', () => fs.readFileSync('lab.css', 'utf8'))
+    .replace('<!--curve-->', () => fs.readFileSync('curve.html', 'utf8'))
+    .replace('/*curve*/', () => fs.readFileSync('curve.css', 'utf8'))
     .replace('/*fonts*/', () => css)
     .replace('/*app*/', () => js.replace(/<\/script/gi, '<\\/script')),
 )

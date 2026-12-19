@@ -219,3 +219,97 @@ test('projection settings round-trip and reject invalid imported data', () => {
   assert.throws(() => validate({ ...state, metric: [[1, 2, 0], I[1], I[2]] }))
   assert.throws(() => validate({ ...state, basis: [I[0], I[0], I[2]] }))
 })
+import {
+  contract,
+  entry,
+  combine,
+  edit,
+  decompose,
+  preset,
+  range,
+  initial,
+  validateCurve,
+} from './curvature.ts'
+import katex from 'katex'
+const zero6 = combine(() => 0)
+const basis20 = []
+for (let i = 0; i < 6; i++)
+  for (let j = i; j < 6; j++) if (i !== 2 || j !== 3) basis20.push(edit(zero6, i, j, 1))
+test('20 generators and examples satisfy pair symmetries and first Bianchi for all 256 tuples', () => {
+  assert.equal(basis20.length, 20)
+  for (const m of [...basis20, ...[0, 1, 2, 3, 4].map(preset)]) {
+    for (const a of [m, ...decompose(m).parts]) {
+      for (const i of range)
+        for (const j of range)
+          for (const k of range)
+            for (const l of range) {
+              const x = entry(a, i, j, k, l)
+              assert.ok(
+                x === -entry(a, j, i, k, l) &&
+                  x === -entry(a, i, j, l, k) &&
+                  x === entry(a, k, l, i, j),
+              )
+              assert.ok(Math.abs(x + entry(a, i, k, l, j) + entry(a, i, l, j, k)) < 1e-12)
+            }
+    }
+  }
+})
+test('decomposition reconstructs curvature, is orthogonal, and separates contractions', () => {
+  for (const m of [...basis20, preset(0)]) {
+    const { parts, E, scalar } = decompose(m)
+    approx(
+      combine((i, j) => parts.reduce((s, a) => s + a[i][j], 0)),
+      m,
+    )
+    approx(contract(parts[0]), Array(4).fill([0, 0, 0, 0]))
+    approx(contract(parts[1]), E)
+    approx(
+      contract(parts[2]),
+      range.map((i) => range.map((j) => (i === j ? scalar / 4 : 0))),
+    )
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < i; j++)
+        assert.ok(
+          Math.abs(parts[i].flat().reduce((s, x, k) => s + x * parts[j].flat()[k], 0)) < 1e-10,
+        )
+  }
+})
+test('constant curvature has scalar 12, pure Weyl and trace-free Ricci have no contamination', () => {
+  assert.equal(decompose(preset(1)).scalar, 12)
+  for (const [n, part] of [
+    [1, 2],
+    [2, 0],
+    [3, 1],
+  ]) {
+    decompose(preset(n)).parts.forEach((a, i) => approx(a, i === part ? preset(n) : zero6))
+  }
+})
+test('curvature settings survive serialization and reject invalid Bianchi data', () => {
+  const data = initial()
+  assert.deepEqual(validateCurve(JSON.parse(JSON.stringify(data))), data)
+  data.m[2][3] = data.m[3][2] = 4
+  assert.throws(() => validateCurve(data))
+})
+test('formula indices are individually addressable in KaTeX', () => {
+  const html = katex.renderToString(
+    'A^{\\htmlClass{wireidx idx0}{i}}_{\\htmlClass{wireidx idx1}{j}}',
+    { trust: (ctx) => ctx.command === '\\htmlClass', strict: false },
+  )
+  assert.match(html, /wireidx idx0/)
+  assert.match(html, /wireidx idx1/)
+})
+import { sectional } from './curvature.ts'
+test('rotating planes recover sectional entries, mixed terms and orientation symmetry', () => {
+  const a = preset(0)
+  assert.equal(sectional(a, 1, 0, 2, 0), 4)
+  approx(
+    [
+      sectional(a, 1, 0, 2, Math.PI / 2),
+      sectional(a, 1, 0, 2, Math.PI / 4),
+      sectional(a, 1, 0, 2, Math.PI),
+    ],
+    [1, 4, 4],
+  )
+  for (let n = 0; n <= 180; n++)
+    assert.ok(Math.abs(sectional(preset(1), 0, 1, 2, (n * Math.PI) / 180) - 1) < 1e-12)
+})

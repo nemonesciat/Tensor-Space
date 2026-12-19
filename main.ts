@@ -1,3 +1,4 @@
+import { curveLab } from './curve-ui.ts'
 import { laboratory } from './lab.ts'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -62,7 +63,8 @@ const identity = [
   [0, 0, 1],
 ]
 const historyStack: string[] = []
-const snapshot = () => JSON.stringify({ nodes, selected, mode, prime, spaces: lab.get() })
+const snapshot = () =>
+  JSON.stringify({ nodes, selected, mode, prime, spaces: lab.get(), curvature: curves.get() })
 function remember() {
   historyStack.push(snapshot())
   if (historyStack.length > 80) historyStack.shift()
@@ -424,6 +426,20 @@ function ports() {
       return el
     }
     const tag = button(pos(a).add(new V(0, -1.69, 0)), 'tag', 'Inspect ' + a.id)
+    tag.removeAttribute('title')
+    tag.dataset.tip =
+      a.id +
+      ' · ' +
+      kind(a.m) +
+      ' · ' +
+      a.m.length +
+      ' × ' +
+      a.m[0].length +
+      ' · matrix rank ' +
+      rank(view(a).m, p()) +
+      '. ' +
+      (a.next ? 'Feeds ' + a.next + '. ' : '') +
+      'Select to inspect the connected expression.'
     tag.innerHTML = '<b>' + a.id + '</b>' + kind(a.m)
     if (a.id === selected) tag.style.borderColor = color(a)
     tag.onclick = () => {
@@ -437,6 +453,17 @@ function ports() {
         'port ' + (out ? 'out ' : '') + (pending === a.id && out ? 'active' : ''),
         a.id + (out ? ' output' : ' input'),
       )
+      el.removeAttribute('title')
+      const peer = out ? a.next : nodes.find((t) => t.next === a.id)?.id
+      el.dataset.tip =
+        a.id +
+        (out ? ' · upper index · output' : ' · lower index · input') +
+        ' (dimension 3). ' +
+        (peer
+          ? 'Contracted with ' + peer + '. Click to detach.'
+          : out
+            ? 'Choose an input to contract with.'
+            : 'Accepts a vector output.')
       el.dataset.socket = a.id
       el.dataset.out = String(out)
       el.onpointerdown = (e) => {
@@ -494,7 +521,27 @@ canvas.addEventListener(
   true,
 )
 canvas.addEventListener('pointermove', (e) => {
-  if (!moving) return
+  if (!moving) {
+    if (e.buttons) {
+      canvas.title = ''
+      return
+    }
+    pointer(e)
+    const hit = ray.intersectObjects(hits)[0]
+    const a = hit && nodes.find((t) => t.id === hit.object.userData.id)
+    const hint = a
+      ? a.id +
+        ' · ' +
+        kind(a.m) +
+        ' · matrix rank ' +
+        rank(view(a).m, p()) +
+        '. ' +
+        (a.next ? 'Feeds ' + a.next + '. ' : '') +
+        'Select to inspect, drag to move.'
+      : ''
+    if (canvas.title !== hint) canvas.title = hint
+    return
+  }
   pointer(e)
   const q = ray.ray.intersectPlane(plane, new V())
   if (!q) return
@@ -527,21 +574,49 @@ function inspect() {
   let j = 0
   const index = () => String.fromCharCode(105 + (j % 18)) + (j++ >= 18 ? '_{' + j + '}' : '')
   let ix = index()
+  const slots: { ix: string; id: string; out: boolean }[] = []
+  function annotate(t: Tensor, out: boolean) {
+    slots.push({ ix, id: t.id, out })
+    return '\\htmlClass{wireidx idx' + (slots.length - 1) + '}{' + ix + '}'
+  }
   const expr = list
     .map((t, i) => {
       let s = t.id
-      if (t.m.length === 3) s += '^{' + ix + '}'
+      if (t.m.length === 3) s += '^{' + annotate(t, true) + '}'
       if (t.m[0].length === 3) {
         ix = result.loop && i === list.length - 1 ? 'i' : index()
-        s += '_{' + ix + '}'
+        s += '_{' + annotate(t, false) + '}'
       }
       return s
     })
     .join('\\,')
   $('expr').innerHTML = katex.renderToString(
     expr + (result.m.length === 1 && result.m[0].length === 1 ? ' = ' + fmt(result.m[0][0]) : ''),
-    { throwOnError: false },
+    { throwOnError: false, trust: (ctx) => ctx.command === '\\htmlClass', strict: false },
   )
+  slots.forEach(({ ix, id, out }, i) => {
+    const e = $('expr').querySelector<HTMLElement>('.idx' + i)
+    if (!e) return
+    const peer = slots.find((x, j) => x.ix === ix && j !== i)
+    e.dataset.wire = String(slots.findIndex((x) => x.ix === ix))
+    const socket = overlay.querySelector<HTMLElement>(
+      '[data-socket="' + id + '"][data-out="' + out + '"]',
+    )
+    if (socket) socket.dataset.wire = e.dataset.wire
+    e.tabIndex = 0
+    e.dataset.tip =
+      id +
+      (out ? ' output' : ' input') +
+      ' · ' +
+      ix.replace(/[{}_]/g, '') +
+      '. ' +
+      (peer
+        ? 'Repeated with ' +
+          peer.id +
+          (out ? ' input' : ' output') +
+          '. Sum over the three matching coordinates.'
+        : 'Free index retained in the result.')
+  })
   const grid = (b: Mat, edit = false) =>
     '<div class="matrix" style="grid-template-columns:repeat(' +
     b[0].length +
@@ -626,6 +701,18 @@ function inspect() {
     '<section class="row"><button id="detach">Disconnect</button><button id="delete">Remove</button></section>'
   const fields = Array.from(panel.querySelectorAll('input'))
   fields.forEach((input) => {
+    const n = Number(input.dataset.i)
+    input.dataset.tip =
+      a.id +
+      ' · row ' +
+      (Math.floor(n / c) + 1) +
+      ', column ' +
+      ((n % c) + 1) +
+      '. ' +
+      (k === 'Map'
+        ? 'Contribution of input ' + ((n % c) + 1) + ' to output ' + (Math.floor(n / c) + 1) + '. '
+        : '') +
+      'Enter applies the edit.'
     input.onkeydown = (e) => {
       if (e.key === 'Enter') input.blur()
       if (e.key === 'Escape') {
@@ -776,6 +863,7 @@ function restore(s: string) {
       throw Error()
   }
   lab.restore(d.spaces)
+  curves.restore(d.curvature)
   nodes = ns
   selected = d.selected
   mode = d.mode
@@ -934,5 +1022,6 @@ const lab = laboratory(
   remember,
 )
 if (!renderer) ($('network') as HTMLButtonElement).disabled = true
+const curves = curveLab(remember)
 lab.preset(1)
 render()
