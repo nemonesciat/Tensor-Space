@@ -1,0 +1,60 @@
+import fs from 'node:fs'
+import { lessons } from './lessons.ts'
+
+// Stage only public artifacts. The source index.html is a build template.
+const out = new URL('./site/', import.meta.url)
+fs.mkdirSync(out, { recursive: true })
+fs.copyFileSync(new URL('./Tensor Space.html', import.meta.url), new URL('index.html', out))
+const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const groups = [...new Set(lessons.map((l) => l.group))]
+if (
+  lessons.some((l) => !/^[A-Za-z0-9_-]+$/.test(l.id)) ||
+  new Set(lessons.map((l) => l.id)).size !== lessons.length
+)
+  throw Error('Invalid lesson links')
+const sections = groups
+  .map(
+    (group, i) =>
+      '<section id="g' +
+      i +
+      '"><h2>' +
+      escape(group) +
+      '</h2><div>' +
+      lessons
+        .filter((l) => l.group === group)
+        .map(
+          (l) =>
+            '<a href="index.html#' +
+            l.id +
+            '"><b>' +
+            escape(l.name) +
+            '</b><span>' +
+            escape(l.question) +
+            '</span><code>#' +
+            l.id +
+            '</code></a>',
+        )
+        .join('') +
+      '</div></section>',
+  )
+  .join('')
+const nav = groups.map((title, i) => '<a href="#g' + i + '">' + escape(title) + '</a>').join('')
+const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tensor Space · Experiments</title>
+<style>
+body{background:#080d16;color:#f2f6ff;font:16px/1.5 system-ui;max-width:1080px;margin:auto;padding:5vh 5vw}
+h1{font-size:clamp(28px,5vw,56px);margin:0}h2{margin:2em 0 .5em}
+a,code{color:#83e9d2}p,span{color:#bfcedf}
+nav,div{display:flex;flex-wrap:wrap;gap:12px}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+div a{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:18px;text-decoration:none;background:#101b2a;border:1px solid #2a4057;border-radius:12px}
+div a:hover,div a:focus-visible{border-color:#83e9d2;background:#132a31}b{color:white;font-size:18px}
+</style>
+<a href="index.html">Tensor Space ↗</a>
+<h1>Choose an experiment</h1>
+<p>${lessons.length} guided examples. Each link opens the starting state of a lesson. Edits stay in the workspace.</p>
+<nav>${nav}</nav><main>${sections}</main></html>`
+fs.writeFileSync(new URL('lessons.html', out), page)
+console.log(
+  'Staged site/index.html and site/lessons.html with ' + lessons.length + ' lesson links.',
+)

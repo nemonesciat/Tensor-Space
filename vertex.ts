@@ -1,3 +1,4 @@
+import { sizeTable, showGrid } from './reach.ts'
 import { branch, flatten, profile, slotProof, cayley, valuation, type ZM } from './exact.ts'
 import { lessons } from './lessons.ts'
 const $ = (id: string) => document.getElementById(id)!
@@ -10,7 +11,10 @@ const f = (id: string) => $(id) as HTMLInputElement
 const residue = (x: bigint, p: number) => String(((x % BigInt(p)) + BigInt(p)) % BigInt(p))
 export function smithText(a: ZM, p: number, k: number) {
   const s = profile(a, p, k)
-  return `<div class="vline">Smith factors <b>${s.factors.join(' · ')}</b></div><div class="vline">Orders at ${p} <b>${s.orders.map(ord).join(' · ')}</b></div><div class="precision">${s.orders.map((e, i) => '<div title="Factor ' + s.factors[i] + ', valuation ' + ord(e) + '">' + Array.from({ length: k }, (_, j) => '<span class="' + (e <= j ? 'found' : '') + '">' + (e <= j ? '✓' : '–') + '</span>').join('') + '</div>').join('')}</div><small>Rank mod ${p} = ${s.rank} · ${s.orders.filter((e) => e < k).length} nonzero factors mod ${BigInt(p) ** BigInt(k)}</small>`
+  return (
+    `<div class="vline">Smith factors <b>${s.factors.join(' · ')}</b></div><div class="vline">Orders at ${p} <b>${s.orders.map(ord).join(' · ')}</b></div><div class="precision">${s.orders.map((e, i) => '<div title="Factor ' + s.factors[i] + ', valuation ' + ord(e) + '">' + Array.from({ length: k }, (_, j) => '<span class="' + (e <= j ? 'found' : '') + '">' + (e <= j ? '✓' : '–') + '</span>').join('') + '</div>').join('')}</div><small>Rank mod ${p} = ${s.rank} · ${s.orders.filter((e) => e < k).length} nonzero factors mod ${BigInt(p) ** BigInt(k)}</small>` +
+    sizeTable(a, p, k)
+  )
 }
 let profileP = 2,
   depth = 3
@@ -98,7 +102,9 @@ export function vertexLab(remember: () => void) {
     area.innerHTML = `<div class="curveflex"><h2 class="grow">Three-legged tensor</h2><select aria-label="Tensor examples" id="tensorChoice"><option value="">Load a tensor</option>${lessons
       .filter((l) => l.t)
       .map((l) => '<option value="' + l.id + '">' + l.name + '</option>')
-      .join('')}</select><button id="vertexUndo">Undo</button></div>
+      .join(
+        '',
+      )}</select><button id="seeGrid">Output grid ↓</button><button id="vertexUndo">Undo</button></div>
  <div class="vertexgrid">
  <article><label>1 · Set the inputs</label>
  <div class="curveflex"><button id="swapXY">Swap x and y</button><button id="equalXY">Equal inputs</button><button id="basisXY">Two e₁ inputs</button><button id="resetXY">e₀ and e₁</button></div>
@@ -109,6 +115,7 @@ export function vertexLab(remember: () => void) {
  <article><label>2 · Read one leg against the other two</label>
  <div class="curveflex">Prime <select id="vertexP" aria-label="Tensor prime">${options(primes, state.p)}</select> Depth <select id="vertexK" aria-label="Tensor depth">${options([1, 2, 3, 4, 5, 6, 7, 8], state.k)}</select></div>
  <div id="flats"></div><div id="profileVertex"></div><p>Choose a leg to see its 2 × 4 flattening. Each row below the factors shows when one channel first appears modulo p, p², … . These are matrix ranks, not tensor rank.</p></article>
+ <article class="reach" id="reach" tabindex="-1"></article>
  <article><label>3 · Does input order matter?</label><div id="slotResult"></div></article>
  <article><label>4 · Sweep one entry</label><div class="curveflex">Vary <select id="corner" aria-label="Sweep tensor entry">${state.t.map((_, i) => '<option value="' + i + '" ' + (state.corner === i ? 'selected' : '') + '>T' + i.toString(2).padStart(3, '0') + '</option>').join('')}</select></div><div id="delta"></div><p>Each bar gives the prime order of Cayley’s hyperdeterminant Δ as this entry varies from −4 to 4. Choose a bar to apply its value. Δ is the discriminant of det(sT₀ + tT₁).</p></article></div>`
     const change = (fn: () => void) => {
@@ -159,6 +166,10 @@ export function vertexLab(remember: () => void) {
         state.x = ['1', '0']
         state.y = ['0', '1']
       })
+    $('seeGrid').onclick = () => {
+      $('reach').scrollIntoView({ block: 'start' })
+      $('reach').focus({ preventScroll: true })
+    }
     $('vertexUndo').onclick = () => $('undo').click()
     $('tensorChoice').onchange = () => {
       const id = f('tensorChoice').value
@@ -242,6 +253,30 @@ export function vertexLab(remember: () => void) {
         .join('') +
       '</div>' +
       smithText(a, p, k)
+    showGrid(
+      $('reach'),
+      t,
+      p,
+      k,
+      z,
+      x,
+      y,
+      (depth) => {
+        state.k = depth
+        f('vertexK').value = String(depth)
+        update()
+      },
+      (left, right) => {
+        remember()
+        state.x = left.map(String)
+        state.y = right.map(String)
+        for (const key of ['x', 'y'] as const)
+          area.querySelectorAll<HTMLInputElement>('[data-key="' + key + '"]').forEach((el, i) => {
+            el.value = el.defaultValue = state[key][i]
+          })
+        update()
+      },
+    )
     const transpose = t.map((_, i) => t[(i & 4) + 2 * (i & 1) + ((i & 2) >> 1)])
     const compare = (q: number) => {
       const r = slotProof(t, transpose, q)

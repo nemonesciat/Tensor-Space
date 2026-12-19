@@ -693,3 +693,119 @@ test('standalone file contains all static workbench controls', () => {
     }
   }
 })
+import { imageSizes, outputGrid } from './exact.ts'
+
+test('issue 1 raw vector and matrix reduce before the zero test', () => {
+  assert.equal(rank(m([[2], [4], [6]]), 2), 0)
+  assert.equal(
+    rank(
+      m([
+        [2, 0, 0],
+        [0, 2, 0],
+        [0, 0, 2],
+      ]),
+      2,
+    ),
+    0,
+  )
+})
+
+test('linear image and fibre sizes match explicit residue counts for maps and flattenings', () => {
+  for (const a of [
+    [
+      [2n, 2n, 0n],
+      [2n, 6n, 0n],
+      [0n, 0n, 0n],
+    ],
+    [
+      [2n, 0n, 0n, 0n],
+      [0n, 0n, 0n, 4n],
+    ],
+    [
+      [-2n, 3n, 1n, 1n],
+      [4n, 0n, -2n, 5n],
+    ],
+  ]) {
+    for (const { modulus, image, perOutput } of imageSizes(a, 2, 3)) {
+      const bins = new Map()
+      for (let i = 0n; i < modulus ** BigInt(a[0].length); i++) {
+        const key = a
+          .map(
+            (row) =>
+              ((row.reduce((s, c, j) => s + c * ((i / modulus ** BigInt(j)) % modulus), 0n) %
+                modulus) +
+                modulus) %
+              modulus,
+          )
+          .join(',')
+        bins.set(key, (bins.get(key) ?? 0n) + 1n)
+      }
+      assert.equal(BigInt(bins.size), image)
+      assert.ok([...bins.values()].every((n) => n === perOutput))
+    }
+  }
+  assert.equal(
+    imageSizes(
+      [
+        [1n, 0n, 0n],
+        [0n, 1n, 0n],
+        [0n, 0n, 1n],
+      ],
+      11,
+      8,
+    ).at(-1).image,
+    11n ** 24n,
+  )
+})
+test('each output cell agrees with direct contraction and its witnesses replay', () => {
+  const big = 999999999999999999n
+  const tensors = [
+    [-big, big - 1n, 0n, 5n, 3n, -1n, 2n, big],
+    ...lessons.filter((l) => l.t).map((l) => l.t.map(BigInt)),
+  ]
+  for (const t of tensors)
+    for (const q of [2, 3, 4, 8]) {
+      const grid = outputGrid(t, q)
+      const residue = (v) => Number(((v % BigInt(q)) + BigInt(q)) % BigInt(q))
+      const counts = grid.cells.map(() => [0, 0])
+      const vs = Array.from({ length: q * q }, (_, i) => [BigInt(Math.floor(i / q)), BigInt(i % q)])
+      for (const x of vs)
+        for (const y of vs) {
+          const [a, b] = branch(t, x, y).map(residue)
+          counts[a + q * b][0]++
+          if (x === y) counts[a + q * b][1]++
+        }
+      grid.cells.forEach(({ z, pairs, equal, witness, diagonal }, i) => {
+        assert.deepEqual([pairs, equal], counts[i])
+        assert.equal(!!witness, !!pairs)
+        assert.equal(!!diagonal, !!equal)
+        if (witness)
+          assert.deepEqual(branch(t, ...witness.map((v) => v.map(BigInt))).map(residue), z)
+        if (diagonal)
+          assert.deepEqual(branch(t, diagonal.map(BigInt), diagonal.map(BigInt)).map(residue), z)
+      })
+    }
+  assert.throws(() => outputGrid(tensors[0], 17))
+})
+test('precision reveals delayed area and the difference between squares and products', () => {
+  const grid = (id, q) => outputGrid(lessons.find((l) => l.id === id).t.map(BigInt), q)
+  assert.equal(grid('delayed', 2).independent, 1)
+  assert.equal(grid('delayed', 4).independent, 2)
+  assert.equal(grid('delayed', 4).diagonal, 1)
+  assert.equal(grid('squares', 8).diagonal, 9)
+  assert.equal(grid('squares', 8).independent, 64)
+  assert.equal(grid('squares', 8).cells[2].equal, 0)
+  for (const q of [2, 4, 8, 16]) {
+    const a = grid('weighted', q),
+      b = grid('mixedcopy', q)
+    for (const {
+      z: [u, v],
+      equal,
+      pairs,
+    } of a.cells) {
+      const shifted = b.cells[((u + v) % q) + v * q]
+      assert.equal(shifted.equal, equal)
+      assert.equal(shifted.pairs, pairs)
+    }
+  }
+})

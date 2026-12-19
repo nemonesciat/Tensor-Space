@@ -485,3 +485,27 @@ for (const [id, q, tryIt, why] of [
   ],
 ])
   add('Model', id, models[id].name, q, tryIt, why, { kind: 'model' })
+tensor(
+  'squares',
+  'Squares and products',
+  [1, 0, 0, 0, 0, 0, 0, 1],
+  'Which products disappear when the inputs must agree?',
+  'In the output grid compare mod 2, 4 and 8. Select (2, 0) mod 8 and try its witness.',
+  'Independent inputs reach all 64 pairs modulo 8. Equal inputs give squares in each coordinate. Only 0, 1 and 4 are squares, so just 9 pairs remain.',
+)
+tensor(
+  'delayed',
+  'A hidden alternating form',
+  [0, 2, -2, 0, 0, 0, 0, 0],
+  'Can a zero map wake up at the next precision?',
+  'Compare the output grid mod 2 and mod 4. Select the new output, then set equal inputs.',
+  'The first output is twice the signed area. It vanishes mod 2 and on every diagonal. Independent basis vectors give 2 mod 4.',
+)
+tensor(
+  'mixedcopy',
+  'Sheared copy',
+  [2, 0, 0, 4, 0, 0, 0, 4],
+  'Does an output shear change how many values survive?',
+  'Compare the grid with Weighted copy at depth 3. Look for the shift in the equal-input cells.',
+  'Adding the second output to the first is reversible. It moves (0,4) to (4,4) modulo 8 and preserves both image sizes.',
+)

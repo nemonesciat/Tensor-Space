@@ -4,10 +4,11 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 49 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 52 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
+| Which outputs require unequal inputs? | Open **Squares and products**, scroll to the grid and choose **Find a difference**. Apply a witness and check the two slices. |
 | How does a tensor field bend a plane? | In **Model**, choose **Wave field**. Turn on **Input** and **Arrows**, then move t through zero. |
 | Can a map lose a direction at just one prime? | In **Network**, choose **Prime collapse**. Inspect the integral map, then change the prime in Modular mode. |
 | Does a transformation depend on the starting surface? | Use **Spaces** to compare the same chain in several views. |
@@ -25,10 +26,20 @@ To reopen a particular example, append `#ripple`, `#mobius`, `#w` or `#five` to 
 
 ## What the numbers mean
 
-A network leg has dimension three. Three legs is a separate exact integer 2 × 2 × 2 experiment. Each flattening singles out one slot and groups the other two as columns. Its matrix rank need not equal tensor rank. A nonzero Smith factor divisible by pᵉ first appears modulo pᵉ⁺¹. A zero factor stays zero at every precision. Model uses floating-point samples. A plot can suggest a conjecture, while a proof needs a checkable argument.
+A network leg has dimension three. Three legs is a separate exact integer 2 × 2 × 2 experiment. Each flattening singles out one slot and groups the other two as columns. Its matrix rank need not equal tensor rank. A nonzero Smith factor with valuation e at p first appears modulo pᵉ⁺¹. A zero factor stays zero at every precision. Model uses floating-point samples. A plot can suggest a conjecture, while a proof needs a checkable argument.
+
+## Follow a change of precision
+
+In **Three legs**, choose **Weighted copy → Output grid**. Switch from modulus 2 to 4 to 8. The two factors 2 and 4 produce 1, 2 and 8 distinct independent outputs respectively. Try **Sheared copy** to see a reversible change of coordinates. Select any cell to inspect its preimages, or use the arrow keys.
+
+The grid enumerates every ordered pair for moduli up to 16. At larger depths open **Linear image** in the prime profile. These exact counts concern the flattening with unrestricted coefficients. The table also works for integral network maps.
+
+## Share lessons
+
+Run `npm run site` to build a local static bundle. Open `site/lessons.html` for a directory of direct links. The two files in `site/` can be served together from any static host. The generated `index.html` is the standalone application. The repository root contains a source template. A lesson URL such as `index.html#squares` opens its starting state. The build does not deploy anything.
 
 ## Development
 
 This is the 0.5 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
-[Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
+[Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

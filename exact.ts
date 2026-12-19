@@ -78,3 +78,45 @@ export function slotProof(a: bigint[], b: bigint[], p = 0) {
   const z = diagonal ? null : groups[row][0] ? [1n, 0n] : groups[row][2] ? [0n, 1n] : [1n, 1n]
   return { groups, diagonal, ordered, z, k }
 }
+
+// A Smith channel with order e has p^max(k-e,0) possible residues at depth k.
+// The domain includes every column, even when there are fewer rows.
+export function imageSizes(a: ZM, p: number, depth: number) {
+  if (!Number.isInteger(depth) || depth < 1 || depth > 8) throw Error('Invalid depth')
+  const { orders } = profile(a, p, depth)
+  return Array.from({ length: depth }, (_, i) => {
+    const k = i + 1,
+      modulus = BigInt(p) ** BigInt(k)
+    const image = BigInt(p) ** BigInt(orders.reduce((s, e) => s + Math.max(0, k - e), 0))
+    return { k, modulus, image, perOutput: modulus ** BigInt(a[0].length) / image }
+  })
+}
+type Pair = [number, number]
+type Cell = { z: Pair; pairs: number; equal: number; witness?: [Pair, Pair]; diagonal?: Pair }
+export function outputGrid(t: bigint[], q: number) {
+  if (t.length !== 8 || !Number.isInteger(q) || q < 2 || q > 16)
+    throw Error('Grid needs eight entries and modulus 2–16')
+  // Reduce first. Even the largest four-term sum is then at most 4 * 15^3.
+  const a = t.map((v) => (Number(v % BigInt(q)) + q) % q)
+  const vectors = Array.from({ length: q * q }, (_, i): Pair => [i % q, Math.floor(i / q)])
+  const cells = vectors.map((z): Cell => ({ z, pairs: 0, equal: 0 }))
+  for (const x of vectors) {
+    const [u, v] = x
+    const row = [0, 1, 4, 5].map((i) => a[i] * u + a[i + 2] * v)
+    for (const y of vectors) {
+      const [l, r] = y
+      const cell = cells[((row[0] * l + row[1] * r) % q) + q * ((row[2] * l + row[3] * r) % q)]
+      cell.pairs++
+      cell.witness ??= [x, y]
+      if (x === y) {
+        cell.equal++
+        cell.diagonal ??= x
+      }
+    }
+  }
+  return {
+    cells,
+    independent: cells.filter((c) => c.pairs).length,
+    diagonal: cells.filter((c) => c.equal).length,
+  }
+}

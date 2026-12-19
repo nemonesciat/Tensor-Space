@@ -50,6 +50,7 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
     explaining = false
   const label = () => {
     if (!current) return
+    $('lessonHash').textContent = '#' + current.id
     $('lessonName').textContent = current.name
     $('challenge').textContent = explaining ? current.why : current.tryIt
     $('reveal').textContent = explaining ? 'Try it' : 'Explain'
