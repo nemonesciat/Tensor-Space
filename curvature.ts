@@ -16,8 +16,12 @@ export function entry(m: Matrix, i: number, j: number, k: number, l: number) {
   if (i === j || k === l) return 0
   return Math.sign((j - i) * (l - k)) * m[loc[i][j]][loc[k][l]]
 }
-export function contract(m: Matrix) {
-  return range.map((j) => range.map((l) => range.reduce((s, i) => s + entry(m, i, j, i, l), 0)))
+export const signs = (lorentz: boolean) => [1, 1, 1, lorentz ? -1 : 1]
+export function contract(m: Matrix, lorentz = false) {
+  const g = signs(lorentz)
+  return range.map((j) =>
+    range.map((l) => range.reduce((s, i) => s + g[i] * entry(m, i, j, i, l), 0)),
+  )
 }
 export function combine(f: (i: number, j: number) => number) {
   return pairs.map((_, i) => pairs.map((_, j) => f(i, j)))
@@ -28,26 +32,28 @@ export function edit(m: Matrix, i: number, j: number, x: number) {
   next[2][3] = next[3][2] = next[1][4] - next[0][5]
   return next
 }
-export function decompose(m: Matrix) {
-  const ric = contract(m)
-  const scalar = range.reduce((s, i) => s + ric[i][i], 0)
-  const E = range.map((i) => range.map((j) => ric[i][j] - (scalar / 4) * delta(i, j)))
+export function decompose(m: Matrix, lorentz = false) {
+  const g = signs(lorentz)
+  const metric = (i: number, j: number) => g[i] * delta(i, j)
+  const ric = contract(m, lorentz)
+  const scalar = range.reduce((s, i) => s + g[i] * ric[i][i], 0)
+  const E = range.map((i) => range.map((j) => ric[i][j] - (scalar / 4) * metric(i, j)))
   const traceFree = combine((a, b) => {
     const [i, j] = pairs[a],
       [k, l] = pairs[b]
     return (
-      (E[i][k] * delta(j, l) +
-        E[j][l] * delta(i, k) -
-        E[i][l] * delta(j, k) -
-        E[j][k] * delta(i, l)) /
+      (E[i][k] * metric(j, l) +
+        E[j][l] * metric(i, k) -
+        E[i][l] * metric(j, k) -
+        E[j][k] * metric(i, l)) /
       2
     )
   })
-  const constant = combine((a, b) => (delta(a, b) * scalar) / 12)
+  const constant = combine((a, b) => (delta(a, b) * g[pairs[a][0]] * g[pairs[a][1]] * scalar) / 12)
   const weyl = combine((a, b) => m[a][b] - constant[a][b] - traceFree[a][b])
   return { ric, scalar, E, parts: [weyl, traceFree, constant] }
 }
-export function preset(n: number) {
+export function preset(n: number, lorentz = false) {
   const diag = [
     [4, 1, 2, -1, 3, 2],
     [1, 1, 1, 1, 1, 1],
@@ -55,17 +61,20 @@ export function preset(n: number) {
     [3, 2, 1, -1, -2, -3],
     [0, 0, 0, 0, 0, 0],
   ][n]
-  let m = combine((i, j) => (i === j ? diag[i] : 0))
+  let m = combine((i, j) => (i === j ? diag[i] * (lorentz && pairs[i][1] === 3 ? -1 : 1) : 0))
   if (!n) m = edit(edit(edit(m, 0, 1, 1.5), 0, 5, 1), 1, 4, 0.5)
   return m
 }
 export const initial = () => ({
   open: false,
+  lorentz: false,
   m: preset(0),
   layers: [true, true, true],
   indices: [0, 1, 0, 1],
 })
 export function validateCurve(c: ReturnType<typeof initial>) {
+  if (c.lorentz === undefined) c.lorentz = false
+  if (typeof c.lorentz !== 'boolean') throw Error('Invalid signature')
   const m = c.m
   if (
     typeof c.open !== 'boolean' ||

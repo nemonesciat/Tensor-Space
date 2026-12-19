@@ -1,10 +1,13 @@
 <div id="curvelab" hidden>
   <div class="curvetop">
     <div class="grow">
-      <label>04 dimensions &nbsp; / &nbsp; orthonormal frame &nbsp; / &nbsp; ++++</label>
+      <label>4 dimensions · orthonormal frame</label>
       <h2>Riemann curvature at a point</h2>
     </div>
-    <select id="curvesample" aria-label="Curvature examples">
+    <select id="geometryMode" aria-label="Signature">
+      <option>Euclidean ++++</option>
+      <option>Lorentzian +++−</option></select
+    ><select id="curvesample" aria-label="Curvature examples">
       <option value="">Load example</option>
       <option>Mixed curvature</option>
       <option>Constant curvature</option>
@@ -13,5 +16,11 @@
       <option>Flat</option></select
     ><button id="curveundo">Undo</button>
   </div>
+  <details id="proof"></details>
+  <details id="exterior"></details>
+  <p>
+    Changing signature keeps the covariant entries fixed. Load an example after switching to get its
+    signature-specific values.
+  </p>
   <div id="curvecontent"></div>
 </div>

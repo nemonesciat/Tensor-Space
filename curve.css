@@ -181,4 +181,58 @@ body.curving #tabs .on:not(#curvature) {
     flex-wrap: wrap;
   }
 }
-.port.hot {outline: 3px solid white; outline-offset: 4px}
+.port.hot {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.beam {
+  border-radius: 10px;
+  padding: 12px;
+  background: radial-gradient(ellipse at 50% 40%, #1f3347, #0a111e 75%);
+  border: 1px solid #334256;
+  min-width: 0;
+}
+.beam svg {
+  width: 100%;
+  display: block;
+  max-height: 280px;
+}
+#bundles .mini {
+  margin: 12px 0;
+}
+#curvelab .mini {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 930px) {
+  #curvelab .mini {
+    grid-template-columns: 1fr;
+  }
+}
+:is(#proof, #exterior) {
+  margin-top: 14px;
+  background: #101e2c;
+  border: 1px solid #324961;
+  border-radius: 11px;
+  padding: 13px 16px;
+}
+:is(#proof, #exterior) summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #78edd9;
+}
+:is(#proof, #exterior) .curveflex {
+  margin: 12px 0;
+}
+:is(#proof, #exterior) input {
+  min-width: 68px;
+  flex: 1;
+}
+:is(#proof, #exterior) .formula {
+  font-size: 18px;
+}
+
+.pathterm {
+  width: 100%;
+  margin: 3px 0;
+  font-family: Georgia, serif;
+}

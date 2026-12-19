@@ -1,3 +1,6 @@
+import { proof, pathViewer } from './proof.ts'
+import { bundleView } from './deviation.ts'
+import { signs } from './curvature.ts'
 import {
   entry,
   sectional,
@@ -31,7 +34,7 @@ function shade(x: number, scale: number) {
         ')'
     : '#0b1421'
 }
-function sectionPlot(m: Matrix, sum: Matrix, idx: number[], angle: number) {
+function sectionPlot(m: Matrix, sum: Matrix, idx: number[], angle: number, spatial = false) {
   const i = idx[0],
     j = i === idx[1] ? range.find((x) => x !== i)! : idx[1]
   const k = [idx[2], idx[3], ...range].find((x) => x !== i && x !== j)!
@@ -57,7 +60,7 @@ function sectionPlot(m: Matrix, sum: Matrix, idx: number[], angle: number) {
     $('valueK').textContent = text(n)
   }
   const html = `<article class="wide"><div class="curveflex"><h3 class="grow">Sectional curvature through a rotating plane</h3><span id="valueK" class="chip">${text(angle)}</span></div>
- <p>${description} Choose the first pair above to change the plane. The next distinct direction sets the turn.</p>
+ <p>${description} ${spatial ? 'The plot stays in the spatial frame. Direction 4 is timelike and its covariant diagonal entries have the opposite sign from sectional curvature.' : 'Choose the first pair above to change the plane. The next distinct direction sets the turn.'}</p>
  <div class="curveflex"><span class="formula">K(θ) = R(u, e${j + 1}, u, e${j + 1})</span><span>u = cos θ e${i + 1} + sin θ e${k + 1}</span><div class="grow"></div><span style="color:#ffbc72">┄ Full</span><span style="color:#66e5cc">━ Selected</span></div>
  <svg viewBox="0 0 768 201" style="display:block;width:100%;max-height:255px" role="img" aria-label="Sectional curvature between zero and 180 degrees">
  <path d="M24 17H744 M24 92H744 M24 167H744" stroke="#40556a" fill="none"/>
@@ -136,6 +139,15 @@ function installTips() {
 }
 export function curveLab(remember: () => void) {
   installTips()
+  proof($('proof'))
+  pathViewer($('exterior'))
+  const prefs = { light: true, progress: 560 }
+  const mode = $('geometryMode') as HTMLSelectElement
+  mode.onchange = () => {
+    remember()
+    state.lorentz = mode.selectedIndex === 1
+    render()
+  }
   let angle = 30
   let state = initial()
   const root = $('curvecontent')
@@ -150,13 +162,15 @@ export function curveLab(remember: () => void) {
     }
   }
   function render() {
-    const { m, indices: idx, layers } = state
-    const { parts, scalar } = decompose(m)
+    const { m, indices: idx, layers, lorentz } = state
+    mode.selectedIndex = Number(lorentz)
+    const g = signs(lorentz)
+    const { parts, scalar } = decompose(m, lorentz)
     const sum = combine((i, j) =>
       layers.every(Boolean) ? m[i][j] : parts.reduce((s, t, n) => s + (layers[n] ? t[i][j] : 0), 0),
     )
-    const ric = contract(sum),
-      S = range.reduce((s, i) => s + ric[i][i], 0)
+    const ric = contract(sum, lorentz),
+      S = range.reduce((s, i) => s + g[i] * ric[i][i], 0)
     const scale = Math.max(1e-15, ...[m, sum, ...parts].flat(2).map(Math.abs))
     const get = (a: Matrix) => entry(a, idx[0], idx[1], idx[2], idx[3])
     const find = (a: number, b: number) =>
@@ -199,7 +213,7 @@ export function curveLab(remember: () => void) {
             f(x) +
             '. ' +
             (i === j
-              ? 'Sectional curvature contribution in plane ' + pair(i) + '.'
+              ? 'Covariant diagonal entry for plane ' + pair(i) + '.'
               : 'Couples planes ' +
                 pair(i) +
                 ' and ' +
@@ -228,7 +242,7 @@ export function curveLab(remember: () => void) {
       })
       return html + '</div>'
     }
-    const terms = (j: number, l: number) => range.map((i) => entry(sum, i, j, i, l))
+    const terms = (j: number, l: number) => range.map((i) => g[i] * entry(sum, i, j, i, l))
     const traceCells = (j: number, l: number) =>
       range
         .filter((i) => i !== j && i !== l)
@@ -273,9 +287,10 @@ export function curveLab(remember: () => void) {
     const total = Math.max(1e-15, ...parts.map((a) => Math.abs(get(a))))
     const j = idx[1],
       l = idx[3]
-    const plot = sectionPlot(m, sum, idx, angle)
+    const plot = sectionPlot(m, sum, lorentz ? [0, 1, 2, 1] : idx, angle, lorentz)
     root.innerHTML = `
- <article><label>Curvature operator · Λ²</label><h3>${layers.every(Boolean) ? 'Riemann tensor' : 'Selected sum'} on six coordinate planes</h3>
+ ${lorentz ? '<article class="wide" id="bundles"></article>' : ''}
+ <article><label>Covariant curvature · Λ²</label><h3>${layers.every(Boolean) ? 'Riemann tensor' : 'Selected sum'} on six coordinate planes</h3>
  <div class="curveflex">${names.map((name, n) => '<button data-layer="' + n + '" aria-pressed="' + layers[n] + '" class="' + (layers[n] ? 'on' : '') + '" data-tip="' + help[n] + '">' + (layers[n] ? '✓ ' : '') + name + '</button>').join('')}<button id="allparts">All</button></div>
  ${grid(sum, 'Selected')}
  <p>Rows give ij, columns give kl. Teal is positive, amber negative. Select any cell or choose all four indices below.</p>
@@ -285,7 +300,7 @@ export function curveLab(remember: () => void) {
  ${valid && !dependent ? '<div class="curveflex"><label>Full R' + label(idx) + '</label><input type="number" step="any" min="-1000000" max="1000000" id="entryR" value="' + get(m) + '"><button id="updateR">Apply</button></div>' : dependent ? '<p>First Bianchi identity fixes R1423 = R1324 − R1234. Edit either source cell.</p>' : ''}
  </article>
  <article><label>Contraction · selected sum</label><h3>Ricci tensor & scalar curvature</h3>
- <div class="formula">Ric<sub>jl</sub> = ∑<sub>i</sub> R<sub>${['i', 'j', 'i', 'l'].map((s, k) => '<button class="idx" data-cells="' + traceCells(j, l) + '" data-tip="' + (s === 'i' ? 'Repeated i ties slots 1 and 3. Sum over directions 1 to 4 using the Euclidean inverse metric.' : 'Free index ' + s + ' selects the Ricci ' + (k === 1 ? 'row' : 'column') + '.') + '">' + s + '</button>').join('')}</sub></div>
+ <div class="formula">Ric<sub>jl</sub> = ∑<sub>i</sub> εᵢ R<sub>${['i', 'j', 'i', 'l'].map((s, k) => '<button class="idx" data-cells="' + traceCells(j, l) + '" data-tip="' + (s === 'i' ? 'Repeated i ties slots 1 and 3. Sum over directions 1 to 4 using the inverse metric. Each ε is the sign of that direction.' : 'Free index ' + s + ' selects the Ricci ' + (k === 1 ? 'row' : 'column') + '.') + '">' + s + '</button>').join('')}</sub></div>
  ${contraction}
  <p>Hover a Ricci entry to light up its source cells. Select it to follow the sum, including signs from reversed pairs.</p>
  <div class="curveflex"><b>Ric${label([j, l])}</b> = ${terms(j, l)
@@ -297,16 +312,19 @@ export function curveLab(remember: () => void) {
        (i === j || i === l ? '' : String(find(i, j)) + find(i, l)) +
        '" data-tip="R' +
        label([i, j, i, l]) +
+       ' weighted by ' +
+       g[i] +
        ' = ' +
        f(x) +
-       '">R' +
+       '">' +
+       (g[i] < 0 ? '−R' : 'R') +
        label([i, j, i, l]) +
        '<br>' +
        f(x) +
        '</button>',
    )
    .join(' + ')} = ${f(ric[j][l])}</div>
- <p class="formula" data-tip="Contract the two remaining Ricci indices. In this frame the scalar is the sum of the diagonal.">S = tr Ric = ${f(S)}</p>
+ <p class="formula" data-tip="Contract the two remaining Ricci indices. In this frame the scalar is the metric-weighted sum of the diagonal.">S = trᵍ Ric = ${f(S)}</p>
  <label>Signed contributions to R${label(idx)}</label>
  ${parts.map((a, n) => '<div class="part" data-tip="' + help[n] + '" style="opacity:' + (layers[n] ? 1 : 0.5) + '"><span style="width:146px">' + names[n] + '</span><div class="grow"><i style="width:' + (Math.abs(get(a)) / total) * 100 + '%;background:' + (get(a) < 0 ? '#ffac70' : '#65dcca') + '"></i></div><strong>' + f(get(a)) + '</strong></div>').join('')}
  <p>Selected sum <b>${f(get(sum))}</b> &nbsp; · &nbsp; Full R <b>${f(get(m))}</b></p></article>
@@ -316,6 +334,7 @@ export function curveLab(remember: () => void) {
  <p>All four plane grids share one colour scale. In this orthonormal frame, E = Ric − (S/4)g and full S = ${f(scalar)}. Here ⊙ denotes the Kulkarni–Nomizu product.</p>
  <div class="formula">R = W + ½ (E ⊙ g) + (S/24) (g ⊙ g)</div>
  <p>The Ricci term removes the scalar trace before lifting back to four indices. The Weyl term has zero contraction. The scalar term contributes S/12 to each sectional curvature.</p></article>`
+    if (lorentz) bundleView($('bundles'), sum, parts, prefs)
     const slider = $('angleK') as HTMLInputElement
     slider.oninput = () => {
       angle = +slider.value
@@ -399,7 +418,12 @@ export function curveLab(remember: () => void) {
   samples.onchange = () => {
     if (samples.selectedIndex) {
       remember()
-      state = { ...initial(), open: true, m: preset(samples.selectedIndex - 1) }
+      state = {
+        ...initial(),
+        open: true,
+        lorentz: state.lorentz,
+        m: preset(samples.selectedIndex - 1, state.lorentz),
+      }
       samples.selectedIndex = 0
       render()
     }

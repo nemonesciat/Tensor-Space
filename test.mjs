@@ -313,3 +313,135 @@ test('rotating planes recover sectional entries, mixed terms and orientation sym
   for (let n = 0; n <= 180; n++)
     assert.ok(Math.abs(sectional(preset(1), 0, 1, 2, (n * Math.PI) / 180) - 1) < 1e-12)
 })
+import { tidal, propagator } from './deviation.ts'
+import { signs } from './curvature.ts'
+test('Lorentzian decomposition and optical traces on all 20 generators', () => {
+  for (const m of [...basis20, ...[0, 1, 2, 3, 4].map((n) => preset(n, true))]) {
+    const { parts, ric, scalar, E } = decompose(m, true)
+    approx(
+      combine((i, j) => parts.reduce((s, a) => s + a[i][j], 0)),
+      m,
+    )
+    approx(contract(parts[0], true), Array(4).fill([0, 0, 0, 0]))
+    approx(contract(parts[1], true), E)
+    approx(
+      contract(parts[2], true),
+      range.map((i) => range.map((j) => (i === j ? (signs(true)[i] * scalar) / 4 : 0))),
+    )
+    for (const light of [true, false]) {
+      const T = tidal(m, light),
+        W = tidal(parts[0], light)
+      const tr = ric[3][3] + (light ? ric[0][0] + 2 * ric[0][3] : 0)
+      assert.ok(Math.abs(T[0][0] + T[1][1] + T[2][2] - tr) < 1e-10)
+      assert.ok(Math.abs(W[0][0] + W[1][1] + W[2][2]) < 1e-10)
+      if (light) {
+        approx(
+          tidal(parts[2], true),
+          I.map((r) => r.map(() => 0)),
+        )
+        approx(tidal(parts[1], true), [
+          [tr / 2, 0, 0],
+          [0, tr / 2, 0],
+          [0, 0, 0],
+        ])
+      }
+    }
+  }
+  for (const [n, k] of [
+    [1, 2],
+    [2, 0],
+    [3, 1],
+  ])
+    approx(decompose(preset(n, true), true).parts[k], preset(n, true))
+})
+test('Jacobi propagator solves the initial-value problem, including non-diagonal tides', () => {
+  const T = [
+      [0, 1, 0],
+      [1, 0, 0],
+      [0, 0, 0],
+    ],
+    P = propagator(T),
+    t = 0.89
+  approx(P(0), I)
+  const c = (Math.cos(t) + Math.cosh(t)) / 2,
+    s = (Math.cos(t) - Math.cosh(t)) / 2
+  approx(P(t), [
+    [c, s, 0],
+    [s, c, 0],
+    [0, 0, 1],
+  ])
+  approx(P(-t), P(t))
+  approx(propagator(tidal(preset(1, true), true))(1.5), I)
+  approx(
+    propagator(tidal(preset(1, true), false))(1),
+    I.map((r) => r.map((x) => x * Math.cosh(1))),
+  )
+  approx(
+    propagator([
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 0],
+    ])(Math.PI / 2),
+    [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 1],
+    ],
+  )
+})
+import { formExample } from './proof.ts'
+test('ordered readouts, exterior derivative and Cartan identity along two flows', () => {
+  for (let a = -3; a <= 3; a++)
+    for (const x of [
+      [1, 0],
+      [0, 1],
+      [2, -3],
+    ])
+      for (const shear of [true, false]) {
+        const at = (t) => formExample(a, x, shear, t)
+        const { q, d, lie, interior, exact, M } = at(0)
+        assert.equal(q, 2 * (x[0] + x[1]) ** 2)
+        assert.equal(d, 2 * a)
+        assert.equal(
+          fieldInfo(
+            [
+              [...M[0], 0],
+              [...M[1], 0],
+              [0, 0, 0],
+            ].map((r) => r.map((v) => mod(v, 2))),
+            2,
+          ).rank,
+          a % 2 ? 2 : 0,
+        )
+        approx(
+          lie,
+          interior.map((z, i) => z + exact[i]),
+        )
+        const h = 1e-5
+        at(h).pullback.forEach((z, i) =>
+          assert.ok(Math.abs((z - at(-h).pullback[i]) / (2 * h) - lie[i]) < 1e-7),
+        )
+      }
+})
+import { formPaths, exterior } from './proof.ts'
+test('exterior paths cancel in every degree with opposite signs', () => {
+  for (let p = 0; p <= 4; p++) {
+    const { first, second } = formPaths(p)
+    assert.equal(first.length, 4 - p)
+    assert.equal(second.flat().length, (4 - p) * (3 - p) || 0)
+    const sums = new Map()
+    for (const t of second.flat()) {
+      const k = JSON.stringify([t.factors, t.legs])
+      sums.set(k, (sums.get(k) || 0) + t.coeff)
+    }
+    assert.ok([...sums.values()].every((x) => x === 0))
+  }
+  assert.equal(exterior({ coeff: 1, legs: [1, 3], factors: [2] })[0].coeff, -1)
+})
+test('legacy curvature files default to Euclidean and signature is validated', () => {
+  const c = initial()
+  delete c.lorentz
+  assert.equal(validateCurve(c).lorentz, false)
+  assert.equal(validateCurve({ ...c, lorentz: true }).lorentz, true)
+  assert.throws(() => validateCurve({ ...c, lorentz: 'yes' }))
+})

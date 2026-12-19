@@ -1,3 +1,23 @@
+# Tensor Space 0.4 development · Geodesic deviation and forms
+
+Open Tensor Space.html, select Curvature, choose Lorentzian +++− and then load Pure Weyl. Press Reset and Play. Compare the changing beam with the unchanged Ricci panel. Next load Mixed curvature. The three panels share the parameter and spatial scale. The left panel follows the checkboxes, the other two always isolate the full tensor's Weyl and Ricci contributions. The Ricci panel includes the scalar term.
+
+## What the animation measures
+
+The fourth axis is timelike. The displayed six-by-six matrix holds covariant entries Rᵢⱼₖₗ. Switching signature preserves these entries, so even a pure example can become mixed. Load a preset again to use its signature-specific components. Ricci contracts slots one and three with the inverse metric signs. The rotating sectional plot uses spatial directions only in Lorentzian mode.
+
+The reference tangent is e₄ for free fall and e₄ + e₁ for light, with screen e₂,e₃. We freeze Tᵢⱼ = R(eᵢ,u,eⱼ,u) in a parallel frame and solve J″ = −TJ for initially parallel infinitesimal separations. J(0) = I and J′(0) = 0. For tidal eigenvalue λ the separation multiplier is cos(√λ t) if positive, cosh(√(−λ) t) if negative and one if zero. This local model needs no choice of global metric. A single curvature tensor cannot determine finite geodesics across a spacetime.
+
+For light the Ricci part acts by Ric(u,u)/2 on both screen directions. Weyl produces a trace-free tidal matrix. Its evolution can still change area. The determinant readout gives unsigned relative area or volume, including continuation past focal points. The playback range adapts to the largest absolute tidal eigenvalue. Time, observer and proof controls are temporary. Scene files save the signature and older files default to Euclidean.
+
+## Proof experiments
+
+Under Curvature expand **What did the diagonal lose?** This uses the leading two coordinates of the ordered example in the book's observation scenes. With a = 0 or 1 the diagonal quadratic readout is identical. Swapping ordered slots detects a. Taking the exterior derivative of α = vᵀM dv detects 2a over the reals. Reduction modulo 2 kills this coefficient even when the ordered matrix is invertible. The same panel evaluates Cartan's formula for radial and shear flows and independently compares a finite difference of the pullback.
+
+Expand **Why does d² vanish?** Start with the monomial x₁x₂x₃x₄ times a coordinate wedge. Hover over a second derivative term to pair the paths that insert indices in opposite orders. These are worked examples in a coordinate chart. They do not parse arbitrary tensor expressions.
+
+Source modules deviation.ts and proof.ts accompany the curvature modules. Run npm run verify. For a manual check compare Flat, Pure Weyl and Constant curvature in both observer modes. Constant curvature leaves the light beam unchanged. For the positive constant preset the freely falling spatial separations grow by cosh(t).
+
 # Tensor Space 0.3 · Curvature
 
 Open **Tensor Space.html** and choose **Curvature**. This experiment uses a four-dimensional positive-definite orthonormal frame at one point. It is independent of the three-dimensional network and its metric. It accepts an algebraic curvature tensor directly. It does not infer a curvature field from a metric or a mesh.
