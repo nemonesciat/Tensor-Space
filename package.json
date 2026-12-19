@@ -1,11 +1,12 @@
 {
   "name": "tensor-space",
-  "version": "0.1.0",
-  "description": "",
+  "version": "0.2.0",
+  "description": "Offline tensor networks and synchronized mathematical projections",
   "scripts": {
     "test": "node --experimental-strip-types test.mjs",
     "build": "node build.mjs",
-    "check": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --allowImportingTsExtensions main.ts"
+    "check": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --allowImportingTsExtensions main.ts",
+    "verify": "npm run check && npm run build && npm test"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +17,9 @@
     "katex": "^0.19.1",
     "three": "^0.187.0",
     "typescript": "^7.1.2"
-  }
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true
 }

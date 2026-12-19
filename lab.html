@@ -1,0 +1,56 @@
+<div id="lab" hidden>
+  <div class="labbar">
+    <select id="presets" aria-label="Experiment">
+      <option value="">Experiments</option>
+      <option>One map · five spaces</option>
+      <option>Shear & stretch</option>
+      <option>Torus automorphism</option>
+      <option>Lorentz boost</option>
+    </select>
+    <button id="newView">＋ View</button><button id="config">Basis & metric</button>
+    <div class="grow"></div>
+    <label><input type="checkbox" id="sync" checked /> Link cameras</label
+    ><label><input type="checkbox" id="compare" checked /> Original</label>
+    <select id="density" title="Sampling density">
+      <option value="2">Coarse</option>
+      <option value="4" selected>Medium</option>
+      <option value="7">Fine</option>
+    </select>
+  </div>
+  <div id="cards"></div>
+  <div id="steps">
+    <div id="pipeline"></div>
+    <div class="row">
+      <button id="advance">▶</button
+      ><input id="timeline" type="range" min="0" value="0" aria-label="Probe stage" /><span
+        id="readout"
+      ></span
+      ><button id="revert">Undo</button>
+    </div>
+  </div>
+</div>
+<dialog id="settings">
+  <div class="row">
+    <h2 class="grow">Coordinates & metric</h2>
+    <button id="done">Done</button>
+  </div>
+  <p>
+    Columns of P are the new basis in world coordinates. Basis views show P⁻¹AP. All other views
+    stay in their original coordinates.
+  </p>
+  <div class="row">
+    <b class="grow">Basis P</b><button id="standard">Standard</button><button id="skew">Skew</button
+    ><button id="adapt">Principal axes of g</button>
+  </div>
+  <div class="matrix" id="basis"></div>
+  <div class="row">
+    <b class="grow">Metric g</b><button id="euclid">Euclidean</button
+    ><button id="lorentz">Mixed</button>
+  </div>
+  <div class="matrix" id="metric"></div>
+  <div class="row">
+    g₃₃ <input class="grow" id="signature" type="range" min="-2" max="2" step=".05" />
+  </div>
+  <p id="metricInfo"></p>
+  <div id="formError"></div>
+</dialog>

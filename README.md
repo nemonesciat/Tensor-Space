@@ -1,6 +1,53 @@
-# Tensor Space 0.1
+# Tensor Space 0.2 · Spaces and projections
 
-Open **Tensor Space.html** in a desktop browser with WebGL 2 enabled. Everything needed to run the workbench is inside this file. No server or internet connection is needed.
+Open **Tensor Space.html** directly. It runs offline. Refresh an already open copy to load 0.2. Network uses WebGL 2. Spaces projects three-dimensional data onto interactive 2D canvases and can run without WebGL.
+
+## A first experiment
+
+The opening workspace applies A = diag(2,3,5) to five spaces at once. Edit the top left 2 to 1 and press Enter. The integer image index drops from 30 to 15. The field at 2 regains a dimension. The ranks at 3 and 5 stay at two. Undo restores the original experiment.
+
+| View | Initial observation |
+| --- | --- |
+| Sphere | The image has semiaxes 2, 3 and 5. |
+| Integers | The image has index 30 in the full lattice. The screen shows a finite sample. |
+| F₂³ | The first direction disappears. Four image points remain. |
+| F₃³ | The second disappears. Nine image points remain. |
+| F₅³ | The third disappears. Twenty-five image points remain. |
+
+## Workspace
+
+Use **Network** to wire tensors and **Spaces** to compare actions. Spaces follows the open chain containing the selected tensor. It composes the three-by-three maps in wire order, omitting any input vector and terminal covector. The inspector’s network result includes those endpoints. A scalar or closed trace alone has no open action. The component editor follows the network field. Spaces uses the stored entries and each finite view reduces them independently. Return to Real in Network to see the underlying integers. Complex maps remain available in Network.
+
+- Choose **Experiments** to load a fresh scene. Save first to keep a file. Undo recovers the prior scene.
+- **＋ View** adds a panel, up to twelve. The left menu on each card chooses its target. Drag to orbit, scroll to zoom and double-click to reset. Turn off **Link cameras** for independent views. The periodic square is always face-on.
+- Resize from a card’s bottom right, expand with ⛶ or use ↗ to open a linked window. Pop-ups may require browser permission. Keep the parent open. Loading a scene, undoing or changing experiments closes linked windows.
+- Use the bottom slider or ▶ for discrete stages. **Live** follows the slider. **Input** pins identity. **After A** pins a prefix of the chain by position. Select a letter in the bottom strip to edit that map.
+- Grey marks original samples or shells. Each viewport fits its geometry independently. Linked cameras share orientation and relative zoom. The cyan, amber and violet segments mark images of the three unit axes, or sample edges for the integer box.
+- Save records the network, fields, targets, camera parameters, probes, basis, metric and sampling settings. Window placement and manual card sizes are temporary. Open also reads 0.1 scenes.
+
+## Other experiments
+
+**Shear & stretch.** Pin one view to After A and leave another live. Compare a vector stretched along x before and after shear. The Basis view uses P⁻¹AP, with basis vectors in the columns of P. It probes a fresh coordinate unit sphere, which can represent a different physical set for a skew basis. The panel shows PᵀgP. Principal axes diagonalize the symmetric metric by an orthogonal change. Invalid bases are rejected.
+
+**Torus automorphism.** Cyan and amber show two generator loops on the periodic square and its embedded torus. Winding columns (2,1) and (1,1) give degree one. The xy plane must be invariant at each stage and the maps must be integral. The top left block acts modulo one. Sampling is finite and winding entries above 100 are blocked. The embedding illustrates identification and winding, without imposing a flat metric on the rendered surface.
+
+**Lorentz boost.** The initial map preserves diag(1,1,−1). Metric displays level sets of the pullback AᵀgA in input coordinates. Cyan denotes +1, amber −1 and violet the mixed-sign null cone. **Basis & metric** edits a real symmetric form. Move g₃₃ through zero and compare the positive, negative and zero counts. The shell grid is sampled and clipped. Very small or distant features may disappear. Signature uses relative eigenvalue tolerance 1e−10.
+
+## Scope
+
+This version uses a single three-dimensional vector space, its dual and scalar contractions. Periodicity is implemented for the invariant xy plane. General manifolds, higher-order tensors, arbitrary-dimensional projections and p-adic towers remain future work. Spaces expects real entries. Arithmetic targets require integers. Lattice statistics use a conservative safe-integer bound. Real calculations are floating point.
+
+## Development and releases
+
+Use Node 24. Run npm ci and npm run verify to type-check, bundle and run the Node tests. The tests include a recording surface for drawing commands. They do not launch a browser. Before sharing a release, manually check the four experiments, editing, dragging, resizing, detached windows, save/open and undo on a WebGL desktop browser.
+
+- math.ts and main.ts contain contraction and the original network workbench.
+- spaces.ts contains coordinate, metric, finite-field and quotient operations.
+- projection.ts draws the target spaces. lab.ts manages panels, probes and saved settings.
+- index.html, lab.html and lab.css supply the interface. build.mjs embeds the local dependencies and fonts into Tensor Space.html. Edit source files and regenerate the standalone file.
+- Keep the independent main branch runnable, use focused commits and tag releases vMAJOR.MINOR.PATCH. The lockfile and standalone HTML are tracked. node_modules is local. The npm package is private. No GitHub remote is required.
+
+## Network reference from 0.1
 
 ## First experiments
 
@@ -18,7 +65,3 @@ This prototype models chains and traces on one three-dimensional space. A map ha
 Real maps use a sampled unit sphere with interior grid lines and marked basis images. Each body is independently scaled to fit. Arrows show direction and the inspector gives the magnitude. Covector arrows use Euclidean identification. Positional layout has no algebraic effect. Colored arrays show entries, with magnitude scaled per object and hue encoding phase or residue. Flow lights only show direction.
 
 Real mode uses real parts, Complex uses full entries and Modular reduces integer real parts at primes 2, 3, 5, 7 or 11. Collapse stores only the active result. Identity replaces the full matrix. Real and complex calculations use JavaScript floating point. Rank uses a relative minor tolerance of 1e-10 and can be unreliable near degeneracies. Modular arithmetic is exact within the editor limits. Each real and imaginary part is bounded by one million in magnitude. A scene can contain up to 26 objects.
-
-## Development
-
-Use Node 24 and npm. Run npm ci, npm run check, npm run build and npm test from this directory. Edit index.html, main.ts and math.ts. The build script embeds Three.js, OrbitControls, KaTeX and local WOFF2 fonts. The tests cover algebra and static packaging. They do not launch a browser.
