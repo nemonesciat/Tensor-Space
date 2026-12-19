@@ -509,3 +509,12 @@ tensor(
   'Compare the grid with Weighted copy at depth 3. Look for the shift in the equal-input cells.',
   'Adding the second output to the first is reversible. It moves (0,4) to (4,4) modulo 8 and preserves both image sizes.',
 )
+add(
+  'Model',
+  'inside',
+  'Inside a tensor field',
+  'What does a twist look like from within?',
+  'Drag to look. Turn on Original grid and sweep Deformation. Try Outside, then switch Ride point off.',
+  'The rotation angle depends on height. A vertical segment bends even though each horizontal layer rotates rigidly. At full strength the local volume factor is one.',
+  { kind: 'model' },
+)

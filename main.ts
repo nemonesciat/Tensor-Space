@@ -1,3 +1,4 @@
+import { networkField } from './ambient.ts'
 import { modelUI } from './model-ui.ts'
 import { preset as curvePreset } from './curvature.ts'
 import { matrixProfile, vertexLab, validateVertex } from './vertex.ts'
@@ -1050,11 +1051,17 @@ if (!renderer) ($('network') as HTMLButtonElement).disabled = true
 const curves = curveLab(remember)
 desk()
 const vertex = vertexLab(remember)
-const loadModel = modelUI(() => {
-  const a = current()
-  if (!a || kind(a.m) !== 'Map' || a.m.flat().some((z) => z[1])) return
-  return a.m.flat().map((z) => String(z[0]))
-})
+const loadModel = modelUI(
+  () => {
+    const a = current()
+    if (!a || kind(a.m) !== 'Map' || a.m.flat().some((z) => z[1])) return
+    return a.m.flat().map((z) => String(z[0]))
+  },
+  () => {
+    if (mode !== 'real') throw Error('Switch Network to Real before copying the chain.')
+    return networkField(nodes, selected)
+  },
+)
 if (!renderer) ($('modelTab') as HTMLButtonElement).disabled = true
 lab.preset(1)
 library((l) => {

@@ -4,11 +4,12 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 52 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 53 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
 | Which outputs require unequal inputs? | Open **Squares and products**, scroll to the grid and choose **Find a difference**. Apply a witness and check the two slices. |
+| What would a twist look like from inside? | Choose **Inside a tensor field**. Drag to look, move with W A S D, turn on **Original grid** and vary **Deformation**. Compare with **Outside**. |
 | How does a tensor field bend a plane? | In **Model**, choose **Wave field**. Turn on **Input** and **Arrows**, then move t through zero. |
 | Can a map lose a direction at just one prime? | In **Network**, choose **Prime collapse**. Inspect the integral map, then change the prime in Modular mode. |
 | Does a transformation depend on the starting surface? | Use **Spaces** to compare the same chain in several views. |

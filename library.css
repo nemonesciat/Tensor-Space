@@ -606,3 +606,94 @@ body.modeling #tabs .on:not(#modelTab) {
     font-size: 10px;
   }
 }
+#ambientView {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #152840, #050b14);
+}
+#ambientView canvas {
+  touch-action: none;
+  cursor: grab;
+}
+#ambientView canvas:active {
+  cursor: grabbing;
+}
+#ambientView canvas:focus-visible {
+  outline: 1px solid var(--mint);
+  outline-offset: -2px;
+}
+.ambientHUD {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  max-width: 660px;
+  margin: auto;
+  padding: 6px 12px;
+  background: #081425eb;
+  border: 1px solid #34506a;
+  border-radius: 11px;
+  pointer-events: none;
+}
+.ambientHUD button,
+.ambientHUD input,
+.ambientHUD label {
+  pointer-events: auto;
+}
+.ambientHUD label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font:
+    13px 'Segoe UI',
+    sans-serif;
+  color: #dcecf6;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ambientHUD .tools3 {
+  margin: 4px 0;
+}
+.ambientHUD.bottom3 {
+  top: auto;
+  bottom: 10px;
+}
+#flyHint {
+  font-size: 13px;
+  color: #c5d6e8;
+}
+#probe3 {
+  font:
+    13px/1.45 Consolas,
+    monospace;
+  color: var(--mint);
+}
+#amount3 {
+  min-width: 60px;
+  accent-color: var(--mint);
+}
+#mix3 {
+  min-width: 40px;
+}
+#modelPanel #viewChoice {
+  padding: 6px 15px;
+}
+#viewChoice button {
+  flex: 1;
+}
+#chainInfo3 select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ambient .surfaceOnly {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  #ambientView {
+    height: max(65dvh, 490px);
+  }
+}

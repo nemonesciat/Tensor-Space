@@ -1,3 +1,4 @@
+import { ambientView } from './ambient-ui.ts'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
@@ -280,7 +281,12 @@ function viewport() {
     else paint()
   }
 }
-export function modelUI(selected: () => string[] | undefined) {
+export function modelUI(
+  selected: () => string[] | undefined,
+  network: () => ReturnType<typeof import('./ambient.ts').networkField>,
+) {
+  let volume: ReturnType<typeof ambientView> | undefined
+  let inside = false
   let show: ReturnType<typeof viewport> | undefined
   let current = models.mobius,
     points: Point[] | undefined,
@@ -330,6 +336,8 @@ export function modelUI(selected: () => string[] | undefined) {
     undo.push({ m: current, p: points })
     if (undo.length > 25) undo.shift()
   }
+  const stage = $('stage3') as HTMLSelectElement
+  let stages: ReturnType<typeof network>['stages'] = []
   function apply(m: Module, p: Point[] | undefined, frame = false, save = true) {
     try {
       const data = sample(m, p)
@@ -340,6 +348,8 @@ export function modelUI(selected: () => string[] | undefined) {
       current = m
       fill(m)
       show(data, frame)
+      if (inside) volume?.(m, frame)
+      $('chainInfo3').hidden = true
       err('')
       $('t3').textContent = fmt(m.t)
       $('source3').textContent = p
@@ -352,6 +362,56 @@ export function modelUI(selected: () => string[] | undefined) {
       err((e as Error).message)
       return false
     }
+  }
+  function changeView(value: boolean) {
+    try {
+      if (value && !volume) volume = ambientView()
+      inside = value
+      $('modelView').hidden = value
+      $('ambientView').hidden = !value
+      $('ambientInfo').hidden = !value
+      $('modelSpace').classList.toggle('ambient', value)
+      $('volume3').classList.toggle('on', value)
+      $('surfaceView3').classList.toggle('on', !value)
+      if (value) {
+        volume!(current, true)
+        $('ambientView').querySelector('canvas')?.focus({ preventScroll: true })
+      }
+    } catch (e) {
+      err((e as Error).message)
+    }
+  }
+  $('volume3').onclick = () => changeView(true)
+  $('surfaceView3').onclick = () => changeView(false)
+  $('room3').onclick = () => {
+    if (apply({ ...models.helicoid, t: 0.65 }, undefined, true)) {
+      input('ride3').checked = true
+      input('reference3').checked = false
+      input('amount3').value = '1'
+      volume?.(current)
+      $('home3').click()
+    }
+  }
+  $('chain3').onclick = () => {
+    try {
+      const chain = network()
+      if (apply({ ...draft(), tensor: chain.tensor }, points, true)) {
+        stages = chain.stages
+        stage.replaceChildren(...stages.map((s, i) => new Option(i + ' · ' + s.path, String(i))))
+        stage.selectedIndex = stages.length - 1
+        $('chainInfo3').hidden = false
+      }
+    } catch (e) {
+      err((e as Error).message)
+    }
+  }
+  stage.onchange = () => {
+    const item = stages[stage.selectedIndex]
+    if (apply({ ...draft(), tensor: item.tensor }, points, false)) $('chainInfo3').hidden = false
+    else
+      stage.selectedIndex = stages.findIndex((s) =>
+        s.tensor.every((x, i) => x === current.tensor[i]),
+      )
   }
   function activate(on: boolean) {
     active = on
@@ -447,5 +507,14 @@ export function modelUI(selected: () => string[] | undefined) {
           result.vertices.map((v) => [...v.p, ...v.q, v.w].join(',')).join('\n'),
       )
   }
-  return load
+  return (id: string) => {
+    if (id === 'inside') {
+      changeView(true)
+      if (inside) $('room3').click()
+    } else {
+      changeView(false)
+      load(id)
+    }
+    $('modelPanel').scrollTop = 0
+  }
 }

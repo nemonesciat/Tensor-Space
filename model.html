@@ -7,7 +7,67 @@
     </div>
     <div id="read3"></div>
   </div>
+
+  <div id="ambientView" hidden>
+    <div class="ambientHUD">
+      <div class="tools3">
+        <button id="inside3" class="on">Inside</button><button id="outside3">Outside</button>
+        <button id="home3">Home</button>
+        <label><input type="checkbox" id="ride3" checked />Ride point</label>
+        <label><input type="checkbox" id="reference3" />Original grid</label>
+      </div>
+      <div class="tools3">
+        <label for="amount3">Deformation</label>
+        <input class="grow" id="amount3" type="range" min="0" max="1" step=".01" value="1" /><output
+          id="mix3"
+          >100%</output
+        >
+      </div>
+    </div>
+    <div class="ambientHUD bottom3">
+      <div id="flyHint">Drag to look · W A S D move · Q/E down/up</div>
+      <div class="tools3" id="fly3">
+        <button data-fly="w">Forward</button><button data-fly="s">Back</button>
+        <button data-fly="a">Left</button><button data-fly="d">Right</button>
+        <button data-fly="q">Down</button><button data-fly="e">Up</button>
+      </div>
+      <div id="probe3"></div>
+    </div>
+  </div>
   <aside id="modelPanel">
+    <section id="viewChoice">
+      <div class="tools3">
+        <button id="surfaceView3" class="on">Surface / data</button
+        ><button id="volume3">Ambient space</button>
+      </div>
+      <div id="ambientInfo" hidden>
+        <div class="tools3">
+          <button id="room3">Try a twist</button><button id="chain3">Use network chain</button>
+        </div>
+        <div id="chainInfo3" hidden>
+          <label for="stage3">Through map</label
+          ><select id="stage3"></select>
+          <p>Copied in flow order. Use network chain again after editing the network.</p>
+        </div>
+        <details>
+          <summary>What moves with me?</summary>
+          <p>
+            The lattice samples the cube [−3, 3]³. Blue, violet and green lines follow the original
+            x, y and z axes. Gold rings mark depth. At full deformation each point p moves to T(p)p.
+          </p>
+          <p>
+            Ride point carries the camera to the transformed probe. Turn it off to stay at the
+            original point. Your viewing axes stay fixed as the grid changes. Movement changes the
+            probe in the original cube. Click the scene to use keys.
+          </p>
+          <p>
+            Axis lengths estimate the stretches of three unit steps at the probe. The signed
+            determinant of the local derivative measures volume change. Collapsed maps can leave the
+            view empty. Use Outside and Original grid to inspect them.
+          </p>
+        </details>
+      </div>
+    </section>
     <section>
       <label>Model · local coordinates</label>
       <h2 id="modelTitle"></h2>
@@ -16,10 +76,10 @@
         <button id="install3">Load plugin</button><button id="save3">Export plugin</button
         ><input hidden id="json3" type="file" accept=".json" />
       </div>
-      <div class="tools3">
+      <div class="tools3 surfaceOnly">
         <button id="pin3">Pin comparison</button><button id="clear3">Clear pins</button>
       </div>
-      <div id="pinned3"></div>
+      <div class="surfaceOnly" id="pinned3"></div>
       <p id="error3" role="alert"></p>
       <div class="tools3">
         <button id="apply3" class="on">Apply equations</button><button id="undo3">Undo</button>
@@ -30,7 +90,7 @@
           id="t3"
         ></output>
       </div>
-      <div class="tools3">
+      <div class="tools3 surfaceOnly">
         <select id="style3" aria-label="Display">
           <option>Surface</option>
           <option>Wireframe</option>
@@ -78,7 +138,7 @@
         ><button id="from3">Use selected map</button>
       </div>
     </section>
-    <section>
+    <section class="surfaceOnly">
       <label>3 · Functional</label>
       <p>
         Evaluate a density using output coordinates X, Y, Z. Integrate on the sampled surface or sum

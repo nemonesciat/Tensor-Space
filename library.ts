@@ -1,12 +1,28 @@
 import { lessons, type Lesson } from './lessons.ts'
 const $ = (id: string) => document.getElementById(id)!
-const starters = ['five', 'w', 'mobius']
+const starters = ['five', 'w', 'inside']
 function art(id: string) {
   let shapes = ''
   if (id === 'five') {
     for (let i = 0; i < 9; i++)
       shapes +=
         '<ellipse cx="68" cy="37" rx="46" ry="19" transform="rotate(' + (i * 6 - 26) + ' 68 37)"/>'
+  } else if (id === 'inside') {
+    for (let i = 0; i < 8; i++) {
+      const r = 6 + i * i * 0.8
+      shapes +=
+        '<rect x="' +
+        (70 - r) +
+        '" y="' +
+        (37 - r * 0.64) +
+        '" width="' +
+        2 * r +
+        '" height="' +
+        1.28 * r +
+        '" transform="rotate(' +
+        (i * 6 - 20) +
+        ' 70 37)"/>'
+    }
   } else if (id === 'mobius') {
     for (let i = 0; i < 10; i++) {
       const v = (i - 4.5) / 5
@@ -83,7 +99,7 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
           (starter ? art(l.id) : '') +
           '<small>' +
           (starter
-            ? ['Start here · Spaces', 'Hands on · Three legs', 'Build a surface · Model'][i]
+            ? ['Start here · Spaces', 'Hands on · Three legs', 'Step inside · Model'][i]
             : l.group) +
           '</small><b>' +
           l.name +

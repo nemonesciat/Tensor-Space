@@ -686,7 +686,7 @@ test('named data columns supply variables and weighted functionals', () => {
 })
 test('standalone file contains all static workbench controls', () => {
   const html = fs.readFileSync('Tensor Space.html', 'utf8').split('<script>')[0]
-  for (const path of ['model-ui.ts', 'library.ts', 'vertex.ts']) {
+  for (const path of ['model-ui.ts', 'ambient-ui.ts', 'library.ts', 'vertex.ts']) {
     const src = fs.readFileSync(path, 'utf8')
     for (const [, name] of src.matchAll(/(?:\$|input|f)\('([a-zA-Z][\w]+)'\)/g)) {
       if (name !== 'smith') assert.ok((html + src).includes('id="' + name + '"'), name)
@@ -807,5 +807,85 @@ test('precision reveals delayed area and the difference between squares and prod
       assert.equal(shifted.equal, equal)
       assert.equal(shifted.pairs, pairs)
     }
+  }
+})
+import { ambientField, interpolate, lattice, localProbe, networkField } from './ambient.ts'
+test('ambient twist transports the probe and includes spatial derivatives in the volume', () => {
+  const twist = ambientField({ ...models.helicoid, t: 1 })
+  const p = [1, 0, 0]
+  assert.deepEqual(interpolate(twist, 0)(p), p)
+  const probe = localProbe(twist, p)
+  assert.ok(Math.abs(probe.lengths[1] - Math.sqrt(2)) < 1e-7)
+  assert.ok(Math.abs(probe.signedVolume - 1) < 1e-7)
+  const turn = twist([1, Math.PI / 2, 0])
+  assert.ok(Math.abs(turn[0]) < 1e-10 && Math.abs(turn[2] - 1) < 1e-10)
+  assert.ok(
+    Math.abs(localProbe(interpolate(twist, 0.5), [1, Math.PI / 2, 0]).signedVolume - 0.5) < 1e-7,
+  )
+})
+test('ambient fields omit unused chart values and refuse undefined extensions', () => {
+  const base = { ...models.mobius, vars: 'a = 1+u\nb = 2*a\nc = t+1', density: 'sqrt(-1)' }
+  assert.deepEqual(ambientField({ ...base, tensor: ['c', ...unit.slice(1)] })([2, 3, 4]), [3, 3, 4])
+  for (const expr of ['u', 'b', 'col_gain', 'x+v']) {
+    assert.throws(() => ambientField({ ...base, tensor: [expr, ...unit.slice(1)] }), /depends/)
+  }
+})
+test('real open network acts on ambient coordinates in flow order, including singular maps', () => {
+  const a = {
+    id: 'A',
+    next: 'B',
+    m: m([
+      [1, 1, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ]),
+  }
+  const b = {
+    id: 'B',
+    next: '',
+    m: m([
+      [-2, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ]),
+  }
+  const c = networkField([b, a], 'B')
+  assert.equal(c.path, 'A → B')
+  assert.deepEqual(
+    c.stages.map((s) => s.path),
+    ['Input', 'A', 'A → B'],
+  )
+  assert.deepEqual(
+    c.stages.map((s) => ambientField({ ...models.mobius, tensor: s.tensor })([1, 2, 3])),
+    [
+      [1, 2, 3],
+      [3, 2, 3],
+      [-6, 2, 3],
+    ],
+  )
+  const field = ambientField({ ...models.mobius, tensor: c.tensor })
+  assert.deepEqual(field([1, 2, 3]), [-6, 2, 3])
+  assert.ok(Math.abs(localProbe(field, [1, 2, 3]).signedVolume + 2) < 1e-7)
+  b.m[2][2][0] = 0
+  const collapse = ambientField({ ...models.mobius, tensor: networkField([a, b], 'A').tensor })
+  assert.equal(localProbe(collapse, [1, 2, 3]).signedVolume, 0)
+  b.m[0][1][1] = 1
+  assert.throws(() => networkField([a, b], 'A'), /imaginary/)
+  b.next = 'A'
+  assert.throws(() => networkField([a, b], 'A'), /open chain/)
+})
+test('volume samples form bounded independent segments for every built-in model', () => {
+  const { points, indices, kinds } = lattice()
+  assert.equal(points.length, kinds.length)
+  assert.ok(points.every((p) => p.every((x) => Math.abs(x) <= 3)))
+  for (let i = 0; i < indices.length; i += 2) {
+    const a = indices[i],
+      b = indices[i + 1]
+    assert.equal(b, a + 1)
+    assert.equal(kinds[a], kinds[b])
+  }
+  for (const model of Object.values(models)) {
+    const field = ambientField(model)
+    assert.ok(points.every((p) => field(p).every(Number.isFinite)))
   }
 })
