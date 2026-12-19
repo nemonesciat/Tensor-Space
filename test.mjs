@@ -445,3 +445,59 @@ test('legacy curvature files default to Euclidean and signature is validated', (
   assert.equal(validateCurve({ ...c, lorentz: true }).lorentz, true)
   assert.throws(() => validateCurve({ ...c, lorentz: 'yes' }))
 })
+import { exampleSheet, replay } from './diagonal.ts'
+test('a proof consumes every term once and ordered slots produce a witness', () => {
+  const s = exampleSheet()
+  const initial = replay(s)
+  assert.equal(initial.complete, false)
+  s.moves = initial.groups
+  assert.equal(replay(JSON.parse(JSON.stringify(s))).complete, true)
+  assert.throws(() => replay({ ...s, question: 'ordered' }))
+  assert.throws(() => replay({ ...s, moves: [...s.moves, [1]] }))
+  assert.throws(() => replay({ ...s, moves: [[1, 2]] }))
+  assert.throws(() => replay({ ...s, right: Array(9).fill('1') }))
+  assert.throws(() => replay({ ...s, modulus: '1' }))
+  const ordered = replay({ ...s, question: 'ordered', moves: [] })
+  assert.deepEqual(ordered.witness, { x: [1, 0, 0], y: [0, 1, 0], left: 2n, right: 3n })
+})
+test('all 512 binary matrices agree with exhaustive diagonal and ordered tests', () => {
+  for (let mask = 0; mask < 512; mask++)
+    for (const question of ['diagonal', 'ordered']) {
+      const s = {
+        ...exampleSheet(),
+        left: Array(9).fill('0'),
+        right: Array.from({ length: 9 }, (_, k) => String((mask >> k) & 1)),
+        question,
+        modulus: '2',
+      }
+      const r = replay(s)
+      let valid = true
+      for (let x = 0; x < 8; x++)
+        for (let y = 0; y < 8; y++) {
+          if (question === 'diagonal' && x !== y) continue
+          let sum = 0
+          for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 3; j++)
+              sum += ((x >> i) & 1) * ((y >> j) & 1) * Number(s.right[3 * i + j])
+          if (sum % 2) valid = false
+        }
+      assert.equal(!r.witness, valid)
+      if (valid) assert.ok(replay({ ...s, moves: r.groups }).complete)
+    }
+})
+test('torsion exposes a diagonal obstruction and large integers remain exact', () => {
+  const s = exampleSheet()
+  s.left = Array(9).fill('0')
+  s.right = s.left.slice()
+  s.right[0] = '2'
+  s.modulus = '4'
+  assert.equal(replay(s).witness.right, 2n)
+  s.modulus = '0'
+  s.right[0] = '0'
+  s.right[1] = '9'.repeat(60)
+  s.right[3] = '-' + s.right[1]
+  assert.equal(replay(s).witness, null)
+  s.right[3] = String(BigInt(s.right[3]) + 1n)
+  assert.equal(replay(s).witness.right, 1n)
+  assert.throws(() => replay({ ...s, right: Array(9).fill('<img>') }))
+})

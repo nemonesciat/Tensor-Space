@@ -19,6 +19,15 @@ fs.writeFileSync(
     .replace('/*lab*/', () => fs.readFileSync('lab.css', 'utf8'))
     .replace('<!--curve-->', () => fs.readFileSync('curve.html', 'utf8'))
     .replace('/*curve*/', () => fs.readFileSync('curve.css', 'utf8'))
+    .replace('/*desk*/', () => fs.readFileSync('desk.css', 'utf8'))
+    .replace('<!--desk-->', () => fs.readFileSync('desk.html', 'utf8'))
+    .replace(
+      '<script>/*app*/',
+      () =>
+        '<template id="notices"><pre>' +
+        fs.readFileSync('THIRD-PARTY.md', 'utf8').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+        '</pre></template><script>/*app*/',
+    )
     .replace('/*fonts*/', () => css)
     .replace('/*app*/', () => js.replace(/<\/script/gi, '<\\/script')),
 )

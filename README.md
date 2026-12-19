@@ -1,4 +1,10 @@
-# Tensor Space 0.4 development · Geodesic deviation and forms
+# Tensor Space
+
+An offline laboratory for tensor networks, curvature and visual proofs. [Development roadmap](ROADMAP.md) · [Book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) · [Third-party notices](THIRD-PARTY.md)
+
+Save [the standalone HTML](<Tensor Space.html>) and open it in a modern browser. Choose **Proofs** to compare two bilinear forms. Select **Check this group**, finish the remaining zeros and then **Separate the slots**. Use **Export proof** and **Replay file** for proof records. The ordinary Save button stores the network, spaces and curvature.
+
+## 0.4 development · Geodesic deviation and forms
 
 Open Tensor Space.html, select Curvature, choose Lorentzian +++− and then load Pure Weyl. Press Reset and Play. Compare the changing beam with the unchanged Ricci panel. Next load Mixed curvature. The three panels share the parameter and spatial scale. The left panel follows the checkboxes, the other two always isolate the full tensor's Weyl and Ricci contributions. The Ricci panel includes the scalar term.
 

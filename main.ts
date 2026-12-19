@@ -1,3 +1,4 @@
+import {desk} from './desk.ts'
 import { curveLab } from './curve-ui.ts'
 import { laboratory } from './lab.ts'
 import * as T from 'three'
@@ -1023,5 +1024,6 @@ const lab = laboratory(
 )
 if (!renderer) ($('network') as HTMLButtonElement).disabled = true
 const curves = curveLab(remember)
+desk()
 lab.preset(1)
 render()

@@ -1,0 +1,63 @@
+# Visual proofs in Tensor Space
+
+**Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
+
+## The design question
+
+What should a mathematician be able to do with a diagram that is difficult on paper? Change one hypothesis in a proof and see exactly where the reasoning stops.
+
+Start with the same vector at both ends of a bilinear form. Two different paths through the diagram yield the same monomial. Join their coefficients and cancel them. Now unfasten one end so the vectors vary independently. The paths separate. A pair of basis vectors witnesses the difference. Change the coefficient ring next. A skew matrix may acquire a nonzero diagonal even though it equals the negative of its transpose.
+
+This suggests a working convention for the whole project. **The reader should be able to put a finger on the step that needs an assumption.** Keep the preceding argument visible, name the assumption, and distinguish an unknown result from a counterexample. Let readers predict the outcome before the tool reveals it.
+
+## What runs today
+
+The current development build has a network editor, synchronized geometric and arithmetic projections, a curvature laboratory, worked differential-form examples and one exact proof task. The proof task concerns pairs of three-by-three matrices with integer entries or residues modulo 2, 3, 4 or 5. It demonstrates a method of proof in a fixed family. The book gives the arbitrary-dimensional argument.
+
+The proof desk marks the contributions with identical monomials. Check one group or close the remaining zero groups. Undo a step, edit a coefficient, or switch observations. A change to the claim starts a new derivation. The original can be exported before switching. The JSON carries inputs and moves. The receiver reconstructs the claim and recomputes each move with exact integers. The renderer has no authority to declare equality. A replayed calculation is distinct from a theorem checked by Lean.
+
+## Development sequence
+
+These are proposed milestones. Each ends with a demonstration a reader can reproduce and a failure case a reviewer can test.
+
+| Stage | Reader action | Deliverable and acceptance test |
+|---|---|---|
+| 1. Proof desk · current prototype | Exchange tied and independent inputs | Export a proof or counterexample. Replay with the book checker. Reject a reused slot, an invalid pair and an altered nonzero coefficient. |
+| 2. Branching arguments | Fork a proof at any line and change a ring, basis or observation | Keep two branches aligned by shared steps. Recheck descendants only. Highlight the first invalid move. Switching from integers to residues modulo 4 must block cancellation of 2. |
+| 3. Tensor notation | Select a subdiagram, raise a leg, permute slots, trace or antisymmetrize | Introduce typed ports with space, dimension, variance and ring. Check free boundaries before and after each rewrite. A singular form must prevent raising an arbitrary covector. A crossed wire and an alternating swap must have distinct semantics. |
+| 4. Differential operators | Unfold a Lie derivative beside its flow and follow a differential through a wedge | Support polynomial forms first. Show insertion, exterior differentiation, pullback and Cartan expansion. Compare coefficient maps exactly. Reject the interchange of noncommuting derivatives without a correction term. |
+| 5. Curvature and transport | Vary the observer, separate tidal terms and compare with an integrated metric | Preserve the constant-tide solution as a benchmark. Add a specified metric, connection, parallel frame and numerical error estimates. Check flat propagation, frame covariance, null normalization and convergence under step refinement. |
+| 6. Arithmetic observation | Hide a boundary slot, vary precision, or change a prime | Implement an ordered branching tensor and visible-slot masks. Import exact integer data separately from floating geometry. Reproduce the four [observation scenes](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/notes/arithmetic-renormalization/scenes), then compare pooled and separately reported outcomes. |
+| 7. Formal correspondence | Open the exact lemma used by a move | Start with one finite-sum grouping lemma. Pin the statement, file, build and hypotheses. Check the translation of inputs. A green Lean result can refer only to a declaration actually checked at that revision. |
+| 8. Reader editions | Follow a chapter link, step backward, print or share an argument | Produce small offline bundles, keyboard navigation, textual equations and a printable proof. A reader must be able to reproduce the argument without WebGL, a login or the editor. |
+
+Stages 2 and 3 establish the common representation. Stage 6 can begin with the current replay files. Differential and geometric work can proceed independently once types and conventions are fixed. Formal correspondence starts with a small target before extending the rule set.
+
+## The proof surface
+
+For the next iteration, place the diagram and conventional notation side by side. Under them, give each line a short justification. A selected index should illuminate its occurrences in both views. A fold should hide a subargument while keeping its inputs, output and hypotheses on screen. A proof may contain a picture, a calculation and a formal lemma. Label each item separately.
+
+| Evidence | Required record |
+|---|---|
+| Illustration | Inputs, projection and sampling assumptions |
+| Numerical result | Algorithm, precision, tolerance and residual |
+| Exact replay | Ring, typed expression, finite moves and checker version |
+| Counterexample | The precise claim and an evaluated witness |
+| Formal theorem | Pinned declaration and successful check of that statement |
+
+A drawing can be rearranged without modifying the expression. A rewrite changes the expression and must have a rule. A change of domain changes the claim and invalidates dependent steps until replayed. A failed tactic alone gives no counterexample.
+
+## First implementation contract
+
+The narrow format **atg.diagonal/1** is a test case for these principles. [diagonal.ts](diagonal.ts) checks data, [desk.ts](desk.ts) handles interaction and the [independent checker](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/check.mjs) verifies moves by evaluation on basis vectors and pairwise sums.
+
+- Store two row-major length-nine arrays named left and right. Entries are canonical signed decimal strings up to 60 digits, with zero written as 0. The modulus string 0 denotes integers. The other choices are 2, 3, 4 and 5.
+- The question is diagonal or ordered. Positions are numbered 1 through 9. A move is an array of positions in increasing order containing exactly one monomial group. Groups can be consumed in any order, once each. Each group sum must vanish in the chosen ring.
+- Empty or partial lists are allowed. Missing groups leave an argument incomplete unless the checker exhibits a counterexample. Never trust a supplied verdict. Replay input is limited to 32 KiB in the app.
+- Keep the format small. Before generalizing, introduce immutable expression identifiers and a rule table specifying the matched subexpression, side conditions, replacement and new obligations. Keep annotations, layout and camera settings outside the mathematical record.
+
+## How the two projects work together
+
+ATG owns the questions, written arguments, chapter references, counterexamples and portable fixtures. Tensor Space owns the editor, rendering, import validation and generic rules. Neither project's normal build requires the other. Pin accepted fixtures to a revision when citing results. A change to a file format needs a migration sample and a negative test in both repositories.
+
+For the next contribution, build one branch that attempts to recover a bilinear form from its diagonal. Offer the swap of endpoints as a counterexample for arbitrary forms, polarization for symmetric forms, and the nonunit 2 as the obstruction over the residue ring. The reader should be able to return to the last valid line with one action.
