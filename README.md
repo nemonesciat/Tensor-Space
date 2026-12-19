@@ -1,4 +1,4 @@
-# Tensor Space 0.3 development · Curvature
+# Tensor Space 0.3 · Curvature
 
 Open **Tensor Space.html** and choose **Curvature**. This experiment uses a four-dimensional positive-definite orthonormal frame at one point. It is independent of the three-dimensional network and its metric. It accepts an algebraic curvature tensor directly. It does not infer a curvature field from a metric or a mesh.
 
