@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.65 · [Geometric surface sculptor](https://nemonesciat.github.io/Tensor-Space/sculptor-065.html#sculptor)** · Pull a 3D patch, probe curvature and apply the induced metric to an atlas. Compare selected maps on curved spaces. [Workshop](SCULPTOR.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Sculptor)
+
 **0.64 · [Manifold construction studio](https://nemonesciat.github.io/Tensor-Space/atlas-064.html#atlas)** · Stitch patches, paint lengths and compare tensor transport across seams in local and unfolded coordinates. [Workshop](ATLAS.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Atlas)
 
 **0.63 · [Path Laboratory](https://nemonesciat.github.io/Tensor-Space/paths-063.html#paths)** · Draw and compare routes, transport tensors and [measure Gaussian curvature](https://nemonesciat.github.io/Tensor-Space/paths-063.html#curvatureProbe). [Workshop](PATHS.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Paths)

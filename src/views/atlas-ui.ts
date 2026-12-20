@@ -3,6 +3,8 @@ import { inlineEditor, literalEdits } from './inline-code.ts'
 import { studioFile } from '../project/archive.ts'
 import {
   initialAtlas,
+  metricLength,
+  withShape,
   studyAtlas,
   carried,
   extend,
@@ -14,12 +16,12 @@ import {
 import { backdrop, overlay, hit } from './atlas-plot.ts'
 import { paintScale } from '../tensorscript/fields/atlas.ts'
 
-const html = `<div class="controls"><button data-new>New square</button><button data-demo>Turned seam</button><button data-band>Twisted band</button><button data-add>+ Patch</button><button data-drop>Remove last</button><button data-undo>Undo</button><button data-redo>Redo</button></div>
+const html = `<div class="controls"><button data-sculpt>3D sculptor</button><button data-original>Restore paint on current tile</button><button data-new>New square</button><button data-demo>Turned seam</button><button data-band>Twisted band</button><button data-add>+ Patch</button><button data-drop>Remove last</button><button data-undo>Undo</button><button data-redo>Redo</button></div>
 <div class="seamGrid"><div>
 <div class="controls"><b>Tool</b><button data-join>Stitch</button><button data-brush>Paint</button><button data-route>Route</button><button data-erase>Erase</button><label><input type="checkbox" data-flip> Reverse next join</label></div>
 <small data-hint></small><div role="alert" data-warning></div>
 <canvas data-board width="1680" height="620" aria-label="Editable square charts, route and painted length scale"></canvas>
-<small>Teal stretches lengths · orange shrinks them · gold marks the route. Matching seam numbers and dots identify corresponding edges and ends.</small>
+<small>On sculpted tiles teal shows area stretch. On painted tiles teal stretches lengths · orange shrinks them · gold marks the route. Matching seam numbers and dots identify corresponding edges and ends.</small>
 <div class="controls"><button data-go>▶ Travel</button><button data-zero>Start</button><input type="range" data-time min="0" max="1000" aria-label="Position on route"><button data-end>End</button><button data-reverse>Reverse route</button></div>
 <b>Unfolded route</b> <small>Chart turns and reflections removed. Returning or overlapping tiles can cover earlier visits. Cyan x · coral T(x) · violet α levels. Arrow lengths capped.</small>
 <canvas data-strip width="1680" height="560" aria-label="Route with adjacent squares unfolded"></canvas>
@@ -73,7 +75,7 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
     overlay(strip, developed, unfolded, true, m)
     el('time').value = String(Math.round(s.phase * 1000))
     const first = s.route[0],
-      start = paintScale(first.via, s.tiles[first.tile]) * Math.hypot(...s.x)
+      start = metricLength(s, first.tile, first.via, s.x)
     el('now').textContent =
       s.route.map((v, j) => (j === i ? '[' + names[v.tile] + ']' : names[v.tile])).join(' → ') +
       '\n(u,v)  ' +
@@ -90,8 +92,9 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
       fmt(x[0] * a[0] + x[1] * a[1]) +
       '   tr T  ' +
       fmt(T[0] + T[3]) +
-      '\nLength scale  ' +
-      fmt(paintScale(point, s.tiles[tile])) +
+      (s.shapes?.[names[tile]]
+        ? '\nSculpted metric'
+        : '\nLength scale  ' + fmt(paintScale(point, s.tiles[tile]))) +
       '\n‖x‖g  ' +
       fmt(m.length) +
       '    Δ ' +
@@ -177,7 +180,7 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
   }
   for (const id of ['join', 'brush', 'route', 'erase']) el(id).onclick = () => mode(id)
   el('new').onclick = () => {
-    change({ tiles: [[]], joins: [], route: [visit(0)], phase: 0 })
+    change({ tiles: [[]], shapes: {}, joins: [], route: [visit(0)], phase: 0 })
     mode('join')
   }
   el('demo').onclick = () => {
@@ -187,6 +190,7 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
   el('band').onclick = () => {
     change({
       tiles: [[]],
+      shapes: {},
       joins: [{ a: 'AE', b: 'AW', sign: -1 }],
       route: [{ ...visit(0), exit: 'AE' }, visit(0)],
       x: [0, 1],
@@ -205,6 +209,7 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
         throw Error('Restart the route before removing a visited patch.')
       change({
         tiles: s.tiles.slice(0, -1),
+        shapes: withShape(s, names[id]).shapes,
         joins: s.joins.filter((j) => j.a[0] !== names[id] && j.b[0] !== names[id]),
       })
     })
@@ -268,6 +273,8 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
         else throw Error('Move the last waypoint or cross a joined edge first.')
       } else {
         if (key) throw Error('Paint inside the tile. Edges stay Euclidean.')
+        if (s.shapes?.[names[tile]])
+          throw Error('This tile uses its 3D metric. Restore paint first.')
         const tiles = structuredClone(s.tiles),
           marks = tiles[tile]
         if (tool === 'brush') marks.push([...uv, +el('radius').value, +el('strength').value])
@@ -349,6 +356,19 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
     restore(initialAtlas())
     open()
   })
+  const current = () => names[carried(s, study).tile]
+  el('original').onclick = () => attempt(() => apply(withShape(s, current())))
+  el('sculpt').onclick = () => {
+    pause()
+    document
+      .getElementById('bench')!
+      .dispatchEvent(new CustomEvent('edit-shape', { detail: current() }))
+  }
   brush()
   restore(s)
+  return {
+    open,
+    read: () => structuredClone(s),
+    write: (id: string, net: number[]) => apply(withShape(s, id, net)),
+  }
 }

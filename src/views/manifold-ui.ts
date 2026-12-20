@@ -295,8 +295,9 @@ export function manifoldUI(insert: Insert) {
     }
     v.disabled = mode.selectedIndex === 1
     q('[data-dur]').textContent = mode.selectedIndex === 1 ? 'Radius' : 'Interval'
-    duration.value =
-      mode.selectedIndex !== 1 && launches.has(ex.value)
+    duration.value = field.heights
+      ? '0.25'
+      : mode.selectedIndex !== 1 && launches.has(ex.value)
         ? String(travel)
         : mode.selectedIndex !== 1 &&
             ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)

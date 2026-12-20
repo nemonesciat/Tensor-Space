@@ -872,3 +872,13 @@ add(
   'Each seam identifies tangent frames. The unfolded view removes those identifications from the display. The painted metric determines the Levi-Civita connection.',
   { kind: 'atlas' },
 )
+
+add(
+  'Workbench',
+  'sculptor',
+  'Geometric surface sculptor',
+  'Does a hill have the same curvature as a well?',
+  'Pull the surface, orbit with Shift, then choose Dome and Invert. Compare K and H.',
+  'The induced metric is unchanged by height inversion. With the upward normal, both principal curvatures reverse sign.',
+  { kind: 'sculptor' },
+)

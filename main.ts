@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'sculptor') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('sculptor-workshop'))
   } else if (l.kind === 'atlas') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('atlas-workshop'))

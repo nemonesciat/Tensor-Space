@@ -1,3 +1,4 @@
+import { surfaceSample } from '../tensorscript/fields/sculpt.ts'
 import { carried, names, type Atlas, type AtlasStudy } from '../geometry/atlas.ts'
 import { edges, paintScale, type Edge } from '../tensorscript/fields/atlas.ts'
 import { product2 } from '../tensorscript/fields/holonomy.ts'
@@ -107,7 +108,10 @@ export function backdrop(
       for (let b = 0; b < count; b++) {
         const u = (2 * (a + 0.5)) / count - 1,
           v = (2 * (b + 0.5)) / count - 1
-        const z = Math.log(paintScale([u, v], s.tiles[tile]))
+        const net = s.shapes?.[names[tile]],
+          z = net
+            ? Math.log(surfaceSample(net, [u, v]).w) / 2
+            : Math.log(paintScale([u, v], s.tiles[tile]))
         const [x, y] = xy([u, v]),
           r = k / count + 0.35
         c.fillStyle =
@@ -122,7 +126,14 @@ export function backdrop(
       line([xy([t, -1]), xy([t, 1])], color, 1)
     }
     if (flat) continue
-    text(xy([0, 1.34]), 'PATCH ' + names[tile] + '  ·  ' + s.tiles[tile].length + '/5', '#bfd8eb')
+    text(
+      xy([0, 1.34]),
+      'PATCH ' +
+        names[tile] +
+        '  ·  ' +
+        (s.shapes?.[names[tile]] ? '3D' : s.tiles[tile].length + '/5'),
+      '#bfd8eb',
+    )
     for (const e of edges) {
       const key = names[tile] + e,
         j = s.joins.findIndex((l) => l.a === key || l.b === key),

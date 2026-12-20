@@ -1,3 +1,4 @@
+import { sculptorUI } from './sculptor-ui.ts'
 import { atlasUI } from './atlas-ui.ts'
 import { pathsUI } from './paths-ui.ts'
 import { loopsUI } from './loops-ui.ts'
@@ -398,7 +399,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   sheetsUI()
   stokesUI()
   filmUI()
-  atlasUI(insertExample, (source) => openManifold(source, true))
+  const atlasStudio = atlasUI(insertExample, (source) => openManifold(source, true))
+  const placeMap = sculptorUI(
+    insertExample,
+    (source) => openManifold(source, true),
+    atlasStudio,
+    () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
+  )
   pathsUI(insertExample, (source) => openManifold(source, true))
   loopsUI(insertExample, (source) => openManifold(source, true))
   seamsUI(insertExample, (source) => openManifold(source, true))
@@ -493,7 +500,15 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (n.kind === 'map' && !path.length) {
       const edit = el('button', '↗ Matrix editor', 'on')
       edit.onclick = () => editMatrix(n)
-      box.append(edit)
+      const place = el('button', 'Place on surfaces…')
+      place.onclick = () => {
+        try {
+          placeMap(n.value)
+        } catch (e) {
+          fail(e)
+        }
+      }
+      box.append(edit, place)
     }
     if (n.annotation) box.append(el('code', signature(n.annotation).slice(0, -2)))
     if (n.axes && !path.length) {

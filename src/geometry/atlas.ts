@@ -1,3 +1,4 @@
+import { surfaceSample, validateShape } from '../tensorscript/fields/sculpt.ts'
 import {
   boundary,
   compose2,
@@ -17,6 +18,7 @@ export const names = 'ABCDEF'
 export type Join = { a: string; b: string; sign: number }
 export type Visit = { tile: number; via: UV; exit: string; t: number }
 export type Atlas = {
+  shapes?: Record<string, number[]>
   tiles: Stamp[][]
   joins: Join[]
   route: Visit[]
@@ -88,6 +90,15 @@ export function plan(s: Atlas) {
     phase > 1
   )
     throw Error('Use 1–6 tiles and at most eight crossings.')
+  if (s.shapes !== undefined) {
+    if (!s.shapes || Array.isArray(s.shapes) || typeof s.shapes !== 'object')
+      throw Error('Invalid tile shapes.')
+    for (const [id, h] of Object.entries(s.shapes)) {
+      if (id.length !== 1 || !names.slice(0, tiles.length).includes(id))
+        throw Error('Unknown sculpted tile.')
+      validateShape(h)
+    }
+  }
   const valid = new Set<string>()
   tiles.forEach((marks, i) => {
     if (!Array.isArray(marks) || marks.some((m) => !Array.isArray(m)))
@@ -133,11 +144,11 @@ export function plan(s: Atlas) {
     lines.push(
       'g' +
         i +
-        ' = painted(' +
+        (s.shapes?.[id] ? ' = sculpt(' : ' = painted(') +
         id +
         '; ' +
         points[0] +
-        tiles[k].map((m) => '; ' + m).join('') +
+        (s.shapes?.[id] ? '; ' + s.shapes[id] : tiles[k].map((m) => '; ' + m).join('')) +
         ')',
     )
     if (!i)
@@ -196,6 +207,23 @@ export function carried(s: Atlas, study: AtlasStudy) {
   const x = reframe(get('x'), map).data,
     a = reframe(get('a'), map).data,
     T = reframe(get('T'), map).data
-  const length = paintScale(point, s.tiles[run.tile]) * Math.hypot(...x)
+  const length = metricLength(s, run.tile, point, x)
   return { i, tile: run.tile, point, x, a, T, length, map }
+}
+
+export function metricLength(s: Atlas, tile: number, point: UV, x: number[]) {
+  const net = s.shapes?.[names[tile]]
+  if (!net) return paintScale(point, s.tiles[tile]) * Math.hypot(...x)
+  const { p, q } = surfaceSample(net, point)
+  return Math.hypot(x[0], x[1], p * x[0] + q * x[1])
+}
+export function withShape(s: Atlas, id: string, net?: number[]): Atlas {
+  if (id.length !== 1 || !names.slice(0, s.tiles.length).includes(id))
+    throw Error('Add this patch in the atlas first.')
+  const shapes = { ...s.shapes }
+  if (net) {
+    validateShape(net)
+    shapes[id] = net.slice()
+  } else delete shapes[id]
+  return { ...s, shapes, phase: 0 }
 }
