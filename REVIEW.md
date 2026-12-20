@@ -85,3 +85,7 @@ Review midpoint particle integration, the chart basis and the explicit stop at b
 ## 0.29 · Trace null rays and measure geodesic separation
 
 Compare the flat and curved observer strips. The metric is an ultrastatic product, with an illustrative Gaussian conformal factor. Tests compare Jacobi evolution to neighboring rays. The screen view covers a single plane.
+
+## 0.30 · Arithmetic memory tree
+
+Each branch partitions distinct grids by one capped valuation. Check the family with three odd entries, which has one grid at cap two and 256 at cap three. These counts refer to the displayed finite families.
