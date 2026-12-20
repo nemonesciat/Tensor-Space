@@ -1141,3 +1141,40 @@ body.schematic #tabs #benchTab.on {
 #modelSpace #viewChoice > .floatLaunch {
   float: none;
 }
+
+.kit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  gap: 11px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.kit small,
+.kit output,
+.kit strong {
+  color: #87efde;
+}
+.kit pre {
+  margin: 0;
+  background: #091321;
+  border-radius: 7px;
+  padding: 10px;
+  overflow: auto;
+  font:
+    13px/1.5 Consolas,
+    monospace;
+}
+.kit input[type='search'] {
+  padding: 10px;
+  color: inherit;
+  background: #091321;
+  border: 1px solid #396176;
+  border-radius: 6px;
+}
+.kit option {
+  padding: 4px;
+}
+.kit button:disabled {
+  opacity: 0.45;
+}

@@ -61,3 +61,7 @@ Try TIMELINE.md and the four timeline lessons. Review numerical rank near singul
 ## 0.23 · Floating tools
 
 Review resizing, keyboard movement and redocking while editing a model. The toolboxes share the workspace DOM and store geometry locally. See TOOLBOXES.md.
+
+## 0.24 · Physics toolbox
+
+Review assumptions, the real representation of Pauli Y and repeated insertion into a live project. Tests cover every preset at four parameter values, the Lorentz pullback, Pauli Y squared and Bell idempotence.

@@ -1,3 +1,5 @@
+import { physicsUI } from './physics-ui.ts'
+import { insertPhysics } from '../library/physics.ts'
 import { motionUI } from './motion-ui.ts'
 import { experiments } from '../motion/experiments.ts'
 import { track } from '../motion/track.ts'
@@ -302,6 +304,15 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   const change = (text: string) => commit({ ...scene, source: text })
+  const refreshPhysics = physicsUI((code) => {
+    if (path.length) return 'Return to Project before inserting.'
+    if (!clean() || !change(insertPhysics(scene.source, code))) return $('benchStatus').textContent!
+    const name = nodes.at(-1)!.name
+    select(name)
+    const pos = positions.get(name)!
+    graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+    return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
+  })
   function openSheet(node?: NodeResult) {
     if (path.length || !clean()) return
     sheetEditor(scene.source, scene.t, nodes, node, (code, key) => {
@@ -502,7 +513,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
     $('upGroup').hidden = !path.length
     $('scopeName').textContent = ['Project', ...path].join(' / ')
-    $('figureOpen').hidden =
+    refreshPhysics(scene.t)
+    $('physicsOpen').hidden =
+      $('figureOpen').hidden =
       $('workshopOpen').hidden =
       $('newSheet').hidden =
       $('groupNodes').hidden =
