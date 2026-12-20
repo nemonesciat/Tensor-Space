@@ -65,3 +65,7 @@ Review resizing, keyboard movement and redocking while editing a model. The tool
 ## 0.24 · Physics toolbox
 
 Review assumptions, the real representation of Pauli Y and repeated insertion into a live project. Tests cover every preset at four parameter values, the Lorentz pullback, Pauli Y squared and Bell idempotence.
+
+## 0.25 · Adaptive observation
+
+Check the distinction between sample arrays and valuation profiles. Compare measured cells with deductions, rewind and branch. The three paths are finite computations. See OBSERVATION.md for conventions and the independent ATG checker.

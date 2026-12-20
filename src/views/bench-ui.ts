@@ -1,3 +1,4 @@
+import { observationUI } from './observation-ui.ts'
 import { physicsUI } from './physics-ui.ts'
 import { insertPhysics } from '../library/physics.ts'
 import { motionUI } from './motion-ui.ts'
@@ -304,6 +305,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   const change = (text: string) => commit({ ...scene, source: text })
+  observationUI()
   const refreshPhysics = physicsUI((code) => {
     if (path.length) return 'Return to Project before inserting.'
     if (!clean() || !change(insertPhysics(scene.source, code))) return $('benchStatus').textContent!

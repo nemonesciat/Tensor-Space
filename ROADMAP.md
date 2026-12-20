@@ -4,7 +4,9 @@ The 0.9 workbench connects diagrams, equations and a movable 3D probe. Its first
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
 
-## Next priority · Adaptive observation workshop
+## Adaptive observation workshop
+
+[0.25 replay](OBSERVATION.md) implements the three transcripts, interactive branches and compatible witnesses. Next add a project-linked network, portable learner records, and the separate adversary exercise.
 
 Build on [0.22 parameter playback and pinned measurements](TIMELINE.md) with a discrete, replayable observation history. Use the [ATG 17-call fixture](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/adaptive-17.json) and [workshop specification](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-workshop-on-adaptive-observation).
 

@@ -1178,3 +1178,73 @@ body.schematic #tabs #benchTab.on {
 .kit button:disabled {
   opacity: 0.45;
 }
+
+#obsGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+  align-items: center;
+  font:
+    12px Consolas,
+    monospace;
+}
+#bench #obsGrid button {
+  padding: 9px 0;
+  font:
+    14px Consolas,
+    monospace;
+}
+#obsGrid .measured {
+  color: #9af8e5;
+  background: #154940;
+}
+#obsGrid .inferred {
+  color: #b8dafa;
+  background: #213958;
+}
+#obsGrid button[aria-pressed='true'] {
+  outline: 2px solid #ffbf67;
+}
+#obsNet {
+  background: #091321;
+  color: #ffce89;
+  padding: 12px;
+  border-radius: 6px;
+  font:
+    15px/1.6 Consolas,
+    monospace;
+  text-align: center;
+}
+#observation .actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#observation input {
+  accent-color: #75decb;
+}
+#observation .kit {
+  overflow-wrap: anywhere;
+}
+
+#obsNet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+#obsNet span {
+  white-space: pre-line;
+  background: #1c364d;
+  border: 1px solid #406277;
+  border-radius: 7px;
+  padding: 5px 8px;
+  color: #acdeff;
+}
+#obsNet span:last-child {
+  color: #87efde;
+  font-size: 20px;
+}
