@@ -3,6 +3,7 @@ import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
+import { bianchiUI } from './bianchi-ui.ts'
 import { algebraUI } from './algebra-ui.ts'
 import { discoveryUI } from './discovery-ui.ts'
 import { notebookUI } from './notebook-ui.ts'
@@ -467,6 +468,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   flowUI(proofUI())
   notebookUI()
   algebraUI()
+  bianchiUI()
   discoveryUI(
     () => {
       motion.stop()

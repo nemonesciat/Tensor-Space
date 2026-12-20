@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Bianchi workshop · 0.82](https://nemonesciat.github.io/Tensor-Space/bianchi-082.html#bianchi) · Inspect dimension-independent reductions, drop a premise and trace the exact residual. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Bianchi)
+
 [Component explorer · 0.81](https://nemonesciat.github.io/Tensor-Space/algebra-081.html#algebra) · Run editable signed contractions, inspect polynomial residuals and save mathematical IR. [Language roadmap](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md)
 
 **0.80 · [Parameter discovery](https://nemonesciat.github.io/Tensor-Space/discover-080.html#discovery)** · [Numerical conventions](https://github.com/nemonesciat/TensorScript/wiki/Discovery) · [Example scan](https://github.com/nemonesciat/TensorScript/blob/main/examples/rank-symmetry.json)

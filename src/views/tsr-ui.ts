@@ -6,6 +6,9 @@ import {
   isFieldSource,
 } from '../tensorscript/fields/calculus.ts'
 import { renderFields } from './tsr-fields.ts'
+import { isAbstract } from '../tensorscript/language/abstract.ts'
+import { mathIR, readIR } from '../tensorscript/ir.ts'
+import { renderAbstract } from './bianchi-ui.ts'
 import { usesAlgebra } from '../tensorscript/algebra.ts'
 import { renderAlgebra } from './algebra-ui.ts'
 import { symbolic } from '../tensorscript/symbolic.ts'
@@ -95,6 +98,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     q('.components').replaceChildren()
     q('.traceValue').textContent = ''
     status.textContent = ''
+    score.style.color = ''
     score.textContent = message
     for (const selector of ['.prev', '.next', '.send', '.json', '.lean'])
       q(selector).disabled = true
@@ -176,6 +180,12 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       if (/^\s*frame\s+/m.test(source.value)) {
         openGeometry(source.value)
         score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
+      if (isAbstract(source.value)) {
+        renderAbstract(q('.symbolReplay'), source.value, score)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
         return
       }
       if (isFieldSource(source.value)) {
@@ -275,7 +285,8 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
   q('.next').onclick = () => inspect(steps.selectedIndex + 1)
   q('.save').onclick = () => download('experiment.tsr', source.value)
   q('.json').onclick = () => {
-    const report = ir ?? fieldReport(source.value)
+    const report =
+      ir ?? (isAbstract(source.value) ? mathIR(source.value) : fieldReport(source.value))
     download('experiment.json', JSON.stringify(report, null, 2), 'application/json')
   }
   q('.lean').onclick = () => {
@@ -310,6 +321,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     }
   }
   function openJSON(json: { format?: string }) {
+    if (json?.format === 'tensorscript/math-ir/1') return readIR(json).source
     return json?.format === 'tensorscript/fields/1' ? fieldSource(json) : print(readProgram(json))
   }
   q('.pullback').onclick = () => {

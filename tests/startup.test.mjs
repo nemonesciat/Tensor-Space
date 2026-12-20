@@ -126,6 +126,7 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.equal(el('benchCards').childElementCount, 0)
     let saved
     w.Blob = Blob
+    w.URL.revokeObjectURL = (url) => assert.equal(url, 'blob:local')
     w.URL.createObjectURL = (b) => {
       saved = b
       return 'blob:local'
@@ -424,6 +425,35 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     algebraField('run').click()
     assert.ok(algebraField('export').disabled)
     assert.equal(algebraField('terms').children.length, 0)
+    el('bench').dispatchEvent(new w.Event('bianchi-workshop'))
+    const bf = (k) => el('bianchiLab').querySelector('[data-' + k + ']')
+    for (const [i, count] of [6, 2, 6, 2].entries()) {
+      bf('case').selectedIndex = i
+      bf('case').dispatchEvent(new w.Event('change'))
+      assert.match(bf('status').textContent, /Closed · exact zero/)
+      bf('steps').firstChild.click()
+      assert.match(bf('summary').textContent, /Step 1/)
+      assert.notEqual(bf('partial').textContent, '0')
+      bf('all').click()
+      assert.equal(bf('partial').textContent, '0')
+      bf('drop').click()
+      assert.ok(bf('status').textContent.includes(count + ' residual products'))
+      const gap = bf('partial').textContent
+      bf('turn').click()
+      assert.equal(bf('partial').textContent, gap)
+      assert.ok(bf('picture').querySelector('path[stroke-dasharray]'))
+      bf('reset').click()
+      assert.equal(bf('partial').textContent, '0')
+    }
+    bf('save').click()
+    const abstractSource = await saved.text()
+    assert.equal(abstractSource, bf('source').value)
+    const tsr = el('tsrLab')
+    tsr.querySelector('textarea').value = abstractSource
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /Closed · exact zero/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'abstract')
     assert.deepEqual(errors, [])
   } finally {
     w.close()

@@ -1,5 +1,5 @@
 {
-  "commit": "121e386cae1b06ad43cfc851b1ca6e2c4c4c78ad",
+  "commit": "d3e6438f5c1a030385633e1a0730e7fed4f73a73",
   "hashes": {
     "core.ts": "38a5945f5e5ad40c4a6e78a9526a71beeccbbf9a1bf0acefa29f396cbb27cb29",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -18,9 +18,12 @@
     "notebook.ts": "fa8b7bdc28d147b94b1b18da28488e22d6052b2c4ca725ae2ba6ebc9e5361e68",
     "fields/delay.ts": "24801da4b3af9d919809e9940124bb65013da2afa74ae0b1bba6a3aa513d2382",
     "fields/live.ts": "7ea91df61deefb0cdc793b2225e2737ed9100e90a71cbf156cf1401ab5f4ab57",
+    "abstract.ts": "eb4db756e67d708ceb8d2dbbd0c3f591529500e78e61602eb2637fa050274ed8",
+    "language/abstract.ts": "2b96584811f0554583accd28b503da2b49b84b440a2a9042751ff3fd77f413cf",
+    "bianchi.ts": "60f3d3ae540dd1230f9d47408e0bfe81021ea50c35c625d3f85e1422fe228734",
     "algebra.ts": "9a37ae0b7356ce0c36389f68c290ceecbb72c71bcdf78ec2e079af8176868ca0",
     "algebra-examples.ts": "10a3365aef70c2fa24334e1b5adc0f05056853850a5554d1a2658e8e1c1b9556",
-    "ir.ts": "f1c2096e0cad8732ff25f99f6a9ed45262c4dd17dd158a30bddec00ac0dcc12d",
+    "ir.ts": "94ffcc3bc2b724a65d56fa41b40fdde9c50ed8bcd87e5ae929ec88a29ed18498",
     "live.ts": "e58f2f3bc73fb99836fdd43b7f2bd835169305d9e6bd631f63a540858fcf9e09",
     "fields/flow.ts": "bb380ff7c4a8b60c791d8f60979998c7583f5ea97b794f5d42712cebd86953d5",
     "proofs/lean-input.ts": "2705ecf73d8db6f64d9bb2f3424c08b5e9bdd6ea3a10b236f56361c20135e3d6",

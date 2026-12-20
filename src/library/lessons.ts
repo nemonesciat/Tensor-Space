@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'bianchi',
+  'Bianchi · Curvature identities',
+  'Which permutations close the cyclic sum?',
+  'Step through the three arrows. Remove a symmetry, then inspect the uncancelled products.',
+  'Each arrow projects exact coefficients. The first identity uses torsion freedom. The second expansion uses commutation of mixed partials. The fourth lesson assumes the differential identity and contracts it.',
+  { kind: 'bianchi' },
+)
+
+add(
+  'Workbench',
   'algebra',
   'Symbolic algebra · Coupled fields',
   'Which assumption makes the residual vanish?',

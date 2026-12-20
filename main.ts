@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'bianchi') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('bianchi-workshop'))
   } else if (l.kind === 'algebra') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('algebra-workshop'))
