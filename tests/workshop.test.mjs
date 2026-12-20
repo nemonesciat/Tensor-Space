@@ -130,3 +130,17 @@ test('public entries have resolvable dependencies and invalid notebook records f
   pack.entries.at(-1).record.source = 'lemma Wrong(A): A=0\ncheck'
   assert.throws(() => catalog(pack))
 })
+import { leanSource, matchReport } from '../src/proofs/lean-export.ts'
+import fs from 'node:fs'
+test('Lean matches require the exact source and generated declarations', () => {
+  const report = JSON.parse(fs.readFileSync('formal/checked.json', 'utf8'))
+  for (const e of report.examples) {
+    assert.equal(matchReport(e.source, report.examples), e)
+    assert.equal(matchReport(e.source + '\n', report.examples), undefined)
+    assert.equal(matchReport(e.source, [{ ...e, code: e.code + ' ' }]), undefined)
+    assert.doesNotMatch(e.code, /sorry|admit/)
+  }
+  assert.match(leanSource(scripts['Commuting maps']), /h1 : /)
+  assert.equal(leanSource(scripts['Product of three']).match(/rw \[ts_Product/g).length, 2)
+  assert.throws(() => leanSource('lemma Bad(A): A=0\ncheck'))
+})

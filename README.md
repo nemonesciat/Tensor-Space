@@ -8,6 +8,8 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 [Download the public catalog](public/README.md) and explore dependencies under **Workbench → Workshops → Library**.
 
+[Reproduce the eight Lean checks](formal/README.md). In Workshops → Lemmas, edit a claim and switch to Lean to compare the generated declaration with the recorded run.
+
 ## Start with a question
 
 Open **Workbench → Workshops** for [the new experiments and review guide](REVIEW.md). Try **Riemann to Weyl** in Examples.
@@ -74,6 +76,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.16 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.17 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

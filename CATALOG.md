@@ -13,7 +13,7 @@ Keep the entire **desktop/out** directory together. Launch **Tensor Space.exe**.
 3. To make a catalog, use **Open** and multi-select two or more saved projects, proofs or exported function libraries. Use distinct filenames. Select **Save catalog** to download one JSON file. The limit is 128 records totaling 5 MB.
 4. Share the file with another reader. Opening it recomputes the summaries and checks every proof branch. Inspect source, comments and project content before sharing. Each record includes its original contents.
 
-To use the bracket library, start with **Shear and rotate**, open the starter catalog and choose the definitions entry. The new functions appear in **Add**. A project that already defines Commutator will reject the duplicate. Definitions can call each other. A proof records a claim about its own schematic. The checker does not yet accept a saved proof as a rule inside another proof.
+To use the bracket library, start with **Shear and rotate**, open the starter catalog and choose the definitions entry. The new functions appear in **Add**. A project that already defines Commutator will reject the duplicate. Definitions can call each other. A proof records a claim about its own schematic. In Workshops → Lemmas, a checked unconditional lemma can be used later in the same notebook. Standalone cancellation histories remain separate.
 
 ## Command line
 
@@ -34,7 +34,7 @@ Check reports the end of every recorded branch regardless of the saved playhead.
 
 ## Toward a public theorem library
 
-The current exchange format is a collection of standalone files. A public service will need three additional capabilities.
+The [public catalog](public/README.md) is distributed through GitHub. Three areas remain for a hosted service.
 
 1. **Typed statements.** Give each lemma named parameters, domains, hypotheses and a conclusion. Separate a reusable statement from any example values. Link an ATG proposition to a stable statement ID and edition.
 2. **Checked composition.** Store the exact version of every dependency, the substitution used at each application and evidence for its hypotheses. Reject cycles and replay the dependencies before accepting a conclusion. A numerical example cannot discharge a universal hypothesis. Keep symbolic and Lean checks separately labeled.

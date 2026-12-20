@@ -15,7 +15,13 @@ Build the common mathematical data model in sequence. Develop independent views 
 | 0.8 · Authoring | Expressions, parameter tracks and explicit constraints | Field brushes, reusable functions, timeline keyframes and measurement plots | Paint a local twist, replay it from its definition and identify a singular frame. |
 | 0.9 · Proofs and arithmetic | Immutable claims, hypotheses, branch history and witness records | Arithmetic microscope, prime-power refinement, proof branching and independent replay | Tie two inputs, locate a lost output, then exhibit a witness on the independent branch. Reject a tampered replay. |
 | 0.10 · Visual proofs | Ordered map products and replayable branches | Proof timeline, manual cancellation, map equality | Compare two paths through Jacobi and prove the commutator product rule. |
-| 0.11 · Language and reuse | Named parameters, explicit hypotheses and typed substitution | Catalog namespaces, versioned references and dependency checks | Apply a saved lemma to a new expression and replay the combined derivation. |
+| 0.11 · Sculpting | Editable projection stacks | 17 atlas examples | Verify 4D projection dimensions. |
+| 0.12 · Lemmas | Abstract endomorphisms and assumptions | Checked substitution | Apply Product twice. |
+| 0.13 · Debug | Dependency order | Component traces and sweeps | Inspect the Ricci contraction. |
+| 0.14 · Arithmetic | Finite bilinear observations | Tied probes and prime powers | Separate squared forms at cap three. |
+| 0.15 · Fields | Parametric charts | Flow and exterior derivative | Compare Cartan’s formula numerically. |
+| 0.16 · Library | Catalog and dependency navigation | Reviewed GitHub collection | Search and replay the public records. |
+| 0.17 · Lean | Translation and offline reports | Ring lemmas and integer examples | Recheck the eight declarations. |
 | 1.0 · Extensions and verification | Stable file formats, capability declarations and compatibility checks | Module kit, book editions, Lean correspondence and project exchange | Reopen an external lesson offline with version checks. Distinguish an absent dependency from a failed proof. |
 
 The [0.7 workbench](WORKBENCH.md) runs a typed diagram from named definitions. It supports scalar functions, real maps, covectors, bilinear tensors, a movable inspector, graph editing and project files. The first connection to the geometry editor copies a computed matrix into Ambient Space. Live cross-workspace dependencies, reusable subgraphs and migration of legacy projects remain open.

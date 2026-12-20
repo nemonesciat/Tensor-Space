@@ -1,3 +1,4 @@
+import { lean } from './lean.ts'
 import { registry } from './registry.ts'
 import { fields } from './fields.ts'
 import { arithmetic } from './arithmetic.ts'
@@ -6,6 +7,7 @@ import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
 const tools: Record<string, Tool> = {
+  Lean: lean,
   Library: registry,
   Fields: fields,
   Arithmetic: arithmetic,

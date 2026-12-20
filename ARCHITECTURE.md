@@ -25,3 +25,5 @@ The public entry points are the standalone HTML, tensor.mjs for Node, and deskto
 5. Run npm run verify. It checks runtime import cycles across src, screens computational modules for UI imports and common browser globals, type-checks the app, rebuilds the offline file and runs tests. Run npm run site to stage the public site. Include the rebuilt HTML with source changes.
 
 The import check uses the esbuild runtime graph. Type-only references are erased. Global detection is a guardrail and does not sandbox code. Existing large editors in main.ts and bench-ui.ts can be split by responsibility as they evolve. Avoid adding domain logic there.
+
+The current public catalog is generated with npm run catalog. See [formal checks](formal/README.md) before changing the notebook language. Regenerate both the Lean records and the catalog when the bundled scripts change. The verification command detects stale generated files.

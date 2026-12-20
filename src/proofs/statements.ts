@@ -1,6 +1,6 @@
 // Single-sorted equational calculus for endomorphisms. No numerical evaluation.
-type Expr = string | { op: string; a: Expr; b: Expr }
-type Rule = { args: string[]; lhs: Expr; rhs: Expr }
+export type Expr = string | { op: string; a: Expr; b: Expr }
+export type Rule = { args: string[]; lhs: Expr; rhs: Expr }
 export const scripts = {
   'Product of three': `lemma Product(X,Y,Z): [X,Y*Z] = [X,Y]*Z + Y*[X,Z]
 check
@@ -91,6 +91,13 @@ function words(x: Expr): [string, number][] {
 }
 export function prove(src: string) {
   if (src.length > 12000) throw Error('Limit 12,000 characters.')
+  const declarations: {
+    name: string
+    rule: Rule
+    given: Rule[]
+    steps: { name: string; args: Expr[] }[]
+  }[] = []
+  let steps: { name: string; args: Expr[] }[] = []
   const rules = new Map<string, Rule>(),
     log: string[] = [],
     results: { name: string; conditions: string[]; uses: string[] }[] = []
@@ -119,6 +126,7 @@ export function prove(src: string) {
           throw Error('Declare distinct map variables.')
         current = { args, ...parser(m[3], args).equation() }
         left = current.lhs
+        steps = []
         given = []
         uses = []
         conditions = []
@@ -166,6 +174,7 @@ export function prove(src: string) {
         left = rewrite(left)
         if (!found) throw Error('No occurrence of ' + key + ' on the left.')
         if (size(left) > 900) throw Error('Result too large.')
+        steps.push({ name: u[1], args })
         uses.push(u[1])
         log.push(text + ' → ' + show(left))
         continue
@@ -178,6 +187,7 @@ export function prove(src: string) {
       if (first) throw Error('Unresolved coefficient ' + first[1] + ' on ' + first[0])
       if (!conditions.length) rules.set(name, current)
       log.push('✓ ' + name + (conditions.length ? ' under stated assumptions' : ' · reusable'))
+      declarations.push({ name, rule: current, given, steps })
       results.push({ name, conditions, uses })
       current = undefined
     } catch (e) {
@@ -185,5 +195,5 @@ export function prove(src: string) {
     }
   }
   if (current || !results.length) throw Error('Finish each lemma with check.')
-  return { log, results }
+  return { log, results, declarations }
 }

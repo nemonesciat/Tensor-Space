@@ -1,0 +1,35 @@
+{
+  "version": "Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)",
+  "arithmetic": "import Std\n\nnamespace TensorSpace\n-- A and B differ only in position (2,2), where A has coefficient 2.\ntheorem hiddenSquare (x y u v : Int) :\n    4 ∣ (x*u + 2*y*v)^2 - (x*u)^2 := by\n  refine ⟨x*u*y*v + y^2*v^2, ?_⟩\n  grind\n\ntheorem distinguishingProbe : (2 : Int)^2 % 8 ≠ 0 := by decide\n\ntheorem alternatingDiagonal (x y : Int) : x*y - y*x = 0 := by grind\n\n#print axioms hiddenSquare\n#print axioms distinguishingProbe\n#print axioms alternatingDiagonal\nend TensorSpace\n",
+  "output": "'TensorSpace.hiddenSquare' depends on axioms: [propext, Classical.choice, Quot.sound]\n'TensorSpace.distinguishingProbe' does not depend on any axioms\n'TensorSpace.alternatingDiagonal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "examples": [
+    {
+      "title": "Product of three",
+      "source": "lemma Product(X,Y,Z): [X,Y*Z] = [X,Y]*Z + Y*[X,Z]\ncheck\nlemma Triple(A,B,C,D): [A,B*(C*D)] = [A,B]*(C*D) + B*([A,C]*D + C*[A,D])\nuse Product(A,B,C*D)\nuse Product(A,C,D)\ncheck",
+      "file": "formal/Notebook1.lean",
+      "code": "import Std\nopen Lean.Grind\nnamespace TensorSpace\nvariable {R : Type} [Ring R]\ndef bracket (a b : R) := a*b-b*a\ntheorem ts_Product (v_X v_Y v_Z : R)  : (bracket v_X (v_Y * v_Z)) = (((bracket v_X v_Y) * v_Z) + (v_Y * (bracket v_X v_Z))) := by\n  all_goals try unfold bracket at *\n  all_goals grind\n#print axioms ts_Product\ntheorem ts_Triple (v_A v_B v_C v_D : R)  : (bracket v_A (v_B * (v_C * v_D))) = (((bracket v_A v_B) * (v_C * v_D)) + (v_B * (((bracket v_A v_C) * v_D) + (v_C * (bracket v_A v_D))))) := by\n  conv => lhs; rw [ts_Product v_A v_B (v_C * v_D)]\n  conv => lhs; rw [ts_Product v_A v_C v_D]\n  all_goals try unfold bracket at *\n  all_goals grind\n#print axioms ts_Triple\nend TensorSpace\n",
+      "output": "'TensorSpace.ts_Product' depends on axioms: [propext, Classical.choice, Quot.sound]\n'TensorSpace.ts_Triple' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "title": "Commuting maps",
+      "source": "lemma Commute(A,B,C): (A*B)*C = (B*A)*C\nassume A*B = B*A\nuse assumption1()\ncheck",
+      "file": "formal/Notebook2.lean",
+      "code": "import Std\nopen Lean.Grind\nnamespace TensorSpace\nvariable {R : Type} [Ring R]\ndef bracket (a b : R) := a*b-b*a\ntheorem ts_Commute (v_A v_B v_C : R) (h1 : (v_A * v_B) = (v_B * v_A)) : ((v_A * v_B) * v_C) = ((v_B * v_A) * v_C) := by\n  conv => lhs; rw [h1]\n  all_goals try unfold bracket at *\n  all_goals grind\n#print axioms ts_Commute\nend TensorSpace\n",
+      "output": "'TensorSpace.ts_Commute' does not depend on any axioms"
+    },
+    {
+      "title": "Jacobi",
+      "source": "lemma Jacobi(A,B,C): [A,[B,C]] + [B,[C,A]] + [C,[A,B]] = 0\ncheck",
+      "file": "formal/Notebook3.lean",
+      "code": "import Std\nopen Lean.Grind\nnamespace TensorSpace\nvariable {R : Type} [Ring R]\ndef bracket (a b : R) := a*b-b*a\ntheorem ts_Jacobi (v_A v_B v_C : R)  : (((bracket v_A (bracket v_B v_C)) + (bracket v_B (bracket v_C v_A))) + (bracket v_C (bracket v_A v_B))) = (0 : R) := by\n  all_goals try unfold bracket at *\n  all_goals grind\n#print axioms ts_Jacobi\nend TensorSpace\n",
+      "output": "'TensorSpace.ts_Jacobi' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "title": "ATG · polarization",
+      "source": "lemma Polar(X,Y): (X+Y)*(X+Y) - X*X - Y*Y = X*Y + Y*X\ncheck",
+      "file": "formal/Notebook4.lean",
+      "code": "import Std\nopen Lean.Grind\nnamespace TensorSpace\nvariable {R : Type} [Ring R]\ndef bracket (a b : R) := a*b-b*a\ntheorem ts_Polar (v_X v_Y : R)  : ((((v_X + v_Y) * (v_X + v_Y)) - (v_X * v_X)) - (v_Y * v_Y)) = ((v_X * v_Y) + (v_Y * v_X)) := by\n  all_goals try unfold bracket at *\n  all_goals grind\n#print axioms ts_Polar\nend TensorSpace\n",
+      "output": "'TensorSpace.ts_Polar' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  ]
+}

@@ -27,3 +27,13 @@ In Fields use the plane rotation and α = −v du + u dv. Its exterior derivativ
 ## 0.16 · Publish a portable catalog with browsable dependencies
 
 Library follows direct dependencies in both directions for the active diagram and bundled examples. Choose Product of three, select Triple and follow Product. Open in Lemmas for replay. The public JSON includes the proof paths and the compound library. Check freshness with npm run verify. Publication is via GitHub, with no anonymous uploads. There are no cross-package imports or trust grants. Dependencies here record calls and declared uses, not logical necessity.
+
+## 0.17 · Export lemma notebooks to Lean and record eight checked declarations
+
+Switch from Lemmas to Lean. Change an identifier consistently in the notebook and the exact-match status must disappear. The report records an external Lean 4.24.0 run. Reproduce via [formal instructions](formal/README.md). Review the AST translation, assumption scopes, reuse of Product and the precise mathematical scope of the three arithmetic declarations.
+
+## Feedback requested
+
+Please prioritize incorrect mathematics, misleading evidence labels, loss of saved work, and regressions in the public catalog. For each issue give the example ID, exact edits, expected outcome and observed result. Then suggest one improvement to the abstraction boundary and one new ATG workshop. In particular, should dependencies distinguish a rewrite actually used from a theorem that follows independently by normalization? Which hypothesis needs an explicit type before we extend beyond endomorphisms?
+
+The Windows wrapper and browser interactions still need manual visual review. All automated checks here run in the background without controlling the desktop.
