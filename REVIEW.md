@@ -93,3 +93,7 @@ Each branch partitions distinct grids by one capped valuation. Check the family 
 ## 0.31 · Execute and inspect two-qubit programs
 
 Check the example with CNOT removed, variable reassignment, line diagnostics and handoff to Entanglement. This bounded interpreter uses numerical assertions. LABS.md describes all five experiments and limitations.
+
+## 0.32 · TensorScript foundation
+
+Open Workbench → Labs → TensorScript. Change add to sub on the right and inspect both sides. Verify the JSON round trip, numerical projection and separately exported Lean obligations. See the [independent review guide](https://github.com/nemonesciat/TensorScript/blob/main/REVIEW.md).

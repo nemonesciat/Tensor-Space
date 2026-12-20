@@ -29,3 +29,7 @@ The public entry points are the standalone HTML, tensor.mjs for Node, and deskto
 The import check uses the esbuild runtime graph. Type-only references are erased. Global detection is a guardrail and does not sandbox code. Existing large editors in main.ts and bench-ui.ts can be split by responsibility as they evolve. Avoid adding domain logic there.
 
 The current public catalog is generated with npm run catalog. See [formal checks](formal/README.md) before changing the notebook language. Regenerate both the Lean records and the catalog when the bundled scripts change. The verification command detects stale generated files.
+
+## TensorScript integration
+
+The independent [TensorScript repository](https://github.com/nemonesciat/TensorScript) owns the parser, evaluator, numerical bridge and Lean emitter. The editor lives in src/views/tsr-ui.ts. Update with `node tools/tensorscript.mjs --update ../TensorScript` from a clean, reviewed upstream revision, then run `npm run verify`. The upstream manifest pins the commit and normalized file hashes. The default build needs no second checkout. Preserve .tsr source or JSON alongside the numerical projection to retain assertions.

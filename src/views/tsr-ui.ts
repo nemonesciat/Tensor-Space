@@ -1,0 +1,183 @@
+import { emitLean } from '../tensorscript/lean.ts'
+import { compile, readProgram, evaluate, print, type Program } from '../tensorscript/core.ts'
+import { workbench, example } from '../tensorscript/bridge.ts'
+import { lab, type Insert } from './lab-kit.ts'
+
+function download(name: string, content: string, type = 'text/plain') {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([content], { type }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+}
+
+export function tsrUI(insert: Insert) {
+  const { q } = lab(
+    'tsrLab',
+    'TensorScript',
+    `<div class="controls">
+ <button class="prep">Run · Ctrl Enter</button>
+ <button class="example">Load example</button>
+ <button class="open">Open .tsr / JSON</button>
+ <input hidden type="file" accept=".tsr,.json,.txt">
+ <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
+ <textarea spellcheck="false" aria-label="TensorScript source" rows="10"></textarea>
+ <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
+ <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
+ <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
+ <button class="next" aria-label="Next step">→</button></div>
+ <pre style="max-height:185px" aria-live="polite"></pre><div class="controls parents"></div>
+ <button class="send">＋ Insert calculations into Workbench</button>
+ <small>Checks stay in TensorScript. Insertion copies the calculations into the numerical schematic. Save the source separately to keep the checks.</small>
+ <details><summary>Quick start · exact integers</summary>Replace right = add(Ax,Bx) with right = sub(Ax,Bx), then run again. Choose a trace step, then follow its inputs back to their definitions. A passing equality applies to this input. Use one statement per line, unique names, and # for comments. Maps have nine entries in row order. Vectors have three entries. Use add, sub, compose and apply with two named inputs. To compare two results write assert left = right.</details>`,
+    730,
+  )
+  const source = q<HTMLTextAreaElement>('textarea'),
+    steps = q<HTMLSelectElement>('.steps'),
+    file = q<HTMLInputElement>('input'),
+    status = q('[role=status]'),
+    score = q('.score')
+  let ir: Program | undefined,
+    translation = '',
+    result: ReturnType<typeof evaluate>
+  function clear(message: string) {
+    ir = undefined
+    translation = ''
+    steps.replaceChildren()
+    q('.parents').replaceChildren()
+    q('pre').textContent = ''
+    status.textContent = ''
+    score.textContent = message
+    for (const selector of ['.prev', '.next', '.send', '.json', '.lean'])
+      q(selector).disabled = true
+  }
+  function inspect(index: number) {
+    if (!ir) return
+    steps.selectedIndex = index
+    q('.prev').disabled = index === 0
+    q('.next').disabled = index === steps.length - 1
+    const node = ir.nodes[index],
+      check = ir.checks[index - ir.nodes.length]
+    const deps = q('.parents')
+    deps.replaceChildren()
+    const format = (name: string) => {
+      const values = result.values[name]
+      if (values.length === 3) return name + ' = (' + values.join(', ') + ')'
+      const width = Math.max(...values.map((x) => x.length))
+      return (
+        name +
+        ' =\n' +
+        [0, 3, 6]
+          .map(
+            (i) =>
+              '[ ' +
+              values
+                .slice(i, i + 3)
+                .map((x) => x.padStart(width))
+                .join('  ') +
+              ' ]',
+          )
+          .join('\n')
+      )
+    }
+    q('pre').textContent = node
+      ? node.op + '(' + node.args.join(', ') + ')\n' + format(node.name)
+      : format(check.left) + '\n' + format(check.right)
+    const parents = node
+      ? ['matrix', 'vector'].includes(node.op)
+        ? []
+        : node.args
+      : [check.left, check.right]
+    for (const name of new Set(parents)) {
+      const i = ir.nodes.findIndex((n) => n.name === name)
+      const b = document.createElement('button')
+      b.textContent = '↖ ' + name + ' · line ' + ir.nodes[i].line
+      b.onclick = () => inspect(i)
+      deps.append(b)
+    }
+  }
+  function run() {
+    clear('')
+    try {
+      const p = compile(source.value)
+      result = evaluate(p)
+      ir = p
+      for (const node of p.nodes)
+        steps.add(new Option(node.line + ' · ' + node.name + ' · ' + node.kind + ' · ' + node.op))
+      p.checks.forEach(({ left, right, line }, i) =>
+        steps.add(
+          new Option(
+            line + ' · ' + (result.checks[i] ? 'Pass' : 'Fail') + ' · ' + left + ' = ' + right,
+          ),
+        ),
+      )
+      const failed = result.checks.findIndex((x) => !x)
+      score.textContent =
+        p.nodes.length +
+        ' nodes · ' +
+        (p.checks.length
+          ? result.checks.filter(Boolean).length + ' / ' + p.checks.length + ' exact checks passed'
+          : 'no assertions')
+      inspect(failed < 0 ? steps.length - 1 : p.nodes.length + failed)
+      q('.json').disabled = false
+      q('.lean').disabled = false
+      try {
+        translation = workbench(p)
+        q('.send').disabled = false
+      } catch (e) {
+        status.textContent = 'Workbench insertion unavailable · ' + (e as Error).message
+      }
+    } catch (e) {
+      clear((e as Error).message)
+    }
+  }
+  source.oninput = () => clear('Source changed. Run to refresh the trace.')
+  source.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault()
+      run()
+    }
+  }
+  q('.prep').onclick = run
+  q('.example').onclick = () => {
+    source.value = example
+    run()
+  }
+  steps.onchange = () => inspect(steps.selectedIndex)
+  q('.prev').onclick = () => inspect(steps.selectedIndex - 1)
+  q('.next').onclick = () => inspect(steps.selectedIndex + 1)
+  q('.save').onclick = () => download('experiment.tsr', source.value)
+  q('.json').onclick = () => {
+    if (ir) download('experiment.json', JSON.stringify(ir, null, 2), 'application/json')
+  }
+  q('.lean').onclick = () => {
+    if (!ir) return
+    download('experiment.lean', emitLean(ir))
+    status.textContent =
+      'Exported definitions and ' +
+      ir.checks.length +
+      ' assertion(s). Run Lean separately to check the file.'
+  }
+  q('.send').onclick = () => {
+    if (translation) status.textContent = insert(translation)
+  }
+  q('.open').onclick = () => file.click()
+  file.onchange = async () => {
+    const f = file.files?.[0]
+    file.value = ''
+    if (!f) return
+    try {
+      if (f.size > 131072) throw Error('Maximum file size is 128 KiB.')
+      const raw = await f.text()
+      source.value =
+        /\.json$/i.test(f.name) || raw.trimStart().startsWith('{')
+          ? print(readProgram(JSON.parse(raw)))
+          : raw
+      run()
+    } catch (e) {
+      status.textContent = 'Cannot open file · ' + (e as Error).message
+    }
+  }
+  source.value = example
+  run()
+}

@@ -1,5 +1,7 @@
 # Tensor Space
 
+**Workbench → Labs → TensorScript** · Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
+
 **Workbench → Labs → Quantum programs** · Write and inspect executable two-qubit calculations. [Five-lab guide](LABS.md).
 
 **Workbench → Labs → Arithmetic memory tree** · Compare 512 sample lifts at caps two and three. Follow either answer and inspect the two biquadratic witnesses. [ATG companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs).
@@ -104,6 +106,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.31 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.32 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

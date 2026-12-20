@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { compile, evaluate, readProgram, print } from '../src/tensorscript/core.ts'
+import { example, workbench } from '../src/tensorscript/bridge.ts'
+import { runProgram } from '../src/schematic/schematic.ts'
+import { insertPhysics } from '../src/library/physics.ts'
+
+test('TensorScript opening example survives the machine and source round trips', () => {
+  const p = compile(example)
+  const json = readProgram(JSON.parse(JSON.stringify(p)))
+  assert.deepEqual(compile(print(json)), p)
+  const r = evaluate(json)
+  assert.deepEqual(r.checks, [true])
+  const nodes = runProgram(workbench(json), 0)
+  assert.deepEqual(nodes.at(-1).value.map(String), r.values[p.nodes.at(-1).name])
+})
+
+test('Workbench arithmetic agrees at every node through repeated insertion', () => {
+  const p = compile(`A = matrix(2,-1,0,0,2,0,0,0,1)
+B = matrix(1,0,0,3,1,0,0,0,1)
+sum = add(A,B)
+diff = sub(A,B)
+product = compose(sum,diff)
+v = vector(1,2,3)
+u = apply(product,v)
+r = sub(u,v)
+w = add(r,v)
+assert w = u`)
+  const code = workbench(p),
+    result = evaluate(p)
+  assert.deepEqual(result.checks, [true])
+  const project = insertPhysics(code, code)
+  const nodes = runProgram(project, 0.5)
+  assert.equal(new Set(nodes.map((n) => n.name)).size, nodes.length)
+  for (const [index, { name }] of p.nodes.entries()) {
+    const suffix = 'T' + (index + 1) + '_' + name
+    const hits = nodes.filter((n) => n.name === suffix || n.name.endsWith('_' + suffix))
+    assert.equal(hits.length, 2, suffix)
+    for (const n of hits) assert.deepEqual(n.value.map(String), result.values[name])
+  }
+})
+
+test('unsafe arithmetic stays in TensorScript and a failing assertion is inspectable', () => {
+  const p = compile(example.replace('add(Ax,Bx)', 'sub(Ax,Bx)'))
+  const r = evaluate(p)
+  assert.deepEqual(r.checks, [false])
+  assert.deepEqual(r.values.right, ['7', '1', '-3'])
+  assert.throws(
+    () => workbench(compile('A = matrix(999999999999,0,0,0,1,0,0,0,1)\nB = compose(A,A)')),
+    /exact Workbench range/,
+  )
+})

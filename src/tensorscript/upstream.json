@@ -1,0 +1,8 @@
+{
+  "commit": "a2b4c8691afad83e635bc378ed7911bb6424259d",
+  "hashes": {
+    "core.ts": "bb4a3da851a0de1b219fdac4c28ded3e961676750489239f358496aa02f7c03c",
+    "bridge.ts": "9ec73f15362ee5f81e6388ebe7ea1fe64c50ea490ecb5b64a5476275f67f82cc",
+    "lean.ts": "236ff53c1f82e9b67356db3dba679cf29495cb4be8330ddf996f3fe2509c1f36"
+  }
+}
