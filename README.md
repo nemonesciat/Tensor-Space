@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.51 · [Free fall](https://nemonesciat.github.io/Tensor-Space/manifold-051.html#fall)** · Explore a particle cloud along a geodesic and separate Weyl and Ricci effects. [Three experiments](MANIFOLD.md)
+
 **0.50 · [Manifold laboratory](https://nemonesciat.github.io/Tensor-Space/#manifold)** · Maximize the window, change the split and follow a transported vector. [Viewing controls](MANIFOLD.md)
 
 **0.49 · [Memory and angle](https://nemonesciat.github.io/Tensor-Space/#feedback)** · [Four workshops on recurrent tensors](FEEDBACK.md)
@@ -134,7 +136,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.50 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.51 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

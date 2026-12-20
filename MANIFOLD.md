@@ -1,7 +1,19 @@
 # Manifold laboratory
+## Tidal clouds along a geodesic
+
+- [Weyl · radial free fall](https://nemonesciat.github.io/Tensor-Space/manifold-051.html#fall). Play from rest at r = 6 for 11 units of proper time with mass 1. The radial stretch grows as r decreases. At End, the radial factor is about 1.76 and transverse factors about 0.69. Isolate Ricci to see the unchanged reference sphere.
+- [Ricci · isotropic expansion](https://nemonesciat.github.io/Tensor-Space/manifold-051.html#metric-isotropic). At proper time 1 each axis grows by cosh(1). The Weyl layer stays round and unchanged.
+- [Mixed curvature](https://nemonesciat.github.io/Tensor-Space/manifold-051.html#metric-mixed). At time 1 the three factors are 2, 1 and 0.75. Compare the matrices under **Jacobi equation**. Try changing the exponent in the first metric entry and running the source again.
+
+Choose **Tidal cloud** on any four-dimensional Lorentzian metric with one negative direction. Supply a timelike initial velocity and positive affine interval. The cloud uses its own three parallel spatial axes. The separate parallel vector input drives the coordinate readout. Select **Geodesic** to see the path projection, keeping the current interval. Use **Insert separation J** or **Insert tide T** for numerical snapshots in the schematic. Export sample includes all layers and the transported basis.
+
+The 256 dots represent infinitesimal directions, initially at rest relative to the observer. Their lengths are measured in initial radii. The scale stays fixed across the trace and all three layers. Axis lengths are lengths of the mapped basis vectors. The volume ratio is |det J|. Curvature is sampled along the actual reference path with RK4 half steps. The diagnostic layers each evolve from the same initial data. For assumptions and convergence checks see [TensorScript](https://github.com/nemonesciat/TensorScript/blob/main/TIDES.md).
+
 ## Viewing controls
 
-Use **Maximize** in the title bar to fill the workspace and **Restore** to return. Drag the bottom-right corner to resize. With the title focused, Shift and arrow keys resize the window. **Plot width** changes the split. Narrow windows stack the plot above the editor. **Plot only** hides the editor until you choose **Show editor**.
+**Editor only** removes the plot. **Plot limit** caps the drawing independently of the window. Use **Fit width** to let it expand again.
+
+Use **Maximize** in the title bar to fill the workspace and **Restore** to return. Drag the bottom-right corner to resize. With the title focused, Shift and arrow keys resize the window. **Plot width** changes the split. Narrow windows stack the editor above the plot. **Plot only** hides the editor until you choose **Show editor**.
 
 Drag the globe to orbit. Shift-drag or choose **Pan** to move it. Coordinate charts pan on drag. Use the wheel over the plot or the + and − buttons to zoom. **Reset view** or Home on the focused canvas restores the camera. These controls leave the numerical solution unchanged.
 

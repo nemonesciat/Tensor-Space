@@ -699,3 +699,31 @@ for (const [id, x] of Object.entries(experiments))
 journeys.forEach(([id, name, question, task, why], preset) =>
   add('Workbench', id, name, question, task, why, { kind: 'feedback', preset }),
 )
+
+add(
+  'Workbench',
+  'fall',
+  'Weyl · radial free fall',
+  'Can a vacuum stretch a falling cloud?',
+  'Play the fall. Compare Full Riemann with Ricci and Weyl at End.',
+  'The radial tide is −2/r³ and both transverse tides are 1/r³ in this unit mass model. Ricci vanishes. The full cloud still changes volume.',
+  { kind: 'tides' },
+)
+add(
+  'Workbench',
+  'metric-isotropic',
+  'Ricci · isotropic expansion',
+  'Can a cloud grow without changing shape?',
+  'Press End, then isolate Weyl. Compare the three axis lengths.',
+  'In this expanding chart the comoving observer sees all three initially stationary separations grow by cosh(τ).',
+  { kind: 'tides' },
+)
+add(
+  'Workbench',
+  'metric-mixed',
+  'Tidal cloud · mixed curvature',
+  'Do Weyl and Ricci shapes add?',
+  'Press End. Compare the layers and inspect T and J. Insert a separation map into the schematic.',
+  'The tidal matrices add. The full separation factors here are 1+s², 1 and 1−s²/4. Evolving the parts separately gives different shapes.',
+  { kind: 'tides' },
+)

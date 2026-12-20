@@ -115,7 +115,6 @@
 #metricLab canvas {
   cursor: grab;
   align-self: center;
-  max-width: 106dvh;
 }
 #metricLab canvas:active {
   cursor: grabbing;
@@ -134,7 +133,38 @@
   #metricLab .geoSplit {
     display: none;
   }
-  #metricLab [data-lab] {
-    order: -1;
-  }
+}
+#metricLab .geoCols.editorOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
+#metricLab .editorOnly [data-lab] {
+  display: none;
+}
+#metricLab [data-path],
+#metricLab [data-tides] {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#metricLab .geoCols canvas {
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: min(var(--plot-cap, 520px), 85dvh);
+  justify-self: center;
+}
+#metricLab [data-tides] canvas {
+  background: radial-gradient(ellipse at center, #153449, #07101e);
+  cursor: grab;
+}
+#metricLab [data-tides] output {
+  color: #91efdd;
+  line-height: 1.6;
+}
+#metricLab [data-tides] small:empty {
+  display: none;
+}
+#metricLab .kit > .controls .geoSplit {
+  display: flex;
 }

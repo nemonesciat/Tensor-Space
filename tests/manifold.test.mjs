@@ -16,18 +16,26 @@ const ctx = new Proxy(
   },
 )
 test('all geometry examples trace finite paths and transport vectors around closed loops', () => {
-  assert.equal(Object.keys(geometryExamples).length, 7)
+  assert.equal(Object.keys(geometryExamples).length, 9)
   for (const [id, source] of Object.entries(geometryExamples)) {
     const graph = geometry(source)
     const field = graph.nodes[0].field
     const n = field.point.length,
       w = field.point.map((_, i) => Number(!i))
     const view = id === 'metric-schwarzschild' ? 'orbit' : id === 'metric-round' ? 'sphere' : '0,1'
-    const v =
-      view === 'orbit'
+    const comoving = ['metric-isotropic', 'metric-mixed'].includes(id)
+    const v = comoving
+      ? [0, 0, 0, 1]
+      : view === 'orbit'
         ? [0, 0, 0.096225, 1.41421356]
         : field.point.map((_, i) => (i === 1 ? 0.85 : 0))
-    const path = geodesic(field, v, w, view === 'orbit' ? 60 : view === 'sphere' ? 7.5 : 2, 96)
+    const path = geodesic(
+      field,
+      v,
+      w,
+      comoving ? 1 : view === 'orbit' ? 60 : view === 'sphere' ? 7.5 : 2,
+      96,
+    )
     const loop = parallelLoop(field, w, 0.2, 96)
     for (const sample of [path, loop]) {
       assert.equal(sample.length, 97)
@@ -101,4 +109,36 @@ test('floating experiment canvases participate in layout', () => {
   const html = readFileSync('Tensor Space.html', 'utf8')
   for (const text of ['Follow point', 'Plot only', 'Maximize', 'Show editor'])
     assert.ok(html.includes(text))
+})
+import { tidalHistory } from '../src/tensorscript/fields/tides.ts'
+import { drawSphere } from '../src/views/sphere-draw.ts'
+test('cloud lessons include a drawable numerical separation map for each layer', () => {
+  for (const [id, example] of [
+    ['fall', 'metric-schwarzschild'],
+    ['metric-mixed', 'metric-mixed'],
+    ['metric-isotropic', 'metric-isotropic'],
+  ]) {
+    assert.ok(lessons.some((l) => l.kind === 'tides' && l.id === id))
+    const field = geometry(geometryExamples[example]).nodes[0].field
+    const frames = tidalHistory(
+      field,
+      [0, 0, 0, id === 'fall' ? Math.sqrt(1.5) : 1],
+      id === 'fall' ? 11 : 1,
+      96,
+    )
+    assert.equal(frames.length, 97)
+    for (const m of frames.at(-1).maps)
+      drawSphere({ getContext: () => ctx }, m, 0.46, 0.36, 58, '#66ebd3', true)
+  }
+})
+test('built lab has separate plot limits and editor controls', () => {
+  const html = readFileSync('Tensor Space.html', 'utf8')
+  for (const label of [
+    'Editor only',
+    'Plot limit',
+    'Tidal cloud',
+    'Insert separation J',
+    'Insert tide T',
+  ])
+    assert.ok(html.includes(label))
 })

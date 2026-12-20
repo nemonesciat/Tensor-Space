@@ -1,3 +1,4 @@
+import { tidalView } from './tides-ui.ts'
 import { geometry, type Result } from '../tensorscript/fields/geometry.ts'
 import { slotName } from '../tensorscript/fields/slots.ts'
 import { geodesic, parallelLoop, type MetricField } from '../tensorscript/fields/manifold.ts'
@@ -20,26 +21,29 @@ const titles: Record<keyof typeof geometryExamples, string> = {
   'metric-hyperbolic': 'Hyperbolic half-plane',
   'metric-product': 'Sphere × line',
   'metric-overlap': 'Polar ↔ Cartesian',
+  'metric-mixed': 'Mixed tides · changing axes',
+  'metric-isotropic': 'Ricci · isotropic expansion',
   'metric-schwarzschild': 'Schwarzschild · exterior',
 }
 const html = `<div class="controls"><select aria-label="Geometry examples" data-ex></select>
 <button class="prep">Run · Ctrl Enter</button><button data-open>Open .tsr</button><input hidden type="file" accept=".tsr,.txt">
-<button data-save>Save source</button><button data-report>Export sample</button></div>
+<button data-focus aria-pressed="false">Plot only</button><button data-editor aria-pressed="false">Editor only</button>
+<label class="geoSplit">Plot limit <select data-cap><option value="380px">380 px</option><option value="520px" selected>520 px</option><option value="800px">800 px</option><option value="100%">Fit width</option></select></label><button data-save>Save source</button><button data-report>Export sample</button></div>
 <div class="geoCols"><div>
 <textarea rows="12" aria-label="TensorScript geometry source" spellcheck="false"></textarea>
 <div class="score"></div><div class="controls" data-nodes></div>
 <div data-inspect><strong data-type></strong><div data-deps></div><div data-grid></div><output data-value></output>
 <div class="controls"><button class="send">Insert typed snapshot</button><button data-line>Show definition</button></div></div>
 </div><div data-lab>
-<div class="controls"><select aria-label="Metric" data-field></select><select data-mode aria-label="Path type"><option>Geodesic</option><option>Transport around loop</option></select><select data-view aria-label="Path projection"></select></div>
-<div class="controls"><button data-focus aria-pressed="false">Plot only</button>
-<label class="geoSplit">Plot width <input type="range" data-width min="38" max="68" value="54"></label>
+<div class="controls"><select aria-label="Metric" data-field></select><select data-mode aria-label="Path type"><option>Geodesic</option><option>Transport around loop</option><option>Tidal cloud</option></select><select data-view aria-label="Path projection"></select></div>
+<div class="controls"><label class="geoSplit">Plot width <input type="range" data-width min="38" max="68" value="54"></label>
+</div><div data-path><div class="controls">
 <button data-pan aria-pressed="false">Pan</button>
 <button data-minus aria-label="Zoom out">−</button><span data-scale>100%</span><button data-plus aria-label="Zoom in">+</button>
 <button data-follow aria-pressed="false">Follow point</button><button data-fit>Reset view</button></div>
 <canvas tabindex="0" title="Drag to orbit the globe or pan a chart. Shift-drag to pan. Wheel or +/− to zoom. Home resets." width="1040" height="580" aria-label="Path and projected directions"></canvas>
 <div class="legend">● path &nbsp; <span>↗ velocity</span> &nbsp; <b>↗ parallel vector</b> &nbsp; · unit arrows in view</div>
-<div class="controls"><button data-play>Play</button><input type="range" class="grow" aria-label="Path sample" min="0" max="96" value="0"><button data-end>End</button></div>
+</div><div data-tides hidden></div><div class="controls"><button data-play>Play</button><input type="range" class="grow" aria-label="Path sample" min="0" max="96" value="0"><button data-end>End</button></div>
 <pre data-point></pre>
 <div class="geoParams"><label>Velocity<input data-v></label><label>Parallel vector<input data-w></label><label><span data-dur>Interval</span><input data-time type="number" step="any"></label><button data-trace>Trace path</button></div>
 <div data-warning></div>
@@ -67,6 +71,7 @@ export function manifoldUI(insert: Insert) {
   const slider = q<HTMLInputElement>('[aria-label="Path sample"]'),
     canvas = q<HTMLCanvasElement>('canvas'),
     status = q<HTMLElement>('[role=status]')
+  const tides = tidalView(q('[data-tides]'), insert)
   const v = input('data-v'),
     w = input('data-w'),
     duration = input('data-time')
@@ -83,6 +88,7 @@ export function manifoldUI(insert: Insert) {
     source = ''
   const drafts = new Map<string, string>()
   for (const [key, title] of Object.entries(titles)) ex.add(new Option(title, key))
+  ex.add(new Option('Weyl · radial free fall', 'fall'))
   ex.add(new Option('My source', 'custom'))
   function pause() {
     stop()
@@ -92,8 +98,10 @@ export function manifoldUI(insert: Insert) {
   function clear() {
     pause()
     focusPlot(false)
+    tides.clear()
     path = []
     q('[data-inspect]').hidden = true
+    q('[data-focus]').disabled = true
     q('[data-lab]').hidden = true
     q('[data-report]').disabled = true
     q('[data-nodes]').replaceChildren()
@@ -195,7 +203,7 @@ export function manifoldUI(insert: Insert) {
         list(x.vector) +
         '\nΔ g(w,w)  ' +
         fmt(x.parallel2 - path[0].parallel2) +
-        (mode.selectedIndex
+        (mode.selectedIndex === 1
           ? '\nVector change  ' + list(delta)
           : '    Δ g(v,v)  ' + fmt(x.speed2 - path[0].speed2))
     } catch (e) {
@@ -209,6 +217,7 @@ export function manifoldUI(insert: Insert) {
   }
   function trace() {
     pause()
+    tides.clear()
     path = []
     slider.value = '0'
     q('[data-warning]').textContent = ''
@@ -217,9 +226,16 @@ export function manifoldUI(insert: Insert) {
       inspect()
       const parse = (s: string) => s.split(',').map((a) => (a.trim() ? Number(a) : NaN))
       if (!duration.value) throw Error('Supply an interval or radius.')
-      path = mode.selectedIndex
-        ? parallelLoop(field, parse(w.value), +duration.value, 96)
-        : geodesic(field, parse(v.value), parse(w.value), +duration.value, 96)
+      const cloud = mode.selectedIndex === 2
+      q('[data-path]').hidden = cloud
+      view.hidden = cloud
+      const initial = parse(v.value)
+      const samples =
+        mode.selectedIndex === 1
+          ? parallelLoop(field, parse(w.value), +duration.value, 96)
+          : geodesic(field, initial, parse(w.value), +duration.value, cloud ? 192 : 96)
+      if (cloud) tides.start(field, initial, +duration.value)
+      path = cloud ? samples.filter((_, i) => i % 2 === 0) : samples
       paint()
     } catch (e) {
       canvas.getContext('2d')!.clearRect(-520, -290, 1560, 870)
@@ -248,19 +264,35 @@ export function manifoldUI(insert: Insert) {
       ? '0,0,0.096225,1.41421356'
       : Array.from({ length: n }, (_, i) => (i === 1 ? 0.85 : 0)).join(',')
     w.value = Array.from({ length: n }, (_, i) => Number(i === 0)).join(',')
-    mode.selectedIndex = 0
+    mode.options[2].disabled = n !== 4
+    const cloud = n === 4 && ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)
+    mode.selectedIndex = cloud ? 2 : 0
+    if (cloud) v.value = ex.value === 'fall' ? '0,0,0,' + Math.sqrt(1.5) : '0,0,0,1'
+    lastMode = -1
     modeChange()
   }
+  let lastMode = -1
   function modeChange() {
-    v.disabled = !!mode.selectedIndex
-    q('[data-dur]').textContent = mode.selectedIndex ? 'Radius' : 'Interval'
-    duration.value = mode.selectedIndex
-      ? '0.2'
-      : view.value === 'orbit'
-        ? '60'
-        : view.value === 'sphere'
-          ? '7.5'
-          : '2'
+    const previous = lastMode
+    lastMode = mode.selectedIndex
+    if ((previous === 2 && lastMode === 0) || (previous === 0 && lastMode === 2)) {
+      trace()
+      return
+    }
+    v.disabled = mode.selectedIndex === 1
+    q('[data-dur]').textContent = mode.selectedIndex === 1 ? 'Radius' : 'Interval'
+    duration.value =
+      mode.selectedIndex !== 1 && ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)
+        ? ex.value === 'fall'
+          ? '11'
+          : '1'
+        : mode.selectedIndex === 1
+          ? '0.2'
+          : view.value === 'orbit'
+            ? '60'
+            : view.value === 'sphere'
+              ? '7.5'
+              : '2'
     trace()
   }
   function run() {
@@ -286,6 +318,7 @@ export function manifoldUI(insert: Insert) {
           .join(' · ')
       inspect()
       if (metric.options.length) {
+        q('[data-focus]').disabled = false
         q('[data-lab]').hidden = false
         setup()
       }
@@ -296,7 +329,12 @@ export function manifoldUI(insert: Insert) {
   function load(key: string, raw?: string) {
     ex.value = key
     src.value =
-      raw ?? drafts.get(key) ?? geometryExamples[key as keyof typeof geometryExamples] ?? ''
+      raw ??
+      drafts.get(key) ??
+      geometryExamples[
+        (key === 'fall' ? 'metric-schwarzschild' : key) as keyof typeof geometryExamples
+      ] ??
+      ''
     drafts.set(key, src.value)
     run()
   }
@@ -322,6 +360,7 @@ export function manifoldUI(insert: Insert) {
           source,
           metric: metric.value,
           sample: path[+slider.value],
+          tidal: tides.report(),
           graph,
         },
         null,
@@ -365,6 +404,7 @@ export function manifoldUI(insert: Insert) {
   for (const el of [v, w, duration])
     el.oninput = () => {
       pause()
+      tides.clear()
       path = []
       q('[data-warning]').textContent = 'Previous sample shown. Trace path to apply these inputs.'
       q('[data-report]').disabled = true
@@ -400,9 +440,19 @@ export function manifoldUI(insert: Insert) {
   let x = 0,
     y = 0
   const cols = q<HTMLElement>('.geoCols')
+  const cap = q<HTMLSelectElement>('[data-cap]')
+  cap.onchange = () => cols.style.setProperty('--plot-cap', cap.value)
+  function editorOnly(value: boolean) {
+    cols.classList.toggle('editorOnly', value)
+    q('[data-editor]').textContent = value ? 'Show plot' : 'Editor only'
+    q('[data-editor]').setAttribute('aria-pressed', String(value))
+    if (value) focusPlot(false)
+  }
+  q('[data-editor]').onclick = () => editorOnly(!cols.classList.contains('editorOnly'))
   const width = input('data-width')
   width.oninput = () => cols.style.setProperty('--plot-width', width.value + '%')
   function focusPlot(value: boolean) {
+    if (value) editorOnly(false)
     cols.classList.toggle('plotOnly', value)
     q('[data-focus]').textContent = value ? 'Show editor' : 'Plot only'
     q('[data-focus]').setAttribute('aria-pressed', String(value))
@@ -413,6 +463,10 @@ export function manifoldUI(insert: Insert) {
     q('[data-follow]').setAttribute('aria-pressed', String(camera.follow))
     q('[data-pan]').hidden = view.value !== 'sphere'
     q('[data-pan]').setAttribute('aria-pressed', String(pan))
+    if (mode.selectedIndex === 2) {
+      if (path.length) tides.paint(+slider.value)
+      return
+    }
     if (path.length) drawPath(canvas, path, +slider.value, view.value, yaw, tilt, camera)
   }
   function reset() {
@@ -493,10 +547,18 @@ export function manifoldUI(insert: Insert) {
       refresh()
     }
   }).observe(canvas)
+  document.getElementById('bench')!.addEventListener('tidal-lesson', (event) => {
+    editorOnly(false)
+    load((event as CustomEvent<string>).detail)
+    open()
+  })
   load('metric-round')
   return (raw?: string) => {
     focusPlot(false)
-    if (raw) load('custom', raw)
+    if (raw) {
+      editorOnly(false)
+      load('custom', raw)
+    }
     open()
   }
 }

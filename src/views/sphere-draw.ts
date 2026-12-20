@@ -21,6 +21,7 @@ export function drawSphere(
   pitch: number,
   scale: number,
   color: string,
+  particles = false,
 ) {
   const ctx = canvas.getContext('2d')!
   const c = Math.cos(yaw),
@@ -88,6 +89,15 @@ export function drawSphere(
     ctx.lineWidth = front ? 0.9 : 0.65
     ctx.stroke()
   }
+  if (particles) {
+    for (const p of cloud) {
+      const [x, y, z] = apply(screen, p)
+      ctx.beginPath()
+      ctx.arc(x * scale, y * scale, z > 0 ? 1.85 : 1.15, 0, 2 * Math.PI)
+      ctx.fillStyle = z > 0 ? '#f1ffff' : color + '85'
+      ctx.fill()
+    }
+  }
   ctx.setLineDash([3, 5])
   ctx.strokeStyle = '#f1f7ffad'
   ctx.lineWidth = 1.2
@@ -117,3 +127,10 @@ const rings = Array.from({ length: 25 }, (_, i) =>
     return [Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)]
   }),
 )
+
+const cloud = Array.from({ length: 256 }, (_, i) => {
+  const z = 1 - (2 * i + 1) / 256,
+    r = Math.sqrt(1 - z * z),
+    a = i * Math.PI * (3 - Math.sqrt(5))
+  return [r * Math.cos(a), r * Math.sin(a), z]
+})

@@ -5,6 +5,7 @@ import { lessons } from './src/library/lessons.ts'
 const out = new URL('./site/', import.meta.url)
 fs.mkdirSync(out, { recursive: true })
 fs.copyFileSync(new URL('./Tensor Space.html', import.meta.url), new URL('index.html', out))
+fs.copyFileSync(new URL('index.html', out), new URL('manifold-051.html', out))
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const groups = [...new Set(lessons.map((l) => l.group))]
 if (

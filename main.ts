@@ -1091,6 +1091,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'tides') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new CustomEvent('tidal-lesson', { detail: l.id }))
   } else if (l.kind === 'manifold') {
     $('benchTab').click()
     $('showManifold').click()

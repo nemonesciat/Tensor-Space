@@ -18,6 +18,7 @@ const files = [
   'fields/slots.ts',
   'fields/jets.ts',
   'fields/manifold.ts',
+  'fields/tides.ts',
   'fields/charts.ts',
   'fields/polynomial.ts',
   'language/products.ts',
@@ -89,6 +90,8 @@ if (action === '--update' && root) {
       'metric-product',
       'metric-overlap',
       'metric-schwarzschild',
+      'metric-isotropic',
+      'metric-mixed',
     ].map((id) => [id, normalize(git('show', commit + ':examples/' + id + '.tsr'))]),
   )
   const bundled =
