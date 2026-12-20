@@ -203,6 +203,7 @@ test('all pinned definitions open on a computed target and restore the original 
     'F',
     'H',
     'omega',
+    'beta',
     'change',
     'Along',
   ])

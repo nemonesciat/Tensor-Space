@@ -1,3 +1,4 @@
+import { stokesUI } from './stokes-ui.ts'
 import { viewActions } from './view-actions.ts'
 import { indices } from '../project/components.ts'
 import { objectView } from './object-view.ts'
@@ -390,6 +391,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   feedbackUI(insertExample)
   reliefUI(insertExample)
   sheetsUI()
+  stokesUI()
   boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)

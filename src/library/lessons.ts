@@ -803,3 +803,13 @@ add(
   'The 256 scalar samples form an order-four array. A seam changes adjacency. Pairwise transfer conserves the total.',
   { kind: 'sheets' },
 )
+
+add(
+  'Workbench',
+  'stokes',
+  'Exterior calculus · Stokes’ theorem',
+  'How does the interior determine circulation?',
+  'Drag a gold vertex. Reverse orientation, then switch on Interior edges.',
+  'Each shared edge runs in both directions. Only the outer boundary survives. The two quadratures approximate the same integral.',
+  { kind: 'stokes' },
+)

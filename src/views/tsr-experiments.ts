@@ -17,6 +17,7 @@ export const lessons: Record<keyof typeof experiments, [string, string]> = {
     'F',
     'Drag the probe. Choose D and compare the x,x derivative with a centered slope as you reduce h.',
   ],
+  stokes: ['beta', 'Compare numerical circulation and flux. The exact checks concern curl and d².'],
   'field-forms': [
     'omega',
     'Compare the three components of beta. Their signed derivatives give 2 − 3 + 1 = 0.',

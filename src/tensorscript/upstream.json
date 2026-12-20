@@ -1,5 +1,5 @@
 {
-  "commit": "0e370a5236155c97abfdfb9ecd4cc207f69bfec6",
+  "commit": "4afa8ceee5ed0cd39dca8827154e2aedbe352253",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -7,7 +7,9 @@
     "sweep.ts": "fe25bad89a1b7ff68d258246e3fa32420c8ac4d357af6852cff3b4cae0f7cd4f",
     "symbolic.ts": "88515d74a2520e8c247b6b8bd610d1cbd25bc956652cd4883e70ded24a37f120",
     "dissection.ts": "da6de7dcd37a478711f573c5053c50b20f12d746ca7c85b7738848f35aede2cc",
-    "fields/calculus.ts": "1c0f850b02a3dd9ea1ce0fd2087e5571abfa16e4b550da9649af39ef3275dc4e",
+    "fields/calculus.ts": "ca5a6cde74a8d9b880aa37ded610213d966e80936a855141964c94ce15be5478",
+    "fields/exterior.ts": "98f9bedb32afe4ae661185f6352ac071c98bab050d18bbd8f43906b19cb01da5",
+    "fields/stokes.ts": "c2a1cce5b17924fdfdbfd38a6363bc94eb7ec2f758826604fb1d7899f6632bb3",
     "fields/feedback.ts": "0405977575d36dbe4985700af5f6a7f4ce3f8382091f22e6c9fdbe018ff7e7e9",
     "recurrent.ts": "8b21228cba06912e6a0f64feda88727ff34c31887fd3a24d3f7ba74590e6244e",
     "fields/geometry.ts": "dc639aaa3d0bc20880495dbd0116237075081831772a434e45e96ec52c43d47f",
@@ -20,7 +22,7 @@
     "fields/direction.ts": "159836c38add2c58fac88ffa7ae75c1e0bd026b580f6b4258c5c6e042d7e0c04",
     "fields/measure.ts": "e61547a735b47f0e34539e19e21ba72ca0675b9c05269e14460d9cbfc05daf0a",
     "fields/charts.ts": "d0aa4af4fad9364cc347edb59c3a8de367469c05320246e44549026f9c3a3b4b",
-    "fields/polynomial.ts": "79f77fff6f6438e059673924981fb782e2aefb1ffa32e2be47b4f565ff4cede2",
+    "fields/polynomial.ts": "2562ac50b300ee73e8af85003258c1a5e3bac3ebe5bf7b316d7ebc5307f1d24d",
     "language/products.ts": "a635c483892bd62aa64eae626fbc5bc9f0f57b52ab9ddb4d1c73ecf8b946633d",
     "language/wire.ts": "0cf4ad31e582e3eaaa49c1f096d95982b53fbf10ab950b3776a81b74d41cba24",
     "language/domains.ts": "cc3df203cb3b5b20b042522bd62eb53a7345a56b9bcbc0a7ec3089fb190da24d",
@@ -39,6 +41,6 @@
     "language/functions.ts": "86bc824d59ba61666ec845f547f2d6c9255683ecec1ec5505565080db63e4a39",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
     "language/runtime.ts": "ac0ef21794b8d898fdddc6f619b7960fe75f817dec2aff9a77c8c669a4cb29f6",
-    "experiments.ts": "1bef9bd1ea0310c9fb66198bac059444e6b30c931cceca2f603e215782bf5e61"
+    "experiments.ts": "4848bf3170bb3419c652ce6b5456e4454edbeef0add7c5e630caf5337ca5e95c"
   }
 }

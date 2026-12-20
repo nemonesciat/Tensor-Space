@@ -125,3 +125,27 @@ test('context controls stay reachable near viewport edges', () => {
   assert.deepEqual(menuPosition(800, 600, 220, 400, 800, 600), [574, 194])
   assert.deepEqual(menuPosition(-1, -1, 220, 400, 800, 600), [4, 4])
 })
+
+test('older projects receive a fresh default only for optional additions', () => {
+  const a = archive()
+  let value = 1
+  a.register(
+    'base',
+    () => 1,
+    () => () => {},
+  )
+  a.register(
+    'patch',
+    () => value,
+    (n) => () => {
+      value = n
+    },
+    () => 42,
+  )
+  const saved = JSON.parse(a.save())
+  delete saved.sections.patch
+  a.open(saved)
+  assert.equal(value, 42)
+  delete saved.sections.base
+  assert.throws(() => a.open(saved))
+})

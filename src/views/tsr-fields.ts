@@ -100,6 +100,11 @@ export function renderFields(
     (checks.length
       ? checks.filter((c) => c.pass).length + ' / ' + checks.length + ' symbolic equalities matched'
       : 'No equality requested')
+  if (program.integral) {
+    const { circulation, surface, gap } = program.integral
+    score.textContent +=
+      ' · Numerical ∮ ' + show(circulation) + ' · ∫ ' + show(surface) + ' · gap ' + show(gap)
+  }
   root.replaceChildren()
   if (!nodes.length) return
   const panel = document.createElement('div')
@@ -154,7 +159,12 @@ export function renderFields(
   step.value = '0.1'
   const gradient = nodes.findIndex((n) => n.op === 'grad')
   menu.selectedIndex =
-    gradient >= 0 ? gradient : Math.max(0, nodes.findIndex((n) => n.kind === 'vector'))
+    gradient >= 0
+      ? gradient
+      : Math.max(
+          0,
+          nodes.findIndex((n) => n.kind === 'vector'),
+        )
   let node = nodes[menu.selectedIndex],
     index = 0,
     slice: ReturnType<typeof makeSlice>

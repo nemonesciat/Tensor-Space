@@ -1,5 +1,5 @@
 const get = (id: string) => document.getElementById(id)!
-type Action = [string, () => void]
+export type Action = [string, () => void]
 export function menuPosition(
   x: number,
   y: number,
@@ -10,20 +10,12 @@ export function menuPosition(
 ) {
   return [Math.max(4, Math.min(x, width - w - 6)), Math.max(4, Math.min(y, height - h - 6))]
 }
-export function viewActions(
-  select: (name: string) => void,
-  selected: () => string,
-  center: () => void,
-  camera: (id: string) => void,
-) {
-  const graph = get('benchGraph'),
-    world = get('probeWorld'),
-    popup = document.createElement('div')
+export function contextActions() {
+  const popup = document.createElement('div')
   popup.className = 'viewActions'
   popup.popover = 'auto'
   popup.setAttribute('role', 'dialog')
   document.body.append(popup)
-  const byId = (id: string) => () => get(id).click()
   function action(parent: HTMLElement, [label, run]: Action) {
     const b = document.createElement('button')
     b.textContent = label
@@ -71,6 +63,18 @@ export function viewActions(
             n
     ].focus()
   }
+  return { display, action }
+}
+export function viewActions(
+  select: (name: string) => void,
+  selected: () => string,
+  center: () => void,
+  camera: (id: string) => void,
+) {
+  const graph = get('benchGraph'),
+    world = get('probeWorld')
+  const { display, action } = contextActions()
+  const byId = (id: string) => () => get(id).click()
   const tools = (id: string, label: string) => {
     const toolbar = document.createElement('div')
     toolbar.className = 'quickTools'

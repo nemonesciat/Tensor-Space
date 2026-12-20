@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'stokes') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('stokes-workshop'))
   } else if (l.kind === 'sheets') {
     $('benchTab').click()
     $('bench').dispatchEvent(new CustomEvent('sheet-workshop'))

@@ -30,7 +30,7 @@ The **Project…** menu saves a versioned JSON file (`tensor-space.project/1`, u
 
 - Workbench saves the schematic, layout, selected scope and object, timeline, current derivations, source draft, camera and component view.
 - Network, Spaces, Three legs and Curvature retain their shared data. Model saves applied equations and imported points including auxiliary columns. Apply edits before saving.
-- Proofs saves the bilinear sheet. Spin saves pulses and time. The geodesic walk, sculptor pins, painted spots and stitched array state are included.
+- Proofs saves the bilinear sheet. Spin saves pulses and time. The applied Stokes field, loop, bend, camera and subdivisions, the geodesic walk, sculptor pins, painted spots and stitched array state are included.
 - Manifold and TensorScript preserve source drafts. Run them again after opening. A draft does not certify its previous output.
 - Workspace state includes the active tab, pane sizes and floating tool positions. Window bounds adapt to the available screen.
 

@@ -2046,3 +2046,91 @@ body.schematic #tabs #benchTab.on {
   background: #203e50;
   color: #affff0;
 }
+
+#stokesLab .stokesPlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 385px), 1fr));
+  gap: 12px;
+}
+#stokesLab .stokesPlots section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #2e485e;
+  background: #0d1a2b;
+  border-radius: 12px;
+}
+#stokesLab .stokesPlots canvas {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 460/420;
+  margin: 10px auto;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 8px;
+}
+#stokesLab section + section canvas {
+  cursor: grab;
+}
+#stokesLab .stokesNumbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+#stokesLab .stokesNumbers div {
+  padding: 11px 14px;
+  background: #132337;
+  border-radius: 8px;
+  color: #bdd1e6;
+  font-size: 13px;
+}
+#stokesLab .stokesNumbers strong {
+  display: block;
+  font:
+    20px Consolas,
+    monospace;
+  color: #ffcf78;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+#stokesLab .stokesNumbers div + div strong,
+#stokesLab b {
+  color: #71e9d6;
+}
+#stokesLab .stokesNumbers div:last-child strong {
+  color: #e4ceff;
+}
+#stokesLab [data-f] {
+  width: 110px;
+  flex: 1;
+  min-width: 78px;
+  font-family: Consolas, monospace;
+}
+#stokesLab [data-error] {
+  color: #ffba84;
+}
+#stokesLab [data-edge],
+#stokesLab [data-curl] {
+  font:
+    13px/1.6 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+#stokesLab .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0;
+}
+#stokesLab textarea {
+  width: 100%;
+  font:
+    14px/1.5 Consolas,
+    monospace;
+}
+#stokesLab details {
+  margin-top: 12px;
+}

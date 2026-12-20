@@ -1,7 +1,7 @@
 // Each workspace owns its codec. Prepare every section before touching live state.
 export const format = 'tensor-space.project/1'
 export const limit = 32 * 1024 * 1024
-type Part = { read: () => unknown; prepare: (raw: unknown) => () => void }
+type Part = { fallback?: () => unknown; read: () => unknown; prepare: (raw: unknown) => () => void }
 export function check(ok: unknown, message = 'Invalid project data'): asserts ok {
   if (!ok) throw Error(message)
 }
@@ -11,9 +11,14 @@ export function text(value: unknown, max = 500000) {
 }
 export function archive() {
   const parts = new Map<string, Part>()
-  function register<T>(id: string, read: () => T, prepare: (raw: T) => () => void) {
+  function register<T>(
+    id: string,
+    read: () => T,
+    prepare: (raw: T) => () => void,
+    fallback?: () => T,
+  ) {
     check(!parts.has(id), 'Duplicate project section ' + id)
-    parts.set(id, { read, prepare: (raw) => prepare(raw as T) })
+    parts.set(id, { fallback, read, prepare: (raw) => prepare(raw as T) })
   }
   function snapshot() {
     return { format, sections: Object.fromEntries([...parts].map(([id, p]) => [id, p.read()])) }
@@ -21,12 +26,19 @@ export function archive() {
   function prepare(raw: unknown) {
     const file = raw as ReturnType<typeof snapshot>
     check(
-      file?.format === format && file.sections && Object.keys(file.sections).length === parts.size,
+      file?.format === format &&
+        file.sections &&
+        typeof file.sections === 'object' &&
+        !Array.isArray(file.sections) &&
+        Object.keys(file.sections).every((k) => parts.has(k)),
       'Expected a complete Tensor Space project v1. Use the original Open control for individual files.',
     )
     return [...parts].map(([id, p]) => {
       try {
-        check(Object.hasOwn(file.sections, id), 'Missing section')
+        if (!Object.hasOwn(file.sections, id)) {
+          check(p.fallback, 'Missing section')
+          return p.prepare(p.fallback())
+        }
         return p.prepare(file.sections[id])
       } catch (e) {
         throw Error(id + ' · ' + ((e as Error).message || 'invalid data'))

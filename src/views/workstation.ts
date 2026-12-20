@@ -1,7 +1,7 @@
 import { toolbox, dockPanel } from './toolboxes.ts'
 
 export function labGroup(id: string) {
-  if (['metricLab', 'reliefLab', 'sheetLab', 'mobilityLab', 'lensLab'].includes(id))
+  if (['stokesLab', 'metricLab', 'reliefLab', 'sheetLab', 'mobilityLab', 'lensLab'].includes(id))
     return 'Geometry & fields'
   if (['pairLab', 'programLab'].includes(id)) return 'Quantum'
   if (['branchesLab', 'paperXIV'].includes(id)) return 'Arithmetic geometry'
