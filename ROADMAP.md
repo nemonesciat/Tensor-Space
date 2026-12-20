@@ -1,6 +1,6 @@
 # Tensor Space development plan
 
-The local 0.9 development build connects diagrams, equations and a movable 3D probe. Its first nine indexed expressions compile to typed schematic operations. Next, record a probe and a symbolic derivation together so another reader can replay the experiment and check each step.
+The 0.9 workbench connects diagrams, equations and a movable 3D probe. Its first nine indexed expressions compile to typed schematic operations. The 0.10 proof studio adds symbolic map comparisons, a timeline and replayable cancellation branches. Saving camera and probe state alongside a proof remains open.
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
 
@@ -14,6 +14,8 @@ Build the common mathematical data model in sequence. Develop independent views 
 | 0.7 · Scene editor, started | Typed objects, stable identifiers, dependency graph, undo and migration from existing files | Node editor, scene hierarchy and synchronized inspectors | Connect a shear and a rotation. Swap their order, inspect both outputs and reject a mismatched port before evaluation. |
 | 0.8 · Authoring | Expressions, parameter tracks and explicit constraints | Field brushes, reusable functions, timeline keyframes and measurement plots | Paint a local twist, replay it from its definition and identify a singular frame. |
 | 0.9 · Proofs and arithmetic | Immutable claims, hypotheses, branch history and witness records | Arithmetic microscope, prime-power refinement, proof branching and independent replay | Tie two inputs, locate a lost output, then exhibit a witness on the independent branch. Reject a tampered replay. |
+| 0.10 · Visual proofs | Ordered map products and replayable branches | Proof timeline, manual cancellation, map equality | Compare two paths through Jacobi and prove the commutator product rule. |
+| 0.11 · Language and reuse | Named parameters, explicit hypotheses and typed substitution | Catalog namespaces, versioned references and dependency checks | Apply a saved lemma to a new expression and replay the combined derivation. |
 | 1.0 · Extensions and verification | Stable file formats, capability declarations and compatibility checks | Module kit, book editions, Lean correspondence and project exchange | Reopen an external lesson offline with version checks. Distinguish an absent dependency from a failed proof. |
 
 The [0.7 workbench](WORKBENCH.md) runs a typed diagram from named definitions. It supports scalar functions, real maps, covectors, bilinear tensors, a movable inspector, graph editing and project files. The first connection to the geometry editor copies a computed matrix into Ambient Space. Live cross-workspace dependencies, reusable subgraphs and migration of legacy projects remain open.

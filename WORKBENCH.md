@@ -1,4 +1,4 @@
-# Workbench · Tensor Space 0.9
+# Workbench · Tensor Space 0.10
 
 A schematic is a small executable program. Every named definition produces one node. A reference to a name creates a dependency. The editor evaluates the graph in dependency order, so forward references work. Cycles, missing objects and incompatible types stop the edit and leave the previous graph available.
 
@@ -108,6 +108,18 @@ Choose **The Jacobi identity**. The selected map J is the sum of three cyclic do
 Try replacing minus with plus in the shared definition. Run the project and expand J again. The same twelve ordered terms now have positive signs. For another control, use **Build a commutator** at t = 0. The shear becomes the identity, so the numerical difference vanishes. The two words AB and BA still do not cancel as a general statement.
 
 Expansion works on maps through compose, plus, minus and compound definitions. Other maps are treated as opaque symbols. It checks a formal associative-algebra calculation with signs, independent of floating-point components. A complete cancellation establishes a zero expression under those algebraic rules. Unmatched terms are inconclusive. This checker does not invoke Lean. Expansion stops at 256 terms or 1,500 visits.
+
+## Proof studio and timeline
+
+Select a linear map and choose **Expand**. The claim starts with zero on the right. Choose a different map in the same scope to compare expressions. For instance, open **The commutator product rule**, expand **lhs** and choose **rhs**. The question is whether [A,BC] = [A,B]C + B[A,C].
+
+1. **Distribute products** expands the difference into ordered words. Read the positive column on the left and the negative column on the right.
+2. Pick +BAC, then −BAC. A line records the cancellation. Reversing B and A would change the product, so the editor rejects that match.
+3. Use **Play** to continue, pause to inspect a step, or drag the slider. Moving ahead fills any new steps with valid pairs. Click a recorded product to return to its cancellation.
+4. Rewind to **Distribute**. Choose **Branch here** and type a name, or choose a different valid pair to branch automatically. The branch menu retains up to 16 paths. Each path can use a different cancellation order.
+5. **Save proof** downloads the schematic, comparison, branch histories and current step. Use **Workbench → Open** to replay a proof. The ordinary **Save project** button saves the schematic alone. Try [the two-branch Jacobi proof](examples/jacobi.proof.json).
+
+The checker unfolds compound definitions and uses associative composition, distributivity, addition and subtraction. Other maps remain opaque symbols. Every imported branch is checked against the included source, including steps after the playhead. Reaching zero establishes the identity in this algebra. A leftover term means these rules were insufficient. Numerical probe readings and Lean certification are separate from this symbolic check.
 
 ## Live probe
 

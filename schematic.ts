@@ -100,6 +100,20 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  derivation: [
+    bracket,
+    'A = shear(t)',
+    'B = rotate(1)',
+    'C = stretch(2,1,3)',
+    'BC = compose(B,C)',
+    'lhs = Commutator(A,BC)',
+    'ABbracket = Commutator(A,B)',
+    'ACbracket = Commutator(A,C)',
+    'first = compose(ABbracket,C)',
+    'second = compose(B,ACbracket)',
+    'rhs = plus(first,second)',
+    'difference = minus(lhs,rhs)',
+  ].join('\n'),
   indexed: [
     'A = shear(t)',
     'B = rotate(0.8)',

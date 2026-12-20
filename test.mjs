@@ -690,6 +690,7 @@ test('standalone file contains all static workbench controls', () => {
     'model-ui.ts',
     'ambient-ui.ts',
     'bench-ui.ts',
+    'studio.ts',
     'probe-ui.ts',
     'walk-ui.ts',
     'library.ts',
@@ -1246,4 +1247,114 @@ test('every bundled schematic has renderable equations at all levels', () => {
     }
   }
   for (const code of Object.values(programs)) inspect(runProgram(code, 0.5))
+})
+import { advance, seek, claim, frameAt, fork, cancel, fresh, readProof } from './timeline.ts'
+test('branching at an earlier cancellation keeps the first proof and rejects wrong order', () => {
+  const c = claim(runProgram(programs.jacobi, 0.5), 'J'),
+    h = fresh()
+  assert.throws(() => cancel(c, h, 0, 1))
+  while (advance(c, h)) {}
+  assert.equal(h.step, 7)
+  assert.ok(frameAt(c, h).proved)
+  const main = structuredClone(h.routes[0])
+  seek(c, h, 2)
+  const f = frameAt(c, h)
+  const [a, b] = f.matches[2]
+  assert.throws(() => cancel(c, h, a, a))
+  assert.throws(() => cancel(c, h, a, f.matches[1][1]))
+  assert.throws(() => cancel(c, h, ...main.moves[0]))
+  cancel(c, h, b, a)
+  assert.equal(h.active, 1)
+  assert.deepEqual(h.routes[1].moves, [main.moves[0], [b, a]])
+  while (advance(c, h)) {}
+  assert.ok(frameAt(c, h).proved)
+  assert.deepEqual(h.routes[0], main)
+  fork(h)
+  assert.equal(h.routes.length, 3)
+})
+test('the product rule proves equality and a changed bracket leaves an unresolved claim', () => {
+  for (const t of [-1, 0, 0.5, 2]) {
+    const g = runProgram(programs.derivation, t)
+    const c = claim(g, 'lhs', 'rhs'),
+      h = fresh()
+    while (advance(c, h)) {}
+    assert.ok(frameAt(c, h).proved)
+    assert.equal(h.step, 4)
+    assert.ok(g.find((n) => n.name === 'difference').value.every((v) => Math.abs(v) < 1e-12))
+  }
+  const c = claim(runProgram(programs.jacobi.replace('minus(xy,yx)', 'plus(xy,yx)'), 0.5), 'J')
+  const h = fresh()
+  while (advance(c, h)) {}
+  assert.equal(frameAt(c, h).remaining.length, 12)
+  assert.equal(frameAt(c, h).proved, false)
+})
+test('proof file rechecks all branches including inactive ones and nested scopes', () => {
+  const scene = JSON.parse(fs.readFileSync('examples/jacobi.schematic.json', 'utf8'))
+  const c = claim(runProgram(scene.source, scene.t).at(-1).inner, 'total')
+  const h = fresh()
+  while (advance(c, h)) {}
+  h.step = 3
+  fork(h)
+  const file = {
+    format: 'tensor-space.proof/1',
+    scene,
+    path: ['J'],
+    left: 'total',
+    right: '',
+    history: h,
+  }
+  assert.deepEqual(readProof(JSON.parse(JSON.stringify(file))).history, h)
+  for (const edit of [
+    (f) => (f.history.routes[0].moves[5] = [1, 1]),
+    (f) => (f.history.step = 12),
+    (f) => (f.history.active = -1),
+    (f) => (f.path = ['missing']),
+    (f) => (f.scene.source = f.scene.source.replace('minus(xy,yx)', 'plus(xy,yx)')),
+  ]) {
+    const bad = structuredClone(file)
+    edit(bad)
+    assert.throws(() => readProof(bad))
+  }
+})
+test('portable Jacobi routes replay forward and backward from the recorded step', () => {
+  const { c, history: h } = readProof(
+    JSON.parse(fs.readFileSync('examples/jacobi.proof.json', 'utf8')),
+  )
+  assert.equal(h.routes.length, 2)
+  assert.notDeepEqual(h.routes[0].moves, h.routes[1].moves)
+  for (const active of [0, 1]) {
+    h.active = active
+    const before = structuredClone(h.routes)
+    for (const step of [0, 1, 7, 2, 5, 7, 0]) {
+      seek(c, h, step)
+      assert.equal(frameAt(c, h).proved, step === 7)
+      assert.equal(frameAt(c, h).remaining.length, 12 - 2 * Math.max(0, step - 1))
+    }
+    assert.deepEqual(h.routes, before)
+  }
+})
+import { catalog as readCatalog, verdict } from './catalog.ts'
+import { execFileSync } from 'node:child_process'
+test('offline catalog packs, finds, extracts and checks a proof alongside definitions and maps', () => {
+  const cli = (...args) =>
+    execFileSync(process.execPath, ['tensor.mjs', ...args], { encoding: 'utf8' })
+  const packed = JSON.parse(
+    cli(
+      'pack',
+      'examples/jacobi.proof.json',
+      'examples/indexed.schematic.json',
+      'examples/brackets.library.json',
+    ),
+  )
+  const rows = readCatalog(packed)
+  assert.equal(rows.length, 3)
+  assert.match(rows[0].summary, /2\/2 branches established/)
+  const proof = rows[0].record
+  assert.deepEqual(verdict(proof), JSON.parse(cli('check', 'examples/jacobi.proof.json')))
+  assert.equal(JSON.parse(cli('run', 'examples/indexed.schematic.json', '1')).at(-1).kind, 'scalar')
+  const composed = JSON.parse(cli('use', 'examples/compose.txt', 'examples/brackets.library.json'))
+  assert.equal(outputs(composed.source).nested.length, 9)
+  assert.throws(() => readCatalog({ ...packed, entries: [packed.entries[0], packed.entries[0]] }))
+  proof.history.routes[0].moves[0] = [1, 1]
+  assert.throws(() => readCatalog(packed))
 })

@@ -3,6 +3,7 @@
     <strong>Schematic</strong>
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
+      <option value="derivation">Commutator product rule</option>
       <option value="indexed">Index notation</option>
       <option value="jacobi">Jacobi identity</option>
       <option value="commutator">Build a commutator</option>
@@ -18,8 +19,13 @@
     ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
       id="benchNumber"
     ></output>
-    <button id="saveBench">Save project</button><button id="openBench">Open</button
-    ><input hidden type="file" accept=".json" id="benchFile" />
+    <button id="saveBench">Save project</button
+    ><button
+      id="openBench"
+      title="Open a project, proof or catalog. Select several files to create a catalog."
+    >
+      Open</button
+    ><input hidden type="file" accept=".json" id="benchFile" multiple />
   </div>
   <div class="benchBar" id="groupBar">
     <button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
@@ -95,6 +101,21 @@
     <p role="alert" id="groupError"></p>
     <button id="confirmGroup" class="on">Create</button> <button data-close>Cancel</button>
   </dialog>
+  <dialog id="catalogDialog">
+    <div class="benchBar">
+      <strong>Tensor catalog</strong><span class="grow"></span
+      ><button id="packCatalog">Save catalog</button><button data-close>Close</button>
+    </div>
+    <p>Open a project or proof, or insert definitions into your current project.</p>
+    <input
+      type="search"
+      id="findRecord"
+      placeholder="Search names, functions and claims"
+      aria-label="Search catalog"
+    />
+    <div id="catalogList"></div>
+    <p id="catalogNotice" role="status"></p>
+  </dialog>
   <dialog id="collection">
     <h2>My functions</h2>
     <p>
@@ -119,19 +140,56 @@
     <p id="libraryResult" role="status"></p>
     <button data-close>Close</button>
   </dialog>
-  <dialog id="expandDialog">
+
+  <dialog id="expandDialog" aria-labelledby="expandTitle">
     <div class="benchBar">
-      <strong id="expandTitle"></strong><span class="grow"></span><button data-close>Close</button>
+      <strong id="expandTitle">Proof studio</strong><span class="grow"></span
+      ><button id="saveProof">Save proof</button><button data-close>Close</button>
     </div>
-    <p>
-      Unfold the selected map. Products keep their order. Each letter or named factor stands for a
-      map.
-    </p>
-    <div id="unfolded"></div>
-    <div id="termList"></div>
+    <div class="proofLine">
+      <span id="proofLeft"></span><span>=</span
+      ><select id="proofRight" aria-label="Compare to"></select
+      ><span class="grow"></span><b id="proofVerdict"></b>
+    </div>
+    <div id="proofEquation"></div>
+    <div class="proofLine">
+      <span>Branch</span
+      ><select id="proofRoute" aria-label="Branch"></select
+      ><button id="forkProof">⑂ Branch here</button
+      ><input
+        id="routeName"
+        maxlength="40"
+        aria-label="Branch name"
+        title="Rename this branch"
+      /><span class="grow"></span><span id="proofCount"></span>
+    </div>
+    <div class="proofLine">
+      <button id="restartPairs" title="Rewind">↤</button
+      ><button id="prevProof" aria-label="Previous step">←</button
+      ><button id="playProof">▶ Play</button
+      ><input type="range" id="proofTime" aria-label="Proof step" min="0" step="1" /><button
+        id="nextProof"
+        aria-label="Next step"
+      >
+        →
+      </button>
+    </div>
+    <div id="proofSteps" aria-label="Recorded steps"></div>
+    <div id="proofResidual"></div>
+    <div id="proofStage">
+      <div id="unfolded"></div>
+      <div id="pairBoard">
+        <div id="positiveTerms"></div>
+        <svg id="pairLinks" aria-hidden="true"></svg>
+        <div id="negativeTerms"></div>
+      </div>
+    </div>
     <p id="proofState" aria-live="polite"></p>
-    <button id="stepPair" class="on">Distribute products</button>
-    <button id="finishPairs">Cancel all</button> <button id="restartPairs">Restart</button>
+    <div class="proofLine">
+      <button id="stepPair" class="on">Distribute products</button
+      ><button id="finishPairs">Cancel all</button><span class="grow"></span
+      ><small>Associativity · distributivity · additive inverses</small>
+    </div>
   </dialog>
   <dialog id="benchAdd">
     <div class="benchBar">

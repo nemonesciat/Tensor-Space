@@ -1,0 +1,76 @@
+{
+  "format": "tensor-space.proof/1",
+  "scene": {
+    "format": "tensor-space.schematic/1",
+    "source": "def Commutator(x:map, y:map) -> result\n  xy = compose(x,y)\n  yx = compose(y,x)\n  result = minus(xy,yx)\nend\nA = shear(t)\nB = rotate(1)\nC = matrix(2,0,2,0,1,-3,2,-1,3)\nbc = Commutator(B,C)\nca = Commutator(C,A)\nab = Commutator(A,B)\nfirst = Commutator(A,bc)\nsecond = Commutator(B,ca)\nthird = Commutator(C,ab)\nboth = plus(first,second)\nJ = plus(both,third)",
+    "t": 0.5,
+    "layout": {}
+  },
+  "path": [],
+  "left": "J",
+  "right": "",
+  "history": {
+    "routes": [
+      {
+        "name": "First available pair",
+        "moves": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      {
+        "name": "Reverse order",
+        "moves": [
+          [
+            5,
+            11
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      }
+    ],
+    "active": 1,
+    "step": 2
+  }
+}

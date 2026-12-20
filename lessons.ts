@@ -592,3 +592,13 @@ add(
   'A repeated right-hand index is summed. The output keeps i and k, so C is a matrix.',
   { kind: 'bench' },
 )
+
+add(
+  'Workbench',
+  'derivation',
+  'The commutator product rule',
+  'Does [A,BC] equal [A,B]C + B[A,C]?',
+  'Expand lhs. Choose rhs as the other side. Distribute, then choose opposite terms. Rewind and try a different pair.',
+  'The middle products BAC enter with opposite signs. The remaining products give ABC − BCA. No factors have to commute.',
+  { kind: 'bench' },
+)

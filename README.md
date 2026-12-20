@@ -2,12 +2,16 @@
 
 An offline workbench for exploring tensor geometry, arithmetic and visual proofs. Download [Tensor Space.html](<Tensor Space.html>) and open the saved file in a modern browser. The 3D editor and network need WebGL 2. No installation or server is required.
 
+**Windows, command line and catalogs** · [Run outside the browser and share a collection](CATALOG.md). The Windows build embeds the offline workbench. Node 24 can evaluate projects and check proofs without a rendering engine.
+
 ## Start with a question
 
-Open **Examples** and search the 62 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 63 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
+| Can two proofs follow different paths? | Choose **Workbench → Open** and load [Jacobi with two branches](examples/jacobi.proof.json). Switch branches and scrub the timeline. |
+| Does a bracket obey the product rule? | Choose **The commutator product rule** (#derivation), expand lhs and compare it to rhs. |
 | Why do three nonzero arrows add to zero? | In **The Jacobi identity** (#jacobi), drag the white point p, then expand J to prove what you see. |
 | What happens to a repeated index? | In **Einstein index notation** (#indexed), hover over Σ j to trace the two inputs. |
 | Can I program a tensor diagram? | Start with **Shear and rotate** in [Workbench](WORKBENCH.md). Select M and swap the order. |
@@ -61,6 +65,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.9 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.10 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

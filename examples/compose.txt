@@ -1,0 +1,5 @@
+A = shear(t)
+B = rotate(1)
+C = stretch(2,1,3)
+double = Twice(A,B)
+nested = Commutator(C,double)

@@ -1,6 +1,9 @@
+import { catalog as readCatalog } from './catalog.ts'
 import { probeUI, panelControls } from './probe-ui.ts'
 import { blocks } from './schematic.ts'
-import { expand, groupNodes, exportLibrary, importLibrary } from './compounds.ts'
+import { studio } from './studio.ts'
+import { readProof } from './timeline.ts'
+import { groupNodes, exportLibrary, importLibrary } from './compounds.ts'
 import {
   runProgram,
   operations,
@@ -197,7 +200,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     input('defsFile').value = ''
     if (!file) return
     try {
-      if (file.size > 100000) throw Error('Library exceeds 100 KB.')
+      if (file.size > 300000) throw Error('Library exceeds 100 KB.')
       const text = importLibrary(scene.source, scene.t, JSON.parse(await file.text()))
       if (change(text)) {
         modal('collection').close()
@@ -207,59 +210,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('libraryResult').textContent = (e as Error).message
     }
   }
+  const openStudio = studio()
   $('expandMap').onclick = () => {
     if (!clean()) return
     try {
-      const proof = expand(nodes, selected)
-      $('expandTitle').textContent = 'Expand · ' + selected
-      $('unfolded').textContent = proof.text
-      let step = -1
-      function updateProof() {
-        const list = $('termList')
-        list.replaceChildren()
-        if (step >= 0) {
-          const done = new Set(proof.pairs.slice(0, step).flat())
-          proof.terms.forEach((term, i) => {
-            const token = el(
-              'span',
-              (term.sign > 0 ? '+ ' : '− ') + term.word.join(' · '),
-              done.has(i) ? 'matched' : proof.pairs[step]?.includes(i) ? 'nextPair' : '',
-            )
-            list.append(token)
-          })
-        }
-        const end = step === proof.pairs.length
-        $('proofState').textContent =
-          step < 0
-            ? 'Use distributivity to separate the ordered products.'
-            : end
-              ? proof.remaining.length
-                ? proof.remaining.length +
-                  ' terms remain. Cancellation alone does not establish zero.'
-                : 'Zero by exact cancellation. All ' +
-                  proof.terms.length +
-                  ' terms paired using associativity and distributivity.'
-              : step +
-                ' of ' +
-                proof.pairs.length +
-                ' pairs cancelled. Match identical words with opposite signs.'
-        $('stepPair').textContent = step < 0 ? 'Distribute products' : 'Cancel highlighted pair'
-        input('stepPair').disabled = input('finishPairs').disabled = end
-      }
-      $('stepPair').onclick = () => {
-        step++
-        updateProof()
-      }
-      $('finishPairs').onclick = () => {
-        step = proof.pairs.length
-        updateProof()
-      }
-      $('restartPairs').onclick = () => {
-        step = -1
-        updateProof()
-      }
-      updateProof()
-      modal('expandDialog').showModal()
+      openStudio(scene, path, nodes, selected)
     } catch (e) {
       fail(e)
     }
@@ -579,7 +534,15 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (!Object.hasOwn(programs, key)) return
     path = []
     selected =
-      key === 'indexed' ? 'C' : key === 'jacobi' ? 'J' : key === 'commutator' ? 'difference' : 'M'
+      key === 'derivation'
+        ? 'lhs'
+        : key === 'indexed'
+          ? 'C'
+          : key === 'jacobi'
+            ? 'J'
+            : key === 'commutator'
+              ? 'difference'
+              : 'M'
     commit(seed(programs[key as keyof typeof programs]))
     $('bothPanes').click()
     $('probeFit').click()
@@ -728,15 +691,74 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('openBench').onclick = () => {
     if (clean()) input('benchFile').click()
   }
-  input('benchFile').onchange = async () => {
-    const file = input('benchFile').files?.[0]
-    input('benchFile').value = ''
-    if (!file) return
-    try {
-      if (file.size > 100000) throw Error('Project exceeds 100 KB.')
-      const parsed = project(JSON.parse(await file.text()))
+  function openRecord(raw: { format: string }) {
+    if (!clean()) return
+    if (raw.format === 'tensor-space.library/1') {
+      const text = importLibrary(scene.source, scene.t, raw)
+      if (change(text)) status('Definitions inserted. Find them in Add or My functions.')
+    } else if (raw.format === 'tensor-space.proof/1') {
+      const saved = readProof(raw)
+      path = saved.path
+      selected = saved.c.left
+      if (commit(saved.scene)) openStudio(scene, path, nodes, selected, saved)
+    } else {
+      const parsed = project(raw)
       path = []
       if (commit(parsed)) graph.scrollTo(0, 0)
+    }
+  }
+  input('benchFile').onchange = async () => {
+    const files = Array.from(input('benchFile').files ?? [])
+    input('benchFile').value = ''
+    if (!files.length) return
+    try {
+      if (files.length > 128 || files.reduce((n, f) => n + f.size, 0) > 5000000)
+        throw Error('Select up to 128 files totaling at most 5 MB.')
+      const entries = await Promise.all(
+        files.map(async (f) => ({ id: f.name, record: JSON.parse(await f.text()) })),
+      )
+      const first = entries[0].record
+      if (entries.length === 1 && first?.format !== 'tensor-space.catalog/1') {
+        openRecord(first)
+        return
+      }
+      const pack = entries.length === 1 ? first : { format: 'tensor-space.catalog/1', entries }
+      const rows = readCatalog(pack)
+      const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' })
+      if (blob.size > 5000000) throw Error('Catalog exceeds 5 MB.')
+      const box = modal('catalogDialog'),
+        search = input('findRecord'),
+        list = $('catalogList'),
+        note = $('catalogNotice')
+      function filter() {
+        list.replaceChildren()
+        for (const row of rows) {
+          if (!row.summary.toLowerCase().includes(search.value.toLowerCase())) continue
+          const item = el('button', row.summary)
+          item.onclick = () => {
+            try {
+              openRecord(row.record)
+              box.close()
+            } catch (e) {
+              note.textContent = (e as Error).message
+            }
+          }
+          list.append(item)
+        }
+        note.textContent = list.children.length + ' of ' + rows.length + ' records'
+      }
+      search.value = ''
+      search.oninput = filter
+      $('packCatalog').onclick = () => {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = 'Tensor Space.catalog.json'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+      }
+      filter()
+      box.showModal()
+      search.focus()
     } catch (e) {
       fail(e)
     }
