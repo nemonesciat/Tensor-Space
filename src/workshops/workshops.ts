@@ -1,3 +1,4 @@
+import { notation } from './transcribe.ts'
 import { publication } from './publication.ts'
 import { lean } from './lean.ts'
 import { registry } from './registry.ts'
@@ -8,6 +9,7 @@ import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
 const tools: Record<string, Tool> = {
+  Notation: notation,
   Publish: publication,
   Lean: lean,
   Library: registry,

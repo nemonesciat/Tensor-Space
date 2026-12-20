@@ -41,3 +41,7 @@ The Windows wrapper and browser interactions still need manual visual review. Al
 ## 0.18 · Publication Studio
 
 Check the paired identity and indexed contractions in PUBLICATION.md. Review evidence boundaries, tree legibility, and parity between SVG, PDF and TikZ. Figure JSON includes the complete source.
+
+## 0.19 · Notation
+
+Test the agent handoff in NOTATION.md. Inspect free-leg ordering, mixed-index checks and sample component disclosure. The photo is a local reference for transcription.
