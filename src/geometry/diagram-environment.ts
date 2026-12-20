@@ -4,6 +4,7 @@ import { expression } from '../algebra/model.ts'
 import type { UV } from '../tensorscript/fields/paths.ts'
 import { validateShape } from '../tensorscript/fields/sculpt.ts'
 
+import { chart, crossings, ribbonSource } from './ribbon.ts'
 export const fork = [
   'seed = vector(1,0,0)',
   'north = scale(1,seed)',
@@ -11,8 +12,23 @@ export const fork = [
   'gap = add(north,south)',
   'size = norm(gap)',
 ].join('\n')
-export const demos = [fork, programs.order, programs.jacobi, programs.duality, programs.contraction]
-export const spaces = ['Plane', 'Sphere', 'Hyperbolic', 'Sculpted graph', 'Custom metric']
+export const demos = [
+  fork,
+  programs.order,
+  programs.jacobi,
+  programs.duality,
+  programs.contraction,
+  ribbonSource,
+]
+export const spaces = [
+  'Plane',
+  'Sphere',
+  'Hyperbolic',
+  'Sculpted graph',
+  'Custom metric',
+  'Cylinder',
+  'Möbius strip',
+]
 export type Layout = Record<string, UV>
 export function buildDiagram(source: string, t: number, layout: Layout = {}) {
   const nodes = runProgram(source, t)
@@ -44,15 +60,29 @@ export function buildDiagram(source: string, t: number, layout: Layout = {}) {
       [0.65, 0],
       [0.65, -0.5],
     ]
+  const ribbon = source === ribbonSource
+  if (ribbon && !Object.keys(layout).length)
+    points = [
+      [-0.68, 0],
+      [-0.4, -0.68],
+      [-0.19, 0.64],
+      [0.14, -0.62],
+      [0.4, 0.15],
+      [0.73, 0.67],
+      [0.84, -0.46],
+    ]
+  const winds: Record<string, number> = {}
+  if (ribbon) winds['0-3'] = -1
   return {
+    winds,
     source,
     t,
     points,
     bends: {} as Record<string, UV>,
-    left: 1,
-    right: 2,
+    left: ribbon ? 5 : 1,
+    right: ribbon ? 6 : 2,
     steps: 24,
-    focus: source === fork ? 3 : nodes.length - 1,
+    focus: ribbon ? 4 : source === fork ? 3 : nodes.length - 1,
     custom: '1+v^2,u*v,u*v,1+u^2',
     shape: Array(25).fill(0.36) as number[],
   }
@@ -65,7 +95,10 @@ function valid(p: UV) {
     Array.isArray(p) && p.length === 2 && p.every((x) => Number.isFinite(x) && Math.abs(x) <= 1)
   )
 }
-function plan(s: Diagram) {
+function plan(s: Diagram, id: number) {
+  const surface = id,
+    band = id >= 5,
+    metric = (p: UV) => (band ? chart(p) : 'g')
   if (
     typeof s.source !== 'string' ||
     s.source.length > 32000 ||
@@ -99,6 +132,12 @@ function plan(s: Diagram) {
   )
   for (const [id, p] of Object.entries(s.bends))
     if (!links.some((e) => e.id === id) || !valid(p)) throw Error('Invalid wire waypoint.')
+  if (s.winds !== undefined && (!s.winds || typeof s.winds !== 'object' || Array.isArray(s.winds)))
+    throw Error('Invalid routing.')
+  for (const [k, w] of Object.entries(s.winds ?? {}))
+    if (!links.some((e) => e.id === k) || !Number.isInteger(w) || Math.abs(w) > 2)
+      throw Error('Invalid wire winding.')
+  let hop = 0
   const lines: string[] = [],
     keys: string[] = [],
     wireKeys = new Map<string, string>()
@@ -107,7 +146,9 @@ function plan(s: Diagram) {
     const key = 'n' + seq++
     lines.push(
       key +
-        ' = vertex3(g; ' +
+        ' = vertex3(' +
+        metric(where) +
+        '; ' +
         where +
         '; ' +
         op +
@@ -130,7 +171,40 @@ function plan(s: Diagram) {
       if (!n) throw Error('Missing input ' + name)
       const owner = parent < 0 ? i : parent,
         point = s.points[owner]
-      if (n.kind === 'function' || n.kind === 'tensor' || (!n.inner && !operations.has(n.op)))
+      if (n.sheet) {
+        if (n.deps.length)
+          throw Error(
+            'Use independent sheet formulas with t. Scalar-linked sheet literals cannot be frozen.',
+          )
+        const sig = n.sheet.sizes
+          .map((d, i) => d + (n.annotation?.slots[i].dual ? 'd' : 'u'))
+          .join(' ')
+        const entries = n.value.flatMap((x, i) => (x ? [i + 1 + '=' + x] : [])).join(',') || '0'
+        const key = 'n' + seq++
+        lines.push(
+          key +
+            ' = sheetAt(' +
+            metric(point) +
+            '; ' +
+            point +
+            '; ' +
+            sig +
+            '; ' +
+            (n.annotation?.unit ?? '1') +
+            '; ' +
+            entries +
+            ') # ' +
+            n.name,
+        )
+        memo.set(name, key)
+        return key
+      }
+      if (
+        n.kind === 'function' ||
+        (!n.inner &&
+          !operations.has(n.op) &&
+          !['joinSheets', 'subtractSheets', 'entry', 'traceAxes'].includes(n.op))
+      )
         throw Error(
           n.name +
             ' · ' +
@@ -141,9 +215,44 @@ function plan(s: Diagram) {
         const key = resolve(k)
         if (parent >= 0) return key
         const id = items.findIndex((x) => x.name === k) + '-' + owner
-        if (!s.bends[id]) return key
-        if (!wireKeys.has(id)) wireKeys.set(id, emit(s.bends[id], 'pass', [key], k + ' to ' + name))
-        return wireKeys.get(id)!
+        if (wireKeys.has(id)) return wireKeys.get(id)!
+        let last = key,
+          prev = s.points[items.findIndex((x) => x.name === k)],
+          current = metric(prev)
+        const via = s.bends[id]
+        for (const dest of via ? [via, point] : [point]) {
+          if (band)
+            for (const j of crossings(
+              prev,
+              dest,
+              dest === point ? (s.winds?.[id] ?? 0) : 0,
+              surface === 6,
+            )) {
+              const a = 'w' + hop++,
+                b = 'w' + hop++
+              lines.push(
+                a +
+                  ' = vertex3(' +
+                  current +
+                  '; ' +
+                  j.exit +
+                  '; pass; ' +
+                  last +
+                  '; ' +
+                  s.steps +
+                  ')',
+              )
+              lines.push(
+                b + ' = seamAt(' + j.target + '; ' + j.entry + '; ' + a + '; 1,0,0,' + j.sign + ')',
+              )
+              current = j.target
+              last = b
+            }
+          if (dest === via) last = emit(dest, 'pass', [last], k + ' to ' + name)
+          prev = dest
+        }
+        if (last !== key) wireKeys.set(id, last)
+        return last
       }
       function arg(text: string): string {
         if (items.some((x) => x.name === text)) return ref(text)
@@ -182,10 +291,23 @@ function plan(s: Diagram) {
   return { nodes, links, keys, lines, wireKeys }
 }
 function evaluate(s: Diagram, p: ReturnType<typeof plan>, id: number) {
-  const formula = ['1,0,0,1', 'cos(v)^2,0,0,1', '((exp(v)+exp(-v))/2)^2,0,0,1', '', s.custom][id]
+  const formula = [
+    '1,0,0,1',
+    'cos(v)^2,0,0,1',
+    '((exp(v)+exp(-v))/2)^2,0,0,1',
+    '',
+    s.custom,
+    '1,0,0,1',
+    '1,0,0,1',
+  ][id]
   const metric =
     id === 3 ? 'sculpt(Base; 0,0; ' + s.shape + ')' : 'metric(Base; 0,0; ' + formula + ')'
-  const source = ['frame Base(u,v) +', 'g = ' + metric, ...p.lines].join('\n')
+  const source = [
+    'frame Base(u,v) +',
+    'g = ' + metric,
+    ...(id >= 5 ? ['frame Other(x,y) +', 'h = metric(Other; 0,0; 1,0,0,1)'] : []),
+    ...p.lines,
+  ].join('\n')
   const graph = geometry(source),
     lookup = new Map(graph.nodes.map((n) => [n.name, n]))
   const values = p.keys.map((k) => lookup.get(k)!)
@@ -210,9 +332,9 @@ function evaluate(s: Diagram, p: ReturnType<typeof plan>, id: number) {
   return { id, source, values, drift, turns }
 }
 export function compareDiagrams(s: Diagram) {
-  const p = plan(s),
+  const p = plan(s, s.left),
     left = evaluate(s, p, s.left),
-    right = evaluate(s, p, s.right)
+    right = evaluate(s, plan(s, s.right), s.right)
   const gaps = left.values.map((n, i) => distance(n, right.values[i]))
   return { ...p, left, right, gaps }
 }

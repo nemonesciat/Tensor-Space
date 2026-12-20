@@ -20,7 +20,7 @@ const ctx = new Proxy(
         args.filter((a) => typeof a === 'number').forEach((a) => assert.ok(Number.isFinite(a))),
   },
 )
-test('every node of five diagrams agrees with Workbench on the plane, including expanded functions', () => {
+test('every node of six diagrams agrees with Workbench on the plane, including expanded functions', () => {
   for (const demo of demos) {
     const s = buildDiagram(demo, 0.72)
     s.left = 0
@@ -74,8 +74,11 @@ test('all five display charts round trip, render and restore', () => {
     drawDiagram({ getContext: () => ctx }, s, c, 'left', '0-1')
   }
 })
-test('reject unsupported sheet ports, invalid bends and nonpositive metrics', () => {
-  assert.throws(() => compareDiagrams(buildDiagram('x = sheet(i:3,j:3; 0)', 0)), /port rule/)
+test('reject unsupported sheet operations, invalid bends and nonpositive metrics', () => {
+  assert.throws(
+    () => compareDiagrams(buildDiagram('x = sheet(i:3,j:3; 0)\ny = compress(x,1,1)', 0)),
+    /port rule/,
+  )
   assert.throws(() => compareDiagrams({ ...initialDiagram(), bends: { '2-0': [0, 0] } }))
   assert.throws(() => compareDiagrams({ ...initialDiagram(), right: 4, custom: '1,0,0,-1' }))
 })
@@ -95,4 +98,48 @@ test('map arithmetic, iteration and scalar dependencies re-evaluate on the plane
   ].join('\n')
   const c = compareDiagrams({ ...buildDiagram(source, 0.5), left: 0 })
   c.nodes.forEach((n, i) => near(c.left.values[i].data, n.value))
+})
+
+test('twisted and untwisted network, edit winding, bend, restore, export', () => {
+  const s = buildDiagram(demos[5], 0)
+  for (const w of [-2, -1, 0, 1, 2]) {
+    s.winds['0-3'] = w
+    s.bends['0-3'] = [0.65, 0.43]
+    const c = compareDiagrams(JSON.parse(JSON.stringify(s)))
+    near(c.left.values[5].data, [0])
+    near(c.right.values[5].data, [w % 2 ? 4 : 0])
+    near(c.right.values[6].data, [0])
+    assert.equal(c.right.values[4].unit, 'Pa')
+    assert.match(c.right.source, /seamAt/)
+    for (const side of ['left', 'right']) {
+      const nodes = geometry(c[side].source).nodes
+      for (const [i, k] of c.keys.entries())
+        near(nodes.find((n) => n.name === k).data, c[side].values[i].data)
+      for (const flat of [true, false])
+        drawDiagram({ getContext: () => ctx }, s, c, side, '0-3', 0.4, flat)
+    }
+  }
+  s.winds['0-3'] = 3
+  assert.throws(() => compareDiagrams(s))
+})
+test('rank eight and component traces on the plane', () => {
+  const source =
+    'T = sheet(i:2,j:2,k:2,l:2,m:2,n:2,p:2,q:2; 0; 1,1,1,1,1,1,1,2=5)\nR = traceAxes(T,1,2)\nz = entry(R,1,1,1,1,1,2)'
+  const s = buildDiagram(source, 0.5)
+  s.left = 0
+  s.right = 6
+  s.winds['0-1'] = 1
+  const c = compareDiagrams(s)
+  near(c.left.values[2].data, [5])
+  near(c.right.values[2].data, [-5])
+})
+
+import { traceOffset } from '../src/geometry/ribbon.ts'
+test('wire probe reports the odd and even transverse parity before and after each seam', () => {
+  const sample = (f, k, w = -1) =>
+    traceOffset([-0.68, 0], [0.14, -0.62], undefined, w, true, f, [2, 2, 2, 2], k)
+  assert.deepEqual(sample(0, 1), { address: [1, 1, 1, 2], factor: 1, passed: 0 })
+  assert.equal(sample(1, 1).factor, -1)
+  assert.equal(sample(1, 12).factor, 1)
+  assert.equal(sample(1, 1, -2).factor, 1)
 })

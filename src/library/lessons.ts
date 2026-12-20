@@ -892,3 +892,13 @@ add(
   'Each wire transports its tensor to the next node. Different routes can produce different arrival directions.',
   { kind: 'diagramGeometry' },
 )
+
+add(
+  'Workbench',
+  'ribbonNetwork',
+  'Network on a Möbius strip',
+  'Which tensor components detect the twist?',
+  'Change winding on seed → around from −1 to −2. Compare odd and even.',
+  'Each transverse index contributes a minus sign at the twisted seam. Even parity survives.',
+  { kind: 'ribbonNetwork' },
+)

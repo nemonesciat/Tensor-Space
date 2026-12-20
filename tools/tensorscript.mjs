@@ -27,6 +27,7 @@ const files = [
   'fields/atlas.ts',
   'fields/sculpt.ts',
   'fields/diagram.ts',
+  'fields/routed.ts',
   'fields/square.ts',
   'fields/tides.ts',
   'fields/relief.ts',

@@ -12,12 +12,19 @@ import {
 } from '../geometry/diagram-environment.ts'
 import { drawDiagram, projectNode, unprojectNode } from './diagram-plot.ts'
 import type { UV } from '../tensorscript/fields/paths.ts'
+import { ribbonSource, crossings, traceOffset } from '../geometry/ribbon.ts'
 const panes = ['left', 'right'] as const
 const html = `<div class="controls"><button data-use>Use Workbench</button>
-<select data-example aria-label="Diagram examples"><option value="">Experiments…</option><option>Two routes</option><option>Order of maps</option><option>Jacobi</option><option>Dual pairing</option><option>Bilinear</option></select>
+<select data-example aria-label="Diagram examples"><option value="">Experiments…</option><option>Two routes</option><option>Order of maps</option><option>Jacobi</option><option>Dual pairing</option><option>Bilinear</option><option>Möbius network</option></select>
 <button data-undo>Undo</button><button data-redo>Redo</button><button data-layout>Reset layout</button>
 <label>Steps <select data-steps><option>12</option><option>24</option><option>48</option><option>96</option></select></label>
 <label><input type="checkbox" data-pin checked> Pin reading while dragging</label><button data-csv>Compare CSV</button></div>
+<div data-band hidden><div class="controls"><strong>Ribbon atlas</strong><label>Wire <select data-route></select></label>
+<label>Winding <select data-wind><option>−2</option><option>−1</option><option>0</option><option>+1</option><option>+2</option></select></label>
+<label>Trace wire <input data-travel type="range" min="0" max="100" value="50"></label>
+<label>Component <input type="number" data-offset min="1" value="2" style="width:6em"></label><label>Orbit <input data-angle type="range" min="-180" max="180" value="0"></label>
+<label><input data-flat type="checkbox"> Unfold charts</label></div>
+<small>Try seed → around. Set winding to −2 to restore the odd component. Gold joins the outer edges. Blue joins A to B. The flat metric is intrinsic. The curved ribbon illustrates the gluing. The white marker follows the selected route.</small></div>
 <small data-hint></small><div role="alert" data-warning></div>
 <div class="geometryPair">${panes
   .map(
@@ -29,10 +36,10 @@ const html = `<div class="controls"><button data-use>Use Workbench</button>
   .join('')}</div>
 <div class="controls"><label>Node <select data-node></select></label><label>u <input type="range" min="-1" max="1" step=".01" data-u></label><label>v <input type="range" min="-1" max="1" step=".01" data-v></label>
 <label>Wire <select data-wire></select></label><button data-bend>Waypoint</button><button data-straight>Straight</button></div>
-<small>Drag nodes or gold waypoints in either view. Solids carry tensors. Dashed lines carry scalars. Glyphs summarize local components in the first two axes. Vector arrows use normalized lengths. The readings retain all three components.</small>
+<small>Drag nodes or gold waypoints in either view. Solids carry tensors. Dashed lines carry scalars. Glyphs summarize local components in the first two axes. Vector arrows use normalized lengths. Sheet glyphs show the first 16 components in row-major order. Teal is positive and coral negative. Untyped sheets use upper slots. Extra axes stay fixed. CSV retains every component.</small>
 <div class="controls"><button data-shape>Sample current sculptor</button><label>Metric gᵤᵤ, gᵤᵥ, gᵥᵤ, gᵥᵥ <input data-formula size="36"></label><button data-custom>Use on right</button></div>
 <div data-list></div>
-<details open><summary>Workshop · Two routes, one destination</summary>
+<details><summary>Workshop · One twist or two?</summary><p>Choose Möbius network. The rank-four seed splits along two paths. The zero sheet lets each branch keep its copy until they reunite at gap. Select odd to read (1,1,1,2) or even for (2,2,1,1). One transverse index changes sign on each twisted crossing. Two signs cancel. Move nodes in the unfolded chart to separate overlapping paths. A waypoint comes before any winding. Winding applies only to ribbon panels.</p></details><details open><summary>Workshop · Two routes, one destination</summary>
 <p>Choose Two routes. The upper and lower branches carry opposite vectors to gap. Select Plane on one side. Drag north onto south or bend a wire and compare the sum. Choose Jacobi to see how distinct routes alter a local identity. A nonzero routed result does not disprove the identity.</p>
 <p>Node coordinates are shared. Each wire follows straight chart segments, which can curve in the display. The sphere and hyperbolic views use conformal projections. The sculpted and custom views show chart coordinates. Teal and coral on a sculpted graph indicate positive and negative Gaussian curvature. Each surface has an extra flat axis.</p>
 <p>Use Workbench snapshots the last run at its current t. Compound operations execute at their parent point. Intermediates travel only along external wires. Compare components in the specified orthonormal frames. The component gap depends on this convention. Refine steps to check numerical drift.</p></details>
@@ -52,6 +59,19 @@ export function diagramUI(
     wire = result.links[0]?.id ?? ''
   const undo: Diagram[] = [],
     redo: Diagram[] = []
+  const angle = () => (Number(el('angle').value) * Math.PI) / 180
+  const flat = () => el('flat').checked
+  const draw = (side: (typeof panes)[number]) =>
+    drawDiagram(
+      canvas(side),
+      s,
+      result,
+      side,
+      wire,
+      angle(),
+      flat(),
+      Number(el('travel').value) / 100,
+    )
   function paint() {
     const i = s.focus,
       n = result.nodes[i]
@@ -71,11 +91,62 @@ export function diagramUI(
     for (const side of panes) {
       const r = result[side],
         value = r.values[i]
-      drawDiagram(canvas(side), s, result, side, wire)
+      draw(side)
       const data = value.data
-      const rows = Array.from({ length: Math.ceil(data.length / 3) }, (_, k) =>
+      const edge = result.links.find((e) => e.id === wire)
+      let route = ''
+      if (r.id >= 5 && edge) {
+        const a = s.points[edge.from],
+          bend = s.bends[wire],
+          b = s.points[edge.to]
+        const js = [
+          ...(bend ? crossings(a, bend, 0, r.id === 6) : []),
+          ...crossings(bend ?? a, b, s.winds?.[wire] ?? 0, r.id === 6),
+        ]
+        route =
+          '\n' +
+          (a[0] < 0 ? 'A' : 'B') +
+          js
+            .map((j) => (j.sign < 0 ? ' ↝ flip → ' : ' → ') + (j.target === 'g' ? 'A' : 'B'))
+            .join('') +
+          ' · ' +
+          js.length +
+          ' crossings'
+        const src = r.values[edge.from]
+        const select = el('offset')
+        select.max = String(src.data.length)
+        const k = Math.max(
+          0,
+          Math.min(src.data.length - 1, Math.floor(Number(select.value) || 1) - 1),
+        )
+        const trace = traceOffset(
+          a,
+          b,
+          bend,
+          s.winds?.[wire] ?? 0,
+          r.id === 6,
+          Number(el('travel').value) / 100,
+          src.slots.map((x) => x.frame.coordinates.length),
+          k,
+        )
+        route +=
+          '\nMarker · ' +
+          trace.passed +
+          ' passed · ' +
+          result.nodes[edge.from].name +
+          '[' +
+          trace.address +
+          '] ' +
+          fmt(src.data[k]) +
+          ' → ' +
+          fmt(src.data[k] * trace.factor) +
+          ' · unit ' +
+          src.unit
+      }
+      const width = value.slots.at(-1)?.frame.coordinates.length ?? 1
+      const rows = Array.from({ length: Math.ceil(Math.min(64, data.length) / width) }, (_, k) =>
         data
-          .slice(k * 3, k * 3 + 3)
+          .slice(k * width, (k + 1) * width)
           .map(fmt)
           .join('   '),
       )
@@ -83,13 +154,19 @@ export function diagramUI(
         n.name +
         ' · ' +
         n.kind +
-        '   ' +
+        ' ' +
+        value.slots.map((t) => t.frame.coordinates.length + (t.dual ? '↓' : '↑')).join(' ') +
+        ' · unit ' +
+        value.unit +
+        route +
+        (data.length > 64 ? ' · preview, see CSV' : '') +
+        '\n' +
         rows.join('\n') +
         '\nComponent norm ' +
         fmt(Math.hypot(...data)) +
         ' · max wire drift ' +
         fmt(r.drift) +
-        (r.turns.has(wire)
+        (r.id < 5 && r.turns.has(wire)
           ? '\nSelected wire · frame turn ' + fmt(r.turns.get(wire)!) + ' rad'
           : '')
     }
@@ -109,6 +186,17 @@ export function diagramUI(
       ),
     )
     menu('wire').value = wire
+    const size = result.left.values[result.links.find((e) => e.id === wire)?.from ?? 0].data.length
+    el('offset').value = String(
+      Math.min(size, Math.max(1, Math.floor(Number(el('offset').value) || 1))),
+    )
+    el('band').hidden = s.left < 5 && s.right < 5
+    menu('route').replaceChildren(
+      ...Array.from(menu('wire').options, (o) => new Option(o.text, o.value)),
+    )
+    menu('route').value = wire
+    menu('wind').selectedIndex = 2 + (s.winds?.[wire] ?? 0)
+    menu('wind').disabled = !wire
     el('bend').disabled = !wire
     el('straight').disabled = !s.bends[wire]
     el('list').replaceChildren(
@@ -142,6 +230,14 @@ export function diagramUI(
       redo.length = 0
     }
     s = next
+    if (
+      s.source === ribbonSource &&
+      (!wire ||
+        !result.links.some((e) => e.id === wire) ||
+        result.nodes[0].name !== 'seed' ||
+        result.nodes.length !== 7)
+    )
+      wire = '0-3'
     result = study
     refresh()
   }
@@ -189,6 +285,13 @@ export function diagramUI(
     wire = menu('wire').value
     refresh()
   }
+  menu('route').onchange = () => {
+    wire = menu('route').value
+    refresh()
+  }
+  menu('wind').onchange = () =>
+    attempt(() => update({ ...s, winds: { ...s.winds, [wire]: menu('wind').selectedIndex - 2 } }))
+  for (const key of ['travel', 'flat', 'angle', 'offset']) el(key).oninput = paint
   el('bend').onclick = () =>
     attempt(() => {
       const e = result.links.find((x) => x.id === wire)!
@@ -238,7 +341,7 @@ export function diagramUI(
         index = -1,
         bend = ''
       function test(p: UV, i: number, key: string) {
-        const [a, b] = projectNode(s[side], p),
+        const [a, b] = projectNode(s[side], p, angle(), flat()),
           d = Math.hypot(x - a, y - b)
         if (d < best) {
           best = d
@@ -258,10 +361,16 @@ export function diagramUI(
     let preview = 0
     c.onpointermove = (e) => {
       if (drag?.id !== e.pointerId) return
-      const p = unprojectNode(s[side], mouse(e))
+      const p = unprojectNode(
+        s[side],
+        mouse(e),
+        angle(),
+        flat(),
+        drag.bend ? s.bends[drag.bend] : s.points[drag.index],
+      )
       if (drag.bend) s.bends[drag.bend] = p
       else s.points[drag.index] = p
-      for (const k of panes) drawDiagram(canvas(k), s, result, k, wire)
+      for (const k of panes) draw(k)
       if (!preview)
         preview = requestAnimationFrame(() => {
           preview = 0
@@ -299,6 +408,11 @@ export function diagramUI(
     },
     initialDiagram,
   )
+  document.getElementById('bench')!.addEventListener('ribbon-workshop', () => {
+    wire = '0-3'
+    update(buildDiagram(ribbonSource, 0.5))
+    open()
+  })
   document.getElementById('bench')!.addEventListener('diagram-workshop', () => {
     update(initialDiagram())
     open()

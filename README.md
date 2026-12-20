@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.67 · [Network on a Möbius strip](https://nemonesciat.github.io/Tensor-Space/ribbon-067.html#ribbonNetwork)** · Trace a mixed tensor through two charts and compare the same routing on a cylinder. [Workshop](DIAGRAM-GEOMETRY.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Diagrams)
+
 **0.66 · [Diagram geometry](https://nemonesciat.github.io/Tensor-Space/diagrams-066.html#diagramGeometry)** · Run the same schematic with transport on every wire in two geometries. [Workshop](DIAGRAM-GEOMETRY.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Diagrams)
 
 **0.65 · [Geometric surface sculptor](https://nemonesciat.github.io/Tensor-Space/sculptor-065.html#sculptor)** · Pull a 3D patch, probe curvature and apply the induced metric to an atlas. Compare selected maps on curved spaces. [Workshop](SCULPTOR.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Sculptor)

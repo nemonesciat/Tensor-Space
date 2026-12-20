@@ -2457,3 +2457,6 @@ body.schematic #tabs #benchTab.on {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#diagramLab .geometryPair pre {max-height: 195px; overflow:auto}
+#diagramLab [data-band]:not([hidden]) {padding:9px 12px;background:#162d43;border-radius:8px}
