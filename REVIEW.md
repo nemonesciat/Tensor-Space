@@ -97,3 +97,7 @@ Check the example with CNOT removed, variable reassignment, line diagnostics and
 ## 0.32 · TensorScript foundation
 
 Open Workbench → Labs → TensorScript. Change add to sub on the right and inspect both sides. Verify the JSON round trip, numerical projection and separately exported Lean obligations. See the [independent review guide](https://github.com/nemonesciat/TensorScript/blob/main/REVIEW.md).
+
+## 0.33 · Pullback and component inspection
+
+Follow f(Ax) and (fA)x through distinct spaces. Check the exact terms in g[2], change x, then try contracting the wrong index. The numerical Workbench embeds smaller spaces by zero padding. The original script retains its types and assertions.

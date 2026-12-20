@@ -1,7 +1,8 @@
+import { breakdown } from '../src/views/tsr-components.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { compile, evaluate, readProgram, print } from '../src/tensorscript/core.ts'
-import { example, workbench } from '../src/tensorscript/bridge.ts'
+import { example, workbench, pullbackExample } from '../src/tensorscript/bridge.ts'
 import { runProgram } from '../src/schematic/schematic.ts'
 import { insertPhysics } from '../src/library/physics.ts'
 
@@ -48,5 +49,25 @@ test('unsafe arithmetic stays in TensorScript and a failing assertion is inspect
   assert.throws(
     () => workbench(compile('A = matrix(999999999999,0,0,0,1,0,0,0,1)\nB = compose(A,A)')),
     /exact Workbench range/,
+  )
+})
+
+test('the dual route preserves the exact scalar and exposes the contracted column', () => {
+  const p = compile(pullbackExample)
+  const r = evaluate(p)
+  assert.deepEqual(
+    runProgram(workbench(p), 0)
+      .slice(-4)
+      .map((n) => n.value),
+    [[4, 1, 1], [2, 7, 0], [11], [11]],
+  )
+  assert.equal(
+    breakdown(
+      p,
+      r,
+      p.nodes.find((n) => n.name === 'g'),
+      1,
+    ),
+    'f[1] × A[1, 2] = 3 × 2 = 6\nf[2] × A[2, 2] = (-2) × 1 = -2\nf[3] × A[3, 2] = 1 × 3 = 3\ng[2] = 7',
   )
 })

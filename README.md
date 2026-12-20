@@ -2,7 +2,7 @@
 
 [Open Tensor Space](https://nemonesciat.github.io/Tensor-Space/) · [Browse lessons](https://nemonesciat.github.io/Tensor-Space/lessons.html) · [Try Jacobi](https://nemonesciat.github.io/Tensor-Space/#jacobi)
 
-**Workbench → Labs → TensorScript** · Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
+**Workbench → Labs → TensorScript** · Try **Pullback** and select **g → g[2]** in Trace to inspect one contraction. Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
 
 **Workbench → Labs → Quantum programs** · Write and inspect executable two-qubit calculations. [Five-lab guide](LABS.md).
 
@@ -108,7 +108,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.32 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.33 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

@@ -1,6 +1,16 @@
+import { components } from './tsr-components.ts'
 import { emitLean } from '../tensorscript/lean.ts'
-import { compile, readProgram, evaluate, print, type Program } from '../tensorscript/core.ts'
-import { workbench, example } from '../tensorscript/bridge.ts'
+import {
+  describe,
+  dimensions,
+  literal,
+  compile,
+  readProgram,
+  evaluate,
+  print,
+  type Program,
+} from '../tensorscript/core.ts'
+import { workbench, example, pullbackExample } from '../tensorscript/bridge.ts'
 import { lab, type Insert } from './lab-kit.ts'
 
 function download(name: string, content: string, type = 'text/plain') {
@@ -17,19 +27,19 @@ export function tsrUI(insert: Insert) {
     'TensorScript',
     `<div class="controls">
  <button class="prep">Run · Ctrl Enter</button>
- <button class="example">Load example</button>
+ <button class="pullback">Pullback</button><button class="example">Distribution</button>
  <button class="open">Open .tsr / JSON</button>
  <input hidden type="file" accept=".tsr,.json,.txt">
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
- <textarea spellcheck="false" aria-label="TensorScript source" rows="10"></textarea>
+ <textarea spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
  <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
- <pre style="max-height:185px" aria-live="polite"></pre><div class="controls parents"></div>
+ <pre style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
  <button class="send">＋ Insert calculations into Workbench</button>
- <small>Checks stay in TensorScript. Insertion copies the calculations into the numerical schematic. Save the source separately to keep the checks.</small>
- <details><summary>Quick start · exact integers</summary>Replace right = add(Ax,Bx) with right = sub(Ax,Bx), then run again. Choose a trace step, then follow its inputs back to their definitions. A passing equality applies to this input. Use one statement per line, unique names, and # for comments. Maps have nine entries in row order. Vectors have three entries. Use add, sub, compose and apply with two named inputs. To compare two results write assert left = right.</details>`,
+ <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
+ <details><summary>Quick start · exact integers</summary>In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
     730,
   )
   const source = q<HTMLTextAreaElement>('textarea'),
@@ -45,6 +55,7 @@ export function tsrUI(insert: Insert) {
     translation = ''
     steps.replaceChildren()
     q('.parents').replaceChildren()
+    q('.components').replaceChildren()
     q('pre').textContent = ''
     status.textContent = ''
     score.textContent = message
@@ -60,19 +71,24 @@ export function tsrUI(insert: Insert) {
       check = ir.checks[index - ir.nodes.length]
     const deps = q('.parents')
     deps.replaceChildren()
+    const program = ir
+    components(q('.components'), program, result, node)
     const format = (name: string) => {
       const values = result.values[name]
-      if (values.length === 3) return name + ' = (' + values.join(', ') + ')'
+      const n = program.nodes.find((n) => n.name === name)!
+      const [rows, cols] = dimensions(program, n)
       const width = Math.max(...values.map((x) => x.length))
       return (
         name +
-        ' =\n' +
-        [0, 3, 6]
+        ' : ' +
+        describe(program, n) +
+        '\n' +
+        Array.from({ length: rows }, (_, i) => i * cols)
           .map(
             (i) =>
               '[ ' +
               values
-                .slice(i, i + 3)
+                .slice(i, i + cols)
                 .map((x) => x.padStart(width))
                 .join('  ') +
               ' ]',
@@ -83,11 +99,7 @@ export function tsrUI(insert: Insert) {
     q('pre').textContent = node
       ? node.op + '(' + node.args.join(', ') + ')\n' + format(node.name)
       : format(check.left) + '\n' + format(check.right)
-    const parents = node
-      ? ['matrix', 'vector'].includes(node.op)
-        ? []
-        : node.args
-      : [check.left, check.right]
+    const parents = node ? (literal(node.op) ? [] : node.args) : [check.left, check.right]
     for (const name of new Set(parents)) {
       const i = ir.nodes.findIndex((n) => n.name === name)
       const b = document.createElement('button')
@@ -103,7 +115,9 @@ export function tsrUI(insert: Insert) {
       result = evaluate(p)
       ir = p
       for (const node of p.nodes)
-        steps.add(new Option(node.line + ' · ' + node.name + ' · ' + node.kind + ' · ' + node.op))
+        steps.add(
+          new Option(node.line + ' · ' + node.name + ' · ' + describe(p, node) + ' · ' + node.op),
+        )
       p.checks.forEach(({ left, right, line }, i) =>
         steps.add(
           new Option(
@@ -178,6 +192,10 @@ export function tsrUI(insert: Insert) {
       status.textContent = 'Cannot open file · ' + (e as Error).message
     }
   }
-  source.value = example
+  q('.pullback').onclick = () => {
+    source.value = pullbackExample
+    run()
+  }
+  source.value = pullbackExample
   run()
 }

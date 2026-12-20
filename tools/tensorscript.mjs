@@ -1,10 +1,19 @@
 // Vendoring keeps the release HTML usable without a network connection.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 const target = 'src/tensorscript/'
 const manifest = target + 'upstream.json'
-const files = ['core.ts', 'bridge.ts', 'lean.ts']
+const files = [
+  'core.ts',
+  'bridge.ts',
+  'lean.ts',
+  'lean-named.ts',
+  'language/types.ts',
+  'language/indices.ts',
+  'language/parser.ts',
+  'language/runtime.ts',
+]
 const normalize = (s) => s.replaceAll('\r\n', '\n')
 const digest = (s) => createHash('sha256').update(normalize(s)).digest('hex')
 const [action, root] = process.argv.slice(2)
@@ -18,6 +27,7 @@ if (action === '--update' && root) {
     )
   )
     throw Error('Unexpected upstream.')
+  mkdirSync(target + 'language', { recursive: true })
   const hashes = {}
   for (const file of files) {
     const source = normalize(git('show', commit + ':src/' + file))
