@@ -105,3 +105,7 @@ Follow f(Ax) and (fA)x through distinct spaces. Check the exact terms in g[2], c
 ## 0.34 · Reusable functions
 
 In TensorScript, select Jacobi. Inspect the three cyclic terms at [2,1], open inner.AB and follow its source lines. Replace sub with add and rerun. The check covers the current inputs. JSON for function programs retains the original source including comments.
+
+## 0.35 · Mathematical library
+
+Open TensorScript → Library. Search for the Levi-Civita volume form and swap two vectors. Try raising an index after lowering it, or combine two constant connection matrices in gauge curvature. Review the assumptions and the imported arithmetic. Restore draft returns to the original in-memory source. Derivatives and metric inverses are supplied inputs.

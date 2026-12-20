@@ -1,3 +1,4 @@
+import { resolveImport } from '../tensorscript/language/imports.ts'
 import type { Program, Node } from '../tensorscript/core.ts'
 
 // Local paths use dots, which cannot occur in user names. A call's result
@@ -51,7 +52,17 @@ export function renderCalls(
   }
   for (const frame of node.stack)
     button(trail, frame.fn + ' · ' + frame.line, () => jump(frame.line))
-  button(trail, 'Definition · ' + node.line, () => jump(node.line))
+
+  if (node.origin && p.format === 'tensorscript/3') {
+    const origin = node.origin
+    const statement = source.value.split('\n')[node.line - 1].split('#')[0].trim()
+    const body = resolveImport(statement, p.spaces, node.line).source
+    button(trail, 'Import · ' + node.line, () => jump(node.line))
+    const code = document.createElement('code')
+    code.textContent =
+      origin.id + ' · ' + origin.step + ' · ' + body.split('\n')[origin.step - 1].trim()
+    trail.append(code)
+  } else button(trail, 'Definition · ' + node.line, () => jump(node.line))
   root.append(trail)
   const local = document.createElement('div')
   local.className = 'controls'

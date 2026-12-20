@@ -1,3 +1,4 @@
+import { libraryPanel } from './tsr-library.ts'
 import { renderCalls } from './tsr-calls.ts'
 import { components } from './tsr-components.ts'
 import { emitLean } from '../tensorscript/lean.ts'
@@ -32,12 +33,12 @@ export function tsrUI(insert: Insert) {
  <button class="open">Open .tsr / JSON</button>
  <input hidden type="file" accept=".tsr,.json,.txt">
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
- <small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
+ <div class="libraryPanel"></div><small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
  <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
- <div class="callNav"></div><pre style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
+ <div class="callNav"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
  <button class="send">＋ Insert calculations into Workbench</button>
  <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
  <details><summary>Quick start · exact integers</summary>In Jacobi, select a call, then an intermediate value. The Source buttons select the corresponding lines. Functions may call earlier functions. Give each argument a name and a type, then finish with return and end. The JSON export includes your source and comments. In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
@@ -45,7 +46,7 @@ export function tsrUI(insert: Insert) {
   )
   const source = q<HTMLTextAreaElement>('textarea'),
     steps = q<HTMLSelectElement>('.steps'),
-    file = q<HTMLInputElement>('input'),
+    file = q<HTMLInputElement>('input[type=file]'),
     status = q('[role=status]'),
     score = q('.score')
   let ir: Program | undefined,
@@ -59,7 +60,7 @@ export function tsrUI(insert: Insert) {
     q('.lesson').textContent = ''
     q('.parents').replaceChildren()
     q('.components').replaceChildren()
-    q('pre').textContent = ''
+    q('.traceValue').textContent = ''
     status.textContent = ''
     score.textContent = message
     for (const selector of ['.prev', '.next', '.send', '.json', '.lean'])
@@ -100,7 +101,7 @@ export function tsrUI(insert: Insert) {
           .join('\n')
       )
     }
-    q('pre').textContent = node
+    q('.traceValue').textContent = node
       ? node.op + '(' + node.args.join(', ') + ')\n' + format(node.name)
       : format(check.left) + '\n' + format(check.right)
     const parents = node ? (literal(node.op) ? [] : node.args) : [check.left, check.right]
@@ -216,5 +217,6 @@ export function tsrUI(insert: Insert) {
     run()
   }
   source.value = functionExample
+  libraryPanel(q('.libraryPanel'), source, run)
   run()
 }

@@ -51,6 +51,15 @@ export const operations = new Map<string, Op>(
       'Sum both input indices to produce a vector.',
       (T, x, y) => apply(matrix(bind(T, x)), y),
     ),
+    asRow: op('covector', ['vector'], 'Use the same entries as a covector in this basis.', (x) =>
+      x.slice(),
+    ),
+    asColumn: op('vector', ['covector'], 'Use the same entries as a vector in this basis.', (x) =>
+      x.slice(),
+    ),
+    mul: op('scalar', ['scalar', 'scalar'], 'Multiply two scalars.', ([a], [b]) => [a * b]),
+    scalarPlus: op('scalar', ['scalar', 'scalar'], 'Add two scalars.', ([a], [b]) => [a + b]),
+    scalarMinus: op('scalar', ['scalar', 'scalar'], 'Subtract two scalars.', ([a], [b]) => [a - b]),
     scalar: op('scalar', numbers(1), 'Evaluate a real expression.', literal),
     vector: op('vector', numbers(3), 'Three components of a column vector.', literal),
     covector: op('covector', numbers(3), 'A linear functional on vectors.', literal),

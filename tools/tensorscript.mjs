@@ -12,6 +12,8 @@ const files = [
   'language/types.ts',
   'language/indices.ts',
   'language/parser.ts',
+  'language/catalog.ts',
+  'language/imports.ts',
   'language/functions.ts',
   'language/syntax.ts',
   'language/runtime.ts',

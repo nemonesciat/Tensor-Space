@@ -1389,3 +1389,48 @@ body.schematic #tabs #benchTab.on {
   overflow-wrap: anywhere;
   white-space: normal;
 }
+
+#tsrLab .shelf {
+  border: 1px solid #315660;
+  background: #0c1c29;
+  padding: 9px 12px;
+  border-radius: 7px;
+  margin: 8px 0;
+}
+#tsrLab .shelf summary {
+  color: #85e5d7;
+  cursor: pointer;
+}
+#tsrLab .shelf strong {
+  display: block;
+  font:
+    18px Georgia,
+    serif;
+  color: #b7f9ef;
+}
+#tsrLab .shelf p {
+  line-height: 1.5;
+  margin: 6px 0;
+}
+#tsrLab .shelf .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0;
+}
+#tsrLab .shelf select {
+  max-width: 100%;
+  flex: 1 1 230px;
+}
+#tsrLab .shelf input {
+  width: auto;
+  max-width: 100%;
+}
+#tsrLab .shelf pre {
+  max-height: 180px;
+  overflow: auto;
+}
+#tsrLab .callNav code {
+  color: #aae5ff;
+  overflow-wrap: anywhere;
+}
