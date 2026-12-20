@@ -633,6 +633,15 @@ add(
 
 add(
   'Workbench',
+  'typed',
+  'Metric duals · typed sheets',
+  'What changes when we raise a slot?',
+  'Inspect M and back. Double-click A to change one entry. Inspect residual.',
+  'The inverse metric raises a lower slot. Lowering with the original metric recovers A up to roundoff.',
+  { kind: 'bench' },
+)
+add(
+  'Workbench',
   'spectrum',
   'Tensor spectroscopy',
   'How much does each direction contribute?',

@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.47 · [Typed sheets](https://nemonesciat.github.io/Tensor-Space/#typed)** · Edit g and A and inspect the metric round trip. [Slot conventions](TYPED.md)
+
 **0.46 · [Curvature spheres](https://nemonesciat.github.io/Tensor-Space/#weyl)** · Watch a sphere deform under Weyl curvature with vanishing Ricci. Orbit the view, boost the observer and compare the fixed-tide solution with Taylor approximations. [Experiments and assumptions](CURVATURE-SPHERES.md)
 
 **0.45 · [Tensor spectroscopy](https://nemonesciat.github.io/Tensor-Space/#spectrum)** · Select M → Spectrum… to explore singular directions, compare predicted and measured loss, and insert a live reconstruction. [Experiment and bounds](SPECTRUM.md)
@@ -126,7 +128,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.46 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.47 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

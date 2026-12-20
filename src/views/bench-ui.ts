@@ -1,3 +1,4 @@
+import { signature } from '../schematic/typed.ts'
 import { spectrumPanel } from './spectrum-ui.ts'
 import { historyPanel } from './history-ui.ts'
 import { shape as sheetShape } from '../schematic/sheets.ts'
@@ -442,6 +443,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       edit.onclick = () => editMatrix(n)
       box.append(edit)
     }
+    if (n.annotation) box.append(el('code', signature(n.annotation).slice(0, -2)))
     if (n.axes && !path.length) {
       const open = el('button', n.sheet ? 'Edit sheets' : 'Inspect sheets', 'on')
       open.onclick = () => openSheet(n)
@@ -818,6 +820,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('fixedProbe').click()
       status(demo.action)
     }
+    if (key === 'typed')
+      status(
+        'Double-click A or g to edit. Compare M, back and residual. Inspect the slot signatures.',
+      )
     if (key === 'spectrum')
       status('Choose M → Spectrum… and compare First slot only with Two per slot.')
     if (key === 'projectionOrder')

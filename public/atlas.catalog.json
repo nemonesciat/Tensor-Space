@@ -259,6 +259,15 @@
       }
     },
     {
+      "id": "typed.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "g = typedSheet(V*(x,y)+ V*(x,y)+; 1; i:2,j:2; 1; 1,1=2; 2,2=3)\nA = typedSheet(V*(x,y)+ V*(x,y)+; Pa; i:2,j:2; 1; 1,1=4; 2,2=2)\nM = raiseSlot(A,g,1)\nback = lowerSlot(M,g,1)\nresidual = subtractSheets(back,A)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
       "id": "spectrum.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

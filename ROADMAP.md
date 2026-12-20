@@ -1,5 +1,7 @@
 # Tensor Space development plan
 
+**0.47 · [Typed sheets](https://nemonesciat.github.io/Tensor-Space/#typed)** · Edit g and A and inspect the metric round trip. [Slot conventions](TYPED.md)
+
 **0.46 · [Curvature spheres](https://nemonesciat.github.io/Tensor-Space/#weyl)** · Watch a sphere deform under Weyl curvature with vanishing Ricci. Orbit the view, boost the observer and compare the fixed-tide solution with Taylor approximations. [Experiments and assumptions](CURVATURE-SPHERES.md)
 
 **0.45 · [Tensor spectroscopy](https://nemonesciat.github.io/Tensor-Space/#spectrum)** · Select M → Spectrum… to explore singular directions, compare predicted and measured loss, and insert a live reconstruction. [Experiment and bounds](SPECTRUM.md)
@@ -16,7 +18,7 @@ The aim is a mathematical workbench where a reader can turn an observation into 
 | --- | --- | --- |
 | 1 | What survives a sequence of projections? | Shipped in 0.44 with named directions, branches, bypass, reorder, residual plots and saved comparisons. Exchange distinct slots, then find two noncommuting cuts on one slot. |
 | 2 | How many directions matter? | Shipped in 0.45. Compare a single cut with joint truncation, inspect tied directions and replay the reconstruction. [Worked example](SPECTRUM.md) |
-| 3 | Which transformations are legitimate? | Carry space, dual, variance, metric, units and orientation from TensorScript into sheets. Raise then lower a slot and reject a degenerate inverse or a null line without a complement. |
+| 3 | Which transformations are legitimate? | 0.47 introduced typed sheets. Carry space, dual, variance, metric, units and orientation from TensorScript into sheets. Raise then lower a slot and reject a degenerate inverse or a null line without a complement. |
 | 4 | What changes when coordinates change? | TensorScript 0.12 charts, domains, Jacobians, pushforwards and pullbacks. Compare a field in Cartesian and polar coordinates on an overlap. Flag the singular origin. |
 | 5 | How does a field move? | Link integral curves, flows, Lie brackets, contractions, wedge products, exterior derivatives and Hodge duals. Replay Cartan’s formula and expose orientation assumptions. |
 | 6 | What does a curved space do to transport? | Metric connections, Christoffel coefficients, torsion, covariant derivatives, geodesics and holonomy. Compare a loop on a sphere with a flat chart. |

@@ -1,3 +1,5 @@
+import { changeIndex } from '../tensorscript/fields/slots.ts'
+import { typedLiteral, matchAnnotations, type Annotation } from './typed.ts'
 import { analyze, reconstruct } from './spectrum.ts'
 import { readHistories, type History } from './history.ts'
 import { observerTides } from '../geometry/observer.ts'
@@ -18,6 +20,9 @@ import {
   count,
 } from './sheets.ts'
 const sheetOps = [
+  'typedSheet',
+  'raiseSlot',
+  'lowerSlot',
   'tides',
   'alongSlot',
   'acrossSlot',
@@ -163,6 +168,13 @@ export const programs = {
     'M = plus(Weyl,RicciPart)',
     'WeylTrace = trace(Weyl)',
   ].join('\n'),
+  typed: [
+    'g = typedSheet(V*(x,y)+ V*(x,y)+; 1; i:2,j:2; 1; 1,1=2; 2,2=3)',
+    'A = typedSheet(V*(x,y)+ V*(x,y)+; Pa; i:2,j:2; 1; 1,1=4; 2,2=2)',
+    'M = raiseSlot(A,g,1)',
+    'back = lowerSlot(M,g,1)',
+    'residual = subtractSheets(back,A)',
+  ].join('\n'),
   spectrum: 'M = sheet(i:3,j:3,k:3; 0; 1,1,1=6; 2,2,2=3; 3,3,3=2*t; 1,2,3=2)',
   projectionOrder: 'M = sheet(i:2,j:2; 0; 1,1=1; 2,2=1)',
   dissection: [
@@ -272,6 +284,7 @@ export const programs = {
 }
 export type NodeResult = {
   axes?: Axes
+  annotation?: Annotation
   sheet?: Sheet
   indices?: IndexForm
   name: string
@@ -401,7 +414,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         }
       }
       const m = row.match(/^([a-zA-Z]\w{0,31})(?:\(([a-zA-Z]\w{0,31})\))?\s*=\s*(.+)$/)
-      if (!m || (row.length > 512 && !/^\w+\s*=\s*sheet\s*\(/.test(row)))
+      if (!m || (row.length > 512 && !/^\w+\s*=\s*(?:sheet|typedSheet)\s*\(/.test(row)))
         throw Error('Line ' + (i + 1) + ' needs a short name = expression.')
       const [, name, formal, body] = m
       if (
@@ -442,6 +455,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         }
         const call = d.body.match(/^([a-zA-Z]\w*(?:\.\w+)?)\s*\((.*)\)$/)
         const block = call && library.get(call[1].split('.')[0])
+        let annotation: Annotation | undefined
         let axes: Axes | undefined, sheet: Sheet | undefined
         let inner: NodeResult[] | undefined, output: string | undefined
         let key = 'scalar',
@@ -457,8 +471,34 @@ export function runProgram(source: string, t: number): NodeResult[] {
           args = []
         } else if (call && sheetOps.includes(call[1])) {
           key = call[1]
-          if (key === 'tides') {
+          if (key === 'raiseSlot' || key === 'lowerSlot') {
             args = split(call[2])
+            const a = ref(args[0], 'tensor'),
+              g = ref(args[1], 'tensor')
+            axes = a.axes!
+            if (!a.annotation || !g.annotation)
+              throw Error('Use typedSheet for the tensor and metric.')
+            if ((sheetBudget -= count(axes)) < 0)
+              throw Error('Too many sheet components in this project.')
+            spec = op(
+              'tensor',
+              ['tensor', 'tensor', 'scalar'],
+              'Metric change of variance.',
+              (data, metric, [slot]) => {
+                const result = changeIndex(
+                  { ...a.annotation!, data },
+                  { ...g.annotation!, data: metric },
+                  slot,
+                  key === 'raiseSlot',
+                )
+                annotation = { slots: result.slots, unit: result.unit }
+                return result.data
+              },
+            )
+          } else if (key === 'tides') {
+            args = split(call[2])
+            if (ref(args[0], 'tensor').annotation)
+              throw Error('Tides expects an untyped orthonormal curvature array.')
             const shape = ref(args[0], 'tensor').axes!
             spec = op(
               'map',
@@ -469,6 +509,8 @@ export function runProgram(source: string, t: number): NodeResult[] {
           } else if (Object.hasOwn(modifiers, key)) {
             args = split(call[2])
             axes = ref(args[0], 'tensor').axes!
+            if (ref(args[0], 'tensor').annotation)
+              throw Error('This modifier assumes an untyped coordinate sheet.')
             spec = op('tensor', ['tensor'], modifiers[key], (v) => modify(axes!, v, key))
           } else if (
             key === 'alongSlot' ||
@@ -476,6 +518,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
             ['joinSheets', 'subtractSheets', 'compress'].includes(key)
           ) {
             args = split(call[2])
+            annotation = ref(args[0], 'tensor').annotation
             axes = ref(args[0], 'tensor').axes!
             if ((sheetBudget -= count(axes)) < 0)
               throw Error('Too many sheet components in this project.')
@@ -487,6 +530,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
                 (v, ...ks) => reconstruct(axes!, v, analyze(axes!, v), ks.flat()).values,
               )
             } else if (key === 'joinSheets' || key === 'subtractSheets') {
+              matchAnnotations(annotation, ref(args[1], 'tensor').annotation)
               const other = ref(args[1], 'tensor').axes!
               if (
                 String(axes.labels) !== String(other.labels) ||
@@ -514,8 +558,12 @@ export function runProgram(source: string, t: number): NodeResult[] {
                 },
               )
             }
-          } else if (key === 'sheet') {
-            sheet = parseSheet(call[2])
+          } else if (key === 'sheet' || key === 'typedSheet') {
+            if (key === 'typedSheet') {
+              const parsed = typedLiteral(call[2])
+              annotation = parsed.annotation
+              sheet = parsed.sheet
+            } else sheet = parseSheet(call[2])
             axes = sheet
             if ((sheetBudget -= count(sheet)) < 0)
               throw Error('Too many sheet components in this project.')
@@ -550,6 +598,21 @@ export function runProgram(source: string, t: number): NodeResult[] {
                 const x = raw.flat()
                 if (key === 'entry') return [value[componentOffset(s, x)]]
                 if (key === 'plane') return plane(s, value, x[0] - 1, x[1] - 1, x.slice(2))
+                if (src.annotation) {
+                  const [i, j] = x.map((v) => v - 1),
+                    a = src.annotation.slots[i],
+                    b = src.annotation.slots[j]
+                  if (!a || !b || a.dual === b.dual)
+                    throw Error('Trace across opposite variances. Raise or lower one slot first.')
+                  matchAnnotations(
+                    { unit: '1', slots: [a] },
+                    { unit: '1', slots: [{ ...b, dual: !b.dual }] },
+                  )
+                  annotation = {
+                    unit: src.annotation.unit,
+                    slots: src.annotation.slots.filter((_, k) => k !== i && k !== j),
+                  }
+                }
                 const result = traceAxes(s, value, x[0] - 1, x[1] - 1)
                 axes = result.axes
                 return result.data
@@ -570,6 +633,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
             (...values) => {
               const bindings = block.params.map((p, i): NodeResult => ({
                 ...p,
+                annotation: p.kind === 'tensor' ? visit(args[i]).annotation : undefined,
                 axes: p.kind === 'tensor' ? visit(args[i]).axes : undefined,
                 line: block.start,
                 body: p.name,
@@ -588,6 +652,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
                   throw Error('Expected result ' + label + ' in ' + block.name)
               }
               const n = inner.find((r) => r.name === output)!
+              annotation = n.annotation
               axes = n.axes
               spec.out = n.kind
               return n.value
@@ -620,6 +685,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         const depth = Math.max(0, ...Array.from(deps, (k) => results.get(k)!.depth + 1))
         const result = {
           ...d,
+          annotation,
           axes,
           sheet,
           inner,

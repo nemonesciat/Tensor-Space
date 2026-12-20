@@ -1,3 +1,4 @@
+import { signature } from '../schematic/typed.ts'
 import {
   parameters,
   parseSheet,
@@ -85,7 +86,13 @@ export function sheetEditor(
       throw Error('Choose Set axes to confirm the dimensions first.')
     if ([s.base, ...s.cells.values()].some((x) => /[;#\r\n]/.test(x)))
       throw Error('Use one formula per cell.')
-    const line = parameters(params.value, s) + name.value + ' = ' + sheetSource(s)
+    const line =
+      parameters(params.value, s) +
+      name.value +
+      ' = ' +
+      (node?.annotation
+        ? 'typedSheet(' + signature(node.annotation) + sheetSource(s).slice(6)
+        : sheetSource(s))
     if (!node) return source + '\n' + line
     const lines = source.split('\n')
     const comment = lines[node.line - 1].match(/#.*/)?.[0]
