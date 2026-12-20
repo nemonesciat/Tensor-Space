@@ -1,3 +1,4 @@
+import { installToolboxes } from './src/views/toolboxes.ts'
 import { benchUI } from './src/views/bench-ui.ts'
 import { networkField } from './src/geometry/ambient.ts'
 import { modelUI } from './src/views/model-ui.ts'
@@ -12,7 +13,18 @@ import { laboratory } from './src/views/lab.ts'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import katex from 'katex'
-import { chain, rank, det, mod, parse, fmt, norm, type Tensor, type Z, type Mat } from './src/algebra/math.ts'
+import {
+  chain,
+  rank,
+  det,
+  mod,
+  parse,
+  fmt,
+  norm,
+  type Tensor,
+  type Z,
+  type Mat,
+} from './src/algebra/math.ts'
 const $ = (id: string) => document.getElementById(id)!
 const stage = $('stage'),
   overlay = $('overlay'),
@@ -1072,6 +1084,7 @@ const loadBench = benchUI(
       }
     : undefined,
 )
+installToolboxes()
 lab.preset(1)
 library((l) => {
   if (l.kind === 'bench') {

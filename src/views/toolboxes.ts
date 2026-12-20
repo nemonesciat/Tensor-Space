@@ -1,0 +1,188 @@
+// Keep the original controls and their event bindings in their workspace.
+type Bounds = { x: number; y: number; w: number; h: number }
+export function constrain(b: Bounds, width: number, height: number) {
+  const w = Math.min(width - 8, Math.max(300, b.w)),
+    h = Math.min(height - 8, Math.max(152, b.h))
+  return {
+    x: Math.max(4, Math.min(width - w - 4, b.x)),
+    y: Math.max(4, Math.min(height - h - 4, b.y)),
+    w,
+    h,
+  }
+}
+let z = 50
+const panels = new Map<HTMLElement, () => void>()
+export function toolbox(
+  panel: HTMLElement,
+  title: string,
+  launch: HTMLElement,
+  width: number,
+  height: number,
+  standalone = false,
+) {
+  const key = 'tensor-space.float.1.' + panel.id
+  const head = document.createElement('div'),
+    handle = document.createElement('span'),
+    dock = document.createElement('button')
+  head.className = 'floatHead'
+  handle.textContent = '⠿  ' + title
+  handle.tabIndex = 0
+  handle.title = 'Drag or move with arrow keys. Shift + arrows resizes.'
+  dock.textContent = standalone ? 'Close' : 'Dock'
+  dock.setAttribute('aria-label', dock.textContent + ' ' + title)
+  head.append(handle, dock)
+  panel.prepend(head)
+  let saved: Bounds | undefined
+  const active = () => panel.classList.contains('floating')
+  const front = () => {
+    if (active()) panel.style.zIndex = String(++z)
+  }
+  function place(box: Bounds) {
+    const b = constrain(box, innerWidth, innerHeight)
+    Object.assign(panel.style, {
+      left: b.x + 'px',
+      top: b.y + 'px',
+      width: b.w + 'px',
+      height: b.h + 'px',
+    })
+    saved = b
+  }
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify({ active: active() && !standalone, box: saved }))
+    } catch {}
+  }
+  function close() {
+    if (!active()) return
+    panel.classList.remove('floating')
+    if (standalone) panel.hidden = true
+    for (const name of ['left', 'top', 'width', 'height', 'z-index'])
+      panel.style.removeProperty(name)
+    launch.hidden = false
+    launch.setAttribute('aria-expanded', 'false')
+    save()
+  }
+  function open() {
+    for (const [node, restore] of panels)
+      if (node !== panel && (node.contains(panel) || panel.contains(node))) restore()
+    const count =
+      [...panels.keys()].filter(
+        (n) => n.classList.contains('floating') && n.getClientRects().length,
+      ).length % 6
+    panel.hidden = false
+    panel.classList.add('floating')
+    launch.hidden = !standalone
+    launch.setAttribute('aria-expanded', 'true')
+    place(
+      saved ?? {
+        x: innerWidth - width - 35 - count * 42,
+        y: 105 + count * 34,
+        w: width,
+        h: height,
+      },
+    )
+    panel.scrollTop = 0
+    front()
+    save()
+  }
+  panels.set(panel, close)
+  launch.onclick = () => {
+    if (active() && standalone) {
+      front()
+      handle.focus()
+      return
+    }
+    open()
+    handle.focus({ preventScroll: true })
+  }
+  dock.onclick = () => {
+    close()
+    launch.focus({ preventScroll: true })
+  }
+  panel.addEventListener('pointerdown', front, true)
+  panel.addEventListener('focusin', front)
+  handle.onpointerdown = (e) => {
+    if (e.button !== 0 || !saved) return
+    const box = saved,
+      dx = e.clientX - box.x,
+      dy = e.clientY - box.y
+    handle.setPointerCapture(e.pointerId)
+    handle.onpointermove = (m) => {
+      if (handle.hasPointerCapture(m.pointerId))
+        place({ ...box, x: m.clientX - dx, y: m.clientY - dy })
+    }
+    handle.onlostpointercapture = () => {
+      handle.onpointermove = null
+      save()
+    }
+  }
+  handle.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      dock.click()
+      return
+    }
+    if (!saved || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const dx = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0,
+      dy = e.key === 'ArrowUp' ? -16 : e.key === 'ArrowDown' ? 16 : 0
+    const { x, y, w, h } = saved
+    place(e.shiftKey ? { x, y, w: w + dx, h: h + dy } : { x: x + dx, y: y + dy, w, h })
+    save()
+  }
+  window.addEventListener('resize', () => {
+    if (active() && saved) place(saved)
+  })
+  new ResizeObserver(() => {
+    if (!active() || !saved || !panel.offsetWidth || !panel.offsetHeight) return
+    if (panel.offsetWidth !== Math.round(saved.w) || panel.offsetHeight !== Math.round(saved.h)) {
+      place({ ...saved, w: panel.offsetWidth, h: panel.offsetHeight })
+      save()
+    }
+  }).observe(panel)
+  try {
+    const state = JSON.parse(localStorage.getItem(key) || 'null')
+    if (state?.box && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(state.box[k]))) {
+      saved = state.box
+      if (state.active && !standalone) {
+        const hidden = panel.hidden
+        open()
+        panel.hidden = hidden
+      }
+    }
+  } catch {}
+  return { open, close }
+}
+export function installToolboxes() {
+  const get = (id: string) => document.getElementById(id)!
+  function attach(id: string, label: string, target: Element, w: number, h: number) {
+    const launch = document.createElement('button')
+    launch.textContent = '↗ Float'
+    launch.className = 'floatLaunch'
+    launch.title = 'Float ' + label
+    launch.setAttribute('aria-label', launch.title)
+    target.prepend(launch)
+    toolbox(get(id), label, launch, w, h)
+  }
+  const model = get('modelPanel')
+  attach('modelPanel', 'Model controls', get('viewChoice'), 390, 780)
+  for (const [i, label] of ['Model settings', 'Source', 'Tensor field', 'Functional'].entries()) {
+    const section = model.querySelectorAll('section')[i + 1]
+    section.id = 'modelTool' + i
+    attach(section.id, label, section, 410, [415, 520, 345, 360][i])
+  }
+  attach('benchDock', 'Inspector', get('benchDock').querySelector('.benchBar')!, 445, 720)
+  attach('probePane', '3D map', get('probeTools'), 780, 660)
+  attach('motion', 'Timeline', get('motion').querySelector('.benchBar')!, 865, 275)
+  for (const [root, target] of [
+    [model, get('viewChoice')],
+    [get('bench'), get('groupBar')],
+  ]) {
+    const reset = document.createElement('button')
+    reset.textContent = 'Dock all'
+    reset.title = 'Return all floating tools in this workspace'
+    reset.onclick = () => {
+      for (const [node, restore] of panels) if (root.contains(node)) restore()
+    }
+    target.append(reset)
+  }
+}

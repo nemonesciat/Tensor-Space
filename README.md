@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Floating toolboxes](TOOLBOXES.md) · Arrange your Model and Workbench controls.
+
 [Timeline and invariant inspector](TIMELINE.md) · Play the [deformed Jacobi experiment](examples/deformed-jacobi.schematic.json) or [see the keyframes](figures/deformation.pdf).
 
 [Geometric figures](PUBLICATION.md) · [Jacobi](figures/jacobi.pdf) · [Memory price](figures/memory.pdf) · [Map dynamics](figures/dynamics.pdf) · [Contraction](figures/components.pdf)
@@ -86,6 +88,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.22 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.23 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

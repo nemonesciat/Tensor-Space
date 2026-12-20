@@ -57,3 +57,7 @@ Review the geometric plates in PUBLICATION.md. The workbench and exports check e
 ## 0.22 · Timeline and invariant inspector
 
 Try TIMELINE.md and the four timeline lessons. Review numerical rank near singular maps, the meaning of sampled transitions, and equal-scale keyframe exports. In the deformed Jacobi lesson, specialisation of iterate(X,t,1) to X is available only at t = 1 for the pointwise check. The proof timeline still expands without any particular parameter value. Please review the interaction between playback, edits and undo.
+
+## 0.23 · Floating tools
+
+Review resizing, keyboard movement and redocking while editing a model. The toolboxes share the workspace DOM and store geometry locally. See TOOLBOXES.md.

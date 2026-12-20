@@ -1062,3 +1062,82 @@ body.schematic #tabs #benchTab.on {
   max-width: 100%;
   font-variant-numeric: tabular-nums;
 }
+.floatHead {
+  display: none;
+}
+.floating > .floatHead {
+  display: flex;
+  position: sticky;
+  top: 0;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  background: #193048;
+  border-bottom: 1px solid #42647c;
+  color: #8bf1df;
+  padding: 5px 9px;
+  z-index: 5;
+}
+.floatHead span {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex: 1;
+  padding: 6px;
+  font-weight: 600;
+}
+.floatHead span:active {
+  cursor: grabbing;
+}
+.floatHead span:focus-visible {
+  outline: 1px solid var(--mint);
+}
+#modelSpace .floating,
+#bench .floating {
+  position: fixed;
+  overflow: auto;
+  resize: both;
+  min-width: min(300px, calc(100vw - 8px));
+  min-height: min(152px, calc(100dvh - 8px));
+  max-width: calc(100vw - 8px);
+  max-height: calc(100dvh - 8px);
+  border: 1px solid #497184;
+  border-radius: 11px;
+  background-color: #101e2e;
+  box-shadow: 0 16px 48px #020816aa;
+  overscroll-behavior: contain;
+}
+#modelPanel section.floating {
+  padding-top: 0;
+}
+#modelSpace:has(> #modelPanel.floating) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#benchPanels:has(#benchDock.floating) #dockHandle,
+#benchSurface:has(#probePane.floating) #plotHandle,
+#benchDock.floating #dockBench {
+  display: none;
+}
+#benchSurface:has(#probePane.floating) #benchGraph {
+  display: block;
+  flex: 1;
+}
+#bench #probePane.floating #probeWorld {
+  min-height: 190px;
+}
+#modelSpace .floatLaunch,
+#bench .floatLaunch {
+  color: #83dfd0;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+#modelPanel section > .floatLaunch {
+  float: right;
+  margin-left: 6px;
+}
+#bench #motion {
+  padding: 0;
+}
+#modelSpace #viewChoice > .floatLaunch {
+  float: none;
+}
