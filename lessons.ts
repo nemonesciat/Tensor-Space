@@ -570,7 +570,7 @@ add(
   'jacobi',
   'The Jacobi identity',
   'Do the three nested brackets cancel?',
-  'Select J and choose Expand. Distribute, then cancel the highlighted pairs. Double-click any bracket to edit its definition.',
+  'Drag the white point p. Watch the arrows close, then expand J to find out why.',
   'Each of the six orderings of A, B and C appears twice with opposite signs. Associativity and distributivity suffice.',
   { kind: 'bench' },
 )
@@ -581,5 +581,14 @@ add(
   'Can a diagram become a function?',
   'Choose Group, check ab, ba and difference, and name the group Commutator. Find it in Add.',
   'A and B become typed inputs. The output is AB − BA. Every instance shares one definition.',
+  { kind: 'bench' },
+)
+add(
+  'Workbench',
+  'indexed',
+  'Einstein index notation',
+  'Where does the repeated index go?',
+  'Hover over Σ j to trace the wires. Select w to see the matrix act on v.',
+  'A repeated right-hand index is summed. The output keeps i and k, so C is a matrix.',
   { kind: 'bench' },
 )

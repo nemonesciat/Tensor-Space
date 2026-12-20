@@ -690,6 +690,7 @@ test('standalone file contains all static workbench controls', () => {
     'model-ui.ts',
     'ambient-ui.ts',
     'bench-ui.ts',
+    'probe-ui.ts',
     'walk-ui.ts',
     'library.ts',
     'vertex.ts',
@@ -1166,4 +1167,83 @@ test('portable bracket library and single-node Jacobi project replay identically
     assert.deepEqual(proof.terms, expand(runProgram(programs.jacobi, 0.5), 'J').terms)
     assert.equal(proof.remaining.length, 0)
   }
+})
+
+import { Vector3 as TestPoint } from 'three'
+import { measure, frame, formula, action as probeAction } from './probe.ts'
+test('Jacobi closes for varying probes and opens for a symmetric product', () => {
+  const p = new TestPoint(1, 0.8, 0.5)
+  for (const code of [
+    programs.jacobi,
+    JSON.parse(fs.readFileSync('examples/jacobi.schematic.json')).source,
+  ]) {
+    for (const t of [-1, 0, 0.5, 1]) {
+      const g = runProgram(code, t)
+      for (const v of [p, new TestPoint(), new TestPoint(-1, 2, 1)]) {
+        const { terms, total } = measure(g, 'J', v)
+        assert.equal(terms.length, 3)
+        assert.ok(total.length() < 1e-12)
+        assert.ok(total.distanceTo(probeAction(g.at(-1).value, v)) < 1e-12)
+        if (t === 0.5 && v === p) assert.ok(terms[0].v.clone().cross(terms[1].v).length() > 1)
+      }
+    }
+  }
+  const g = runProgram(programs.jacobi, 0.5)
+  assert.equal(formula(g.at(-1), g), 'J = [A,[B,C]] + [B,[C,A]] + [C,[A,B]]')
+  const changed = runProgram(programs.jacobi.replace('minus(xy,yx)', 'plus(xy,yx)'), 0.5)
+  assert.ok(measure(changed, 'J', p).total.length() > 1)
+  assert.ok(formula(changed.at(-1), changed).includes('{'))
+  const { right, up, front } = frame(0.52, 0.38)
+  assert.ok(Math.abs(right.dot(up)) < 1e-14 && Math.abs(front.length() - 1) < 1e-14)
+})
+test('nine indexed patterns agree with explicit typed operations', () => {
+  const init = 'A = shear(t)\nB = stretch(2,3,4)\nv = vector(1,2,3)\nalpha = covector(3,2,1)\n'
+  const code =
+    init +
+    `C[i,k] = A[i,j] B[j,k]
+w[i] = C[i,j] v[j]
+s[] = C[j,j]
+D[i,j] = C[j,i]
+P[i,j] = v[i] alpha[j]
+g[] = alpha[j] v[j]
+h[i] = A[j,i] alpha[j]
+T = slices(A,B,C)
+M[i,k] = T[i,j,k] v[j]
+z[i] = T[i,j,k] v[j] w[k]`
+  assert.deepEqual(
+    outputs(code),
+    outputs(
+      init +
+        `C = compose(A,B)
+w = apply(C,v)
+s = trace(C)
+D = transpose(C)
+P = outer(v,alpha)
+g = pair(alpha,v)
+h = pull(A,alpha)
+T = slices(A,B,C)
+M = bind(T,v)
+z = contract(T,v,w)`,
+    ),
+  )
+  const edit = reconnect(programs.indexed, 0.5, 'C', 0, 'B')
+  assert.ok(edit.includes('C[i,k] = B[i,j] B[j,k]'))
+  assert.notDeepEqual(outputs(edit).C, outputs(programs.indexed).C)
+  for (const bad of [
+    'w[i] = A[i,j]',
+    'w[i] = A[i,j] v[j] v[j]',
+    'w[i,i] = A[i,j]',
+    'w[i] = A[i,j] alpha[j]',
+    'w[k] = A[i,j] v[j]',
+  ])
+    assert.throws(() => runProgram(init + bad, 0.5))
+})
+test('every bundled schematic has renderable equations at all levels', () => {
+  function inspect(g) {
+    for (const n of g) {
+      katex.renderToString(formula(n, g))
+      if (n.inner) inspect(n.inner)
+    }
+  }
+  for (const code of Object.values(programs)) inspect(runProgram(code, 0.5))
 })

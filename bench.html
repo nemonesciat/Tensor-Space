@@ -3,6 +3,7 @@
     <strong>Schematic</strong>
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
+      <option value="indexed">Index notation</option>
       <option value="jacobi">Jacobi identity</option>
       <option value="commutator">Build a commutator</option>
       <option value="order">Shear and rotate</option>
@@ -24,16 +25,36 @@
     <button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
     <button id="groupNodes">Group · Ctrl+G</button>
     <button id="expandMap">Expand</button>
-    <span class="grow"></span><button id="myLibrary">My functions</button>
+    <span class="grow"></span><button id="bothPanes" class="on">Split</button
+    ><button id="graphPane">Diagram</button><button id="plotPane">3D view</button
+    ><button id="toggleDock" class="on">Inspector</button
+    ><button id="myLibrary">My functions</button>
   </div>
   <div id="benchStatus" role="status"></div>
   <div id="benchPanels">
-    <div id="benchGraph">
-      <div id="sheet">
-        <svg id="cables" aria-hidden="true"></svg>
-        <div id="benchCards"></div>
+    <div id="benchSurface">
+      <div id="benchGraph">
+        <div id="sheet">
+          <svg id="cables" aria-hidden="true"></svg>
+          <div id="benchCards"></div>
+        </div>
       </div>
+      <div
+        class="handle"
+        id="plotHandle"
+        role="separator"
+        aria-label="Resize 3D view"
+        tabindex="0"
+      ></div>
+      <!--probe-->
     </div>
+    <div
+      class="handle"
+      id="dockHandle"
+      role="separator"
+      aria-label="Resize inspector"
+      tabindex="0"
+    ></div>
     <div id="benchDock">
       <div class="benchBar">
         <strong>Source</strong><span class="grow"></span

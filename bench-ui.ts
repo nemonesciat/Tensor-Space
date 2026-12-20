@@ -1,3 +1,4 @@
+import { probeUI, panelControls } from './probe-ui.ts'
 import { blocks } from './schematic.ts'
 import { expand, groupNodes, exportLibrary, importLibrary } from './compounds.ts'
 import {
@@ -34,6 +35,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     graph = $('benchGraph'),
     sheet = $('sheet')
   const dialog = $('benchAdd') as HTMLDialogElement
+  const paintProbe = probeUI()
+  panelControls()
   let scene = seed(programs.order),
     nodes: NodeResult[] = [],
     selected = 'M',
@@ -298,6 +301,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function inspect() {
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
+    paintProbe(nodes, n)
     box.replaceChildren()
     const title = el('strong', n.name + ' · ' + n.kind)
     title.style.color = color[n.kind]
@@ -360,7 +364,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       open.onclick = () => enter(n)
       box.append(open)
     }
-    if (n.op === 'compose') {
+    if (n.op === 'compose' && !n.indices) {
       const swap = el('button', 'Swap order')
       swap.onclick = () => {
         if (clean()) {
@@ -404,7 +408,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           const end = slot < 0 || n.inputs.length > 3 ? y + 74 : y + 74 + slot * 24
           const bend = Math.max(30, Math.abs(x - a - 178) * 0.46)
           paths +=
-            '<path d="M' +
+            '<path data-to="' +
+            n.name +
+            '" data-port="' +
+            slot +
+            '" d="M' +
             (a + 178) +
             ' ' +
             (b + 20) +
@@ -435,8 +443,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function select(name: string) {
     selected = name
     $('expandMap').textContent = 'Expand ' + name
-    for (const card of $('benchCards').children)
+    for (const card of $('benchCards').children) {
+      card.classList.remove('traced')
       card.classList.toggle('chosen', (card as HTMLElement).dataset.name === name)
+    }
     lines()
     inspect()
   }
@@ -568,8 +578,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function load(key: string) {
     if (!Object.hasOwn(programs, key)) return
     path = []
-    selected = key === 'jacobi' ? 'J' : key === 'commutator' ? 'difference' : 'M'
+    selected =
+      key === 'indexed' ? 'C' : key === 'jacobi' ? 'J' : key === 'commutator' ? 'difference' : 'M'
     commit(seed(programs[key as keyof typeof programs]))
+    $('bothPanes').click()
+    $('probeFit').click()
+    $('sumView').click()
     graph.scrollTo(key === 'jacobi' ? graph.scrollWidth : 0, 0)
     if (key === 'jacobi')
       status(

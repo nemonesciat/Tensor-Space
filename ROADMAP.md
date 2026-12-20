@@ -1,5 +1,7 @@
 # Tensor Space development plan
 
+The local 0.9 development build connects diagrams, equations and a movable 3D probe. Its first nine indexed expressions compile to typed schematic operations. Next, record a probe and a symbolic derivation together so another reader can replay the experiment and check each step.
+
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
 
 ## Release plan

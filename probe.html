@@ -1,0 +1,56 @@
+<div id="probePane">
+  <div id="probeHead">
+    <div id="nodeFormula"></div>
+    <div id="indexKeys"></div>
+  </div>
+  <div id="probeTools">
+    <button id="sumView" class="on">Head to tail</button
+    ><button id="originView">Common origin</button>
+    <select id="probeShape" aria-label="Reference geometry">
+      <option>Ellipsoids</option>
+      <option>Lattices</option>
+      <option>Arrows</option>
+    </select>
+    <button id="probeFit">Reset view</button>
+  </div>
+  <div id="probeWorld">
+    <canvas
+      id="probeCanvas"
+      aria-label="3D map action. Drag to orbit or drag the white probe."
+    ></canvas>
+    <div id="probeNote">Drag to orbit · wheel to zoom · drag p to sample</div>
+  </div>
+  <div id="probeData">
+    <div id="probeLegend"></div>
+    <div id="probeResult"></div>
+    <div id="probeControls">
+      <label
+        >x<input
+          type="range"
+          aria-label="Probe x"
+          min="-2"
+          max="2"
+          step=".01"
+          value="1" /><output></output
+      ></label>
+      <label
+        >y<input
+          type="range"
+          aria-label="Probe y"
+          min="-2"
+          max="2"
+          step=".01"
+          value=".8" /><output></output
+      ></label>
+      <label
+        >z<input
+          type="range"
+          aria-label="Probe z"
+          min="-2"
+          max="2"
+          step=".01"
+          value=".5" /><output></output
+      ></label>
+    </div>
+  </div>
+</div>

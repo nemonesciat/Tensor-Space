@@ -4,10 +4,12 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 61 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 62 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
+| Why do three nonzero arrows add to zero? | In **The Jacobi identity** (#jacobi), drag the white point p, then expand J to prove what you see. |
+| What happens to a repeated index? | In **Einstein index notation** (#indexed), hover over Σ j to trace the two inputs. |
 | Can I program a tensor diagram? | Start with **Shear and rotate** in [Workbench](WORKBENCH.md). Select M and swap the order. |
 | Which outputs require unequal inputs? | Open **Squares and products**, scroll to the grid and choose **Find a difference**. Apply a witness and check the two slices. |
 | Can an arrow change direction without turning locally? | Choose **Walk a geodesic triangle**. Press Play, then switch from Sphere to Plane at the finish. |
@@ -59,6 +61,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.8 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.9 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

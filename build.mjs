@@ -22,6 +22,7 @@ fs.writeFileSync(
     .replace('<!--model-->', () => fs.readFileSync('model.html', 'utf8'))
     .replace('<!--walk-->', () => fs.readFileSync('walk.html', 'utf8'))
     .replace('<!--bench-->', () => fs.readFileSync('bench.html', 'utf8'))
+    .replace('<!--probe-->', () => fs.readFileSync('probe.html', 'utf8'))
     .replace('/*bench*/', () => fs.readFileSync('bench.css', 'utf8'))
     .replace('<!--library-->', () => fs.readFileSync('library.html', 'utf8'))
     .replace('/*library*/', () => fs.readFileSync('library.css', 'utf8'))

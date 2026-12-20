@@ -1,3 +1,4 @@
+import { indexForm, indexSource, type IndexForm } from './indices.ts'
 import { expression } from './model.ts'
 import { apply, product, determinant, transpose, inverse } from './spaces.ts'
 export type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear'
@@ -99,11 +100,19 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  indexed: [
+    'A = shear(t)',
+    'B = rotate(0.8)',
+    'v = vector(1,1,0.5)',
+    'C[i,k] = A[i,j] B[j,k]',
+    'w[i] = C[i,j] v[j]',
+    's[] = C[j,j]',
+  ].join('\n'),
   jacobi: [
     bracket,
     'A = shear(t)',
     'B = rotate(1)',
-    'C = stretch(2,1,3)',
+    'C = matrix(2,0,2,0,1,-3,2,-1,3)',
     'bc = Commutator(B,C)',
     'ca = Commutator(C,A)',
     'ab = Commutator(A,B)',
@@ -169,6 +178,7 @@ export const programs = {
   ].join('\n'),
 }
 export type NodeResult = {
+  indices?: IndexForm
   name: string
   kind: Kind
   op: string
@@ -184,7 +194,7 @@ export type NodeResult = {
   output?: string
   formal?: string
 }
-type Definition = { name: string; line: number; body: string; formal?: string }
+type Definition = { indices?: IndexForm; name: string; line: number; body: string; formal?: string }
 function split(s: string) {
   let level = 0,
     start = 0
@@ -280,8 +290,17 @@ export function runProgram(source: string, t: number): NodeResult[] {
     for (const p of params) results.set(p.name, p)
     rows.forEach((text, index) => {
       const i = index + offset
-      const row = text.split('#')[0].trim()
+      let row = text.split('#')[0].trim()
       if (!row) return
+      let indices: ReturnType<typeof indexForm> | undefined
+      if (row.includes('[')) {
+        try {
+          indices = indexForm(row)
+          row = indices.name + ' = ' + indices.operation + '(' + indices.args.join(',') + ')'
+        } catch (e) {
+          throw Error('Line ' + (i + 1) + ' · ' + (e as Error).message)
+        }
+      }
       const m = row.match(/^([a-zA-Z]\w{0,31})(?:\(([a-zA-Z]\w{0,31})\))?\s*=\s*(.+)$/)
       if (!m || row.length > 512)
         throw Error('Line ' + (i + 1) + ' needs a short name = expression.')
@@ -295,7 +314,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         (formal && builtins.includes(formal))
       )
         throw Error('Line ' + (i + 1) + ' has a duplicate or reserved name.')
-      defs.set(name, { name, formal, body, line: i + 1 })
+      defs.set(name, { name, formal, body, line: i + 1, indices })
     })
     if (!defs.size || defs.size > 48) throw Error('Use 1–48 definitions.')
     function visit(name: string): NodeResult {
@@ -441,7 +460,9 @@ export function reconnect(
   const operation = node.inputs[0] === 'function' ? args.shift()! : node.op
   const comment = lines[node.line - 1].match(/#.*/)?.[0]
   lines[node.line - 1] =
-    target + ' = ' + operation + '(' + args.join(', ') + ')' + (comment ? ' ' + comment : '')
+    (node.indices
+      ? indexSource(node, args)
+      : target + ' = ' + operation + '(' + args.join(', ') + ')') + (comment ? ' ' + comment : '')
   const next = lines.join('\n')
   runProgram(next, t)
   return next

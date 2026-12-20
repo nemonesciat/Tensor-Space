@@ -1,0 +1,6 @@
+{
+  "format": "tensor-space.schematic/1",
+  "source": "A = shear(t)\nB = rotate(0.8)\nv = vector(1,1,0.5)\nC[i,k] = A[i,j] B[j,k]\nw[i] = C[i,j] v[j]\ns[] = C[j,j]",
+  "t": 0.5,
+  "layout": {}
+}

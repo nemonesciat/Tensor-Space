@@ -1,4 +1,4 @@
-# Workbench · Tensor Space 0.8
+# Workbench · Tensor Space 0.9
 
 A schematic is a small executable program. Every named definition produces one node. A reference to a name creates a dependency. The editor evaluates the graph in dependency order, so forward references work. Cycles, missing objects and incompatible types stop the edit and leave the previous graph available.
 
@@ -108,3 +108,31 @@ Choose **The Jacobi identity**. The selected map J is the sum of three cyclic do
 Try replacing minus with plus in the shared definition. Run the project and expand J again. The same twelve ordered terms now have positive signs. For another control, use **Build a commutator** at t = 0. The shear becomes the identity, so the numerical difference vanishes. The two words AB and BA still do not cancel as a general statement.
 
 Expansion works on maps through compose, plus, minus and compound definitions. Other maps are treated as opaque symbols. It checks a formal associative-algebra calculation with signs, independent of floating-point components. A complete cancellation establishes a zero expression under those algebraic rules. Unmatched terms are inconclusive. This checker does not invoke Lean. Expansion stops at 256 terms or 1,500 visits.
+
+## Live probe
+
+Use **Split** to see the diagram and geometry together. Drag the dividers or focus one and press an arrow key. **Diagram**, **3D view** and **Inspector** let you make room. Project files save the source, node positions and t. Pane sizes, camera and probe are local viewing choices.
+
+Choose **The Jacobi identity**. Keep J selected. The white point p is the input to all three maps. Each colored arrow is one output. **Common origin** compares their directions. **Head to tail** adds them. Drag p, adjust x, y and z, or vary t. Drag the background to orbit and use the wheel to zoom. Switch to **Arrows** to isolate the triangle. **Ellipsoids** and **Lattices** show the images of a unit sphere and a grid centered at the origin.
+
+Try replacing minus(xy,yx) with plus(xy,yx) in the shared definition and press **Run**. Look for a pink arrow from the origin to the sum. The gap is the length of the sum in three dimensions. A gap below 10⁻¹⁰ counts as closed at this probe. In particular, p = 0 always closes for linear maps. Restore subtraction and use **Expand J** to see why every input works.
+
+A map sum can display up to twelve signed terms. Select a bilinear node to see T(p,p) and the geometry of T(p,·). A covector displays its Euclidean dual and its pairing with p. A vector displays its own coordinates. A scalar scales p.
+
+## Einstein index notation
+
+Open [the indexed project](examples/indexed.schematic.json) or choose **Einstein index notation**. Select C and hover over or focus **Σ j** to trace the contributing wires. Select w to see C act on the fixed vector v. Changing p samples C when C itself is selected.
+
+The following ordered patterns use three-dimensional Euclidean coordinates. Each free letter occurs once on each side. Each summed letter occurs twice on the right. Use lowercase letters, spaces or * between factors, and [] for a scalar output. Input types distinguish vectors and covectors. This first version does not infer metric signatures or handle arbitrary index permutations.
+
+| Indexed expression | Operation |
+| --- | --- |
+| C[i,k] = A[i,j] B[j,k] | compose(A,B) |
+| w[i] = C[i,j] v[j] | apply(C,v) |
+| s[] = C[j,j] | trace(C) |
+| D[i,j] = C[j,i] | transpose(C) |
+| P[i,j] = v[i] alpha[j] | outer(v,alpha) |
+| g[] = alpha[j] v[j] | pair(alpha,v) |
+| h[i] = A[j,i] alpha[j] | pull(A,alpha) |
+| M[i,k] = T[i,j,k] v[j] | bind(T,v) |
+| z[i] = T[i,j,k] v[j] w[k] | contract(T,v,w) |

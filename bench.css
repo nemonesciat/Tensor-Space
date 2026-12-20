@@ -352,3 +352,234 @@ body.schematic #tabs #benchTab.on {
   display: block;
   color: #afc2d8;
 }
+#benchSurface {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+#benchSurface #benchGraph {
+  flex: 1;
+  min-height: 0;
+}
+#probePane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 0 0 var(--probeWidth, 49%);
+  background: radial-gradient(ellipse at 52% 48%, #182d42 0%, #09131f 65%, #080f19);
+}
+#probeHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 11px 15px;
+  background: #111f30;
+  border-bottom: 1px solid #263c53;
+  gap: 7px;
+}
+#nodeFormula {
+  font-size: 17px;
+  color: #d3f0ff;
+  max-height: 110px;
+  overflow: auto;
+  max-width: 100%;
+  padding: 3px;
+}
+#probeTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px 10px 0;
+}
+#bench #probeTools button,
+#bench #probeTools select {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+#probeWorld {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#probeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#probeCanvas:active {
+  cursor: grabbing;
+}
+#probeNote {
+  position: absolute;
+  bottom: 4px;
+  text-align: center;
+  left: 0;
+  right: 0;
+  color: #99b0c8;
+  font-size: 12px;
+  pointer-events: none;
+}
+#probeData {
+  padding: 11px 14px;
+  border-top: 1px solid #233650;
+  margin-top: 7px;
+}
+#probeLegend {
+  display: flex;
+  gap: 7px 15px;
+  flex-wrap: wrap;
+  font:
+    13px Consolas,
+    monospace;
+  max-height: 74px;
+  overflow: auto;
+}
+#probeResult {
+  font-size: 13px;
+  color: #d8e8ff;
+  margin: 9px 0;
+}
+#probeControls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+#probeControls label {
+  display: flex;
+  align-items: center;
+  font: 14px Consolas;
+  gap: 6px;
+  text-transform: none;
+  color: #95cceb;
+  margin: 0;
+}
+#probeControls input {
+  min-width: 0;
+  width: 100%;
+  accent-color: #70e3c7;
+}
+#probeControls output {
+  font-size: 12px;
+}
+#bench .handle {
+  background: #17283b;
+  flex: 0 0 8px;
+  touch-action: none;
+  cursor: col-resize;
+  position: relative;
+}
+#bench .handle:after {
+  content: '';
+  position: absolute;
+  inset: 45% 2px;
+  border-radius: 3px;
+  background: #69859d;
+}
+#bench .handle:hover,
+#bench .handle:focus-visible {
+  background: #347280;
+}
+#benchDock {
+  width: var(--dockWidth, clamp(305px, 24vw, 425px));
+  flex-shrink: 0;
+}
+#benchPanels.noDock #benchDock,
+#benchPanels.noDock #dockHandle,
+#benchPanels.graphOnly #probePane,
+#benchPanels.plotOnly #benchGraph,
+#benchPanels.graphOnly #plotHandle,
+#benchPanels.plotOnly #plotHandle {
+  display: none;
+}
+#benchPanels.plotOnly #probePane {
+  flex: 1;
+}
+#bench .mathCard.traced {
+  outline: 2px solid #ffbe77;
+}
+#cables path.traced {
+  stroke: #ffbe77;
+  stroke-width: 4;
+  opacity: 1;
+}
+#bench #indexKeys button {
+  color: #ffbe77;
+  margin: 0 3px;
+}
+#bench #groupBar {
+  gap: 6px;
+}
+#bench #groupBar button {
+  padding: 5px 8px;
+}
+@media (max-width: 1650px) {
+  #benchSurface {
+    flex-direction: column-reverse;
+  }
+  #probePane {
+    flex-basis: var(--probeHeight, 58%);
+  }
+  #bench #plotHandle {
+    cursor: row-resize;
+  }
+  #bench #plotHandle:after {
+    inset: 2px 45%;
+  }
+  #probeHead {
+    padding: 5px 12px;
+  }
+  #probeTools {
+    padding-top: 5px;
+  }
+  #probeData {
+    margin-top: 3px;
+    padding: 6px 12px;
+  }
+  #probeResult {
+    margin: 4px 0;
+  }
+  #probeNote {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1650px) and (min-width: 801px) and (max-height: 925px) {
+  #benchSurface {
+    overflow: auto;
+  }
+  #benchSurface #benchGraph {
+    min-height: 212px;
+  }
+  #probePane {
+    min-height: 430px;
+  }
+}
+@media (max-width: 800px) {
+  #benchSurface {
+    flex: none;
+    height: 900px;
+  }
+  #benchSurface #benchGraph {
+    height: auto;
+  }
+  #benchPanels.plotOnly #benchSurface,
+  #benchPanels.graphOnly #benchSurface {
+    height: 590px;
+  }
+  #bench #dockHandle {
+    display: none;
+  }
+  #benchDock {
+    width: 100%;
+  }
+  #probeControls {
+    gap: 4px;
+  }
+  #probePane {
+    min-height: 460px;
+  }
+}
