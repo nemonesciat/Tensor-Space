@@ -1,3 +1,4 @@
+import { registry } from './registry.ts'
 import { fields } from './fields.ts'
 import { arithmetic } from './arithmetic.ts'
 import { el, button, type Tool, type Session } from './ui.ts'
@@ -5,6 +6,7 @@ import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
 const tools: Record<string, Tool> = {
+  Library: registry,
   Fields: fields,
   Arithmetic: arithmetic,
   Debug: debuggerView,
@@ -34,5 +36,7 @@ export function workshops(session: Session) {
   )
   dialog.replaceChildren(tabs, body)
   dialog.showModal()
-  ;(tabs.firstChild as HTMLButtonElement).click()
+  Array.from(tabs.querySelectorAll('button'))
+    .find((b) => b.textContent === (session.notebook ? 'Lemmas' : 'Library'))!
+    .click()
 }

@@ -1,7 +1,8 @@
+import { prove } from '../proofs/statements.ts'
 import { blocks, project, runProgram } from '../schematic/schematic.ts'
 import { importLibrary } from '../schematic/compounds.ts'
 import { frameAt, readProof } from '../proofs/timeline.ts'
-type RecordFile = { format: string; definitions: string; scene: { source: string } }
+type RecordFile = { source: string; format: string; definitions: string; scene: { source: string } }
 export function verdict(record: unknown) {
   const { c, history: h } = readProof(record)
   const branches = h.routes.map((r, active) => {
@@ -17,6 +18,16 @@ export function verdict(record: unknown) {
 }
 function describe(record: RecordFile) {
   switch (record.format) {
+    case 'tensor-space.lemmas/1': {
+      if (typeof record.source !== 'string') throw Error('Missing lemma source.')
+      return [
+        'lemmas',
+        ...prove(record.source).results.map(
+          (r) => r.name + (r.conditions.length ? ' (conditional)' : ''),
+        ),
+      ]
+    }
+
     case 'tensor-space.proof/1': {
       const { claim, branches } = verdict(record)
       return [

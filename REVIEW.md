@@ -23,3 +23,7 @@ In Arithmetic compare an alternating matrix against zero on the diagonal and off
 ## 0.15 · Explore parametric surfaces and test Cartan’s formula
 
 In Fields use the plane rotation and α = −v du + u dv. Its exterior derivative is twice the area form and its Lie derivative along rotation vanishes. Change only the one-form and compare the coordinate derivative with dι + ιd. The chart editor samples a single patch with a projected mesh, unit tangent directions and a midpoint flow. Chart seams end the integration. No symbolic differential proof is inferred from finite differences. Test degenerate parametrizations and non-smooth formulas.
+
+## 0.16 · Publish a portable catalog with browsable dependencies
+
+Library follows direct dependencies in both directions for the active diagram and bundled examples. Choose Product of three, select Triple and follow Product. Open in Lemmas for replay. The public JSON includes the proof paths and the compound library. Check freshness with npm run verify. Publication is via GitHub, with no anonymous uploads. There are no cross-package imports or trust grants. Dependencies here record calls and declared uses, not logical necessity.

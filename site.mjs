@@ -58,3 +58,8 @@ fs.writeFileSync(new URL('lessons.html', out), page)
 console.log(
   'Staged site/index.html and site/lessons.html with ' + lessons.length + ' lesson links.',
 )
+
+fs.copyFileSync(
+  new URL('./public/atlas.catalog.json', import.meta.url),
+  new URL('atlas.catalog.json', out),
+)

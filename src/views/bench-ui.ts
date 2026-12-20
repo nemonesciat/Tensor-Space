@@ -44,9 +44,15 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   const dialog = $('benchAdd') as HTMLDialogElement
   for (const x of atlas)
     ($('benchExamples') as HTMLSelectElement).add(new Option(x.area + ' · ' + x.name, x.id))
-  $('workshopOpen').onclick = () => {
+  $('workshopOpen').onclick = () => launch()
+  function launch(notebook?: string) {
     if (!clean()) return
     workshops({
+      notebook,
+      open: (raw) => {
+        modal('workshops').close()
+        openRecord(raw)
+      },
       node: nodes.find((n) => n.name === selected)!,
       nodes,
       source: scene.source,
@@ -746,8 +752,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('openBench').onclick = () => {
     if (clean()) input('benchFile').click()
   }
-  function openRecord(raw: { format: string }) {
+  function openRecord(raw: { format: string; source?: string }) {
     if (!clean()) return
+    if (raw.format === 'tensor-space.lemmas/1') {
+      if (typeof raw.source !== 'string' || raw.source.length > 12000)
+        throw Error('Invalid notebook.')
+      launch(raw.source)
+      return
+    }
     if (raw.format === 'tensor-space.library/1') {
       const text = importLibrary(scene.source, scene.t, raw)
       if (change(text)) status('Definitions inserted. Find them in Add or My functions.')

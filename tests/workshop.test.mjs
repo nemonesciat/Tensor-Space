@@ -118,3 +118,15 @@ test('Cartan formula in four charts, flow and singularity rejection', () => {
     ).sample(0, 0),
   )
 })
+import { collection, describeSource } from '../src/library/registry.ts'
+import { catalog } from '../src/library/catalog.ts'
+test('public entries have resolvable dependencies and invalid notebook records fail', () => {
+  const pack = collection()
+  assert.ok(catalog(pack).length > 30)
+  for (const { record: r } of pack.entries) {
+    const g = describeSource(r.source, 'layout' in r ? false : true)
+    for (const n of g) assert.ok(n.deps.every((k) => g.some((d) => d.key === k)))
+  }
+  pack.entries.at(-1).record.source = 'lemma Wrong(A): A=0\ncheck'
+  assert.throws(() => catalog(pack))
+})

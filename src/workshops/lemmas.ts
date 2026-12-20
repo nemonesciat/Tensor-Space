@@ -1,6 +1,6 @@
 import { prove, scripts } from '../proofs/statements.ts'
-import { el, button, choose, download } from './ui.ts'
-export function lemmas(box: HTMLElement) {
+import { type Session, el, button, choose, download } from './ui.ts'
+export function lemmas(box: HTMLElement, session: Session) {
   const editor = document.createElement('textarea'),
     report = el('pre')
   editor.rows = 10
@@ -13,6 +13,7 @@ export function lemmas(box: HTMLElement) {
     run()
   }
   function run() {
+    session.notebook = editor.value
     try {
       report.textContent = prove(editor.value).log.join('\n')
     } catch (e) {
@@ -28,9 +29,18 @@ export function lemmas(box: HTMLElement) {
     ),
     menu,
     button('Check', run),
-    button('Save notebook', () => download('lemmas.txt', editor.value)),
+    button('Save notebook', () =>
+      download(
+        'lemmas.json',
+        JSON.stringify({ format: 'tensor-space.lemmas/1', source: editor.value }),
+      ),
+    ),
     editor,
     report,
   )
-  load()
+  if (session.notebook !== undefined) {
+    editor.value = session.notebook
+    menu.selectedIndex = -1
+    run()
+  } else load()
 }
