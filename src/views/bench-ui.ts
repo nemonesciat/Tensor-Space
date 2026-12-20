@@ -1,3 +1,4 @@
+import { sharedUI } from './shared-ui.ts'
 import { dynamicUI } from './dynamic-ui.ts'
 import { diagramUI } from './diagram-ui.ts'
 import { sculptorUI } from './sculptor-ui.ts'
@@ -408,6 +409,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     atlasStudio,
     () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
   )
+  sharedUI((code) => openManifold(code, true))
   dynamicUI((code) => openManifold(code, true))
   const openDiagrams = diagramUI(
     () => {

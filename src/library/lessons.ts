@@ -932,3 +932,13 @@ add(
   'Paper XIV supplies the phase and memory. Each arriving tensor writes a metric stamp for the next leg in this numerical experiment.',
   { kind: 'dynamicGeometry' },
 )
+
+add(
+  'Workbench',
+  'sharedGeometry',
+  'Self-organizing geometry · Paper XIV',
+  'Can B steer A through the metric?',
+  'Play the encounter. Compare the mint path with its dashed replay when B cannot write.',
+  'All tensors move in the old field before writing their contributions together. The new directions steer the next round.',
+  { kind: 'sharedGeometry' },
+)

@@ -21,3 +21,13 @@ Height represents log length scale. K reports intrinsic Gaussian curvature of th
 ## Replay
 
 **Save .tsr** exports all legs using `vertex3`, `metricStep` and `resumeAt`. Use **Open TensorScript** to inspect the program or run `node --experimental-strip-types src/cli.mjs geometry dynamic.tsr` in TensorScript 0.29. **CSV** records the incoming driver state, arrival components and post-update scale and curvature for each leg. Compare 24 and 96 steps to check numerical sensitivity.
+
+## Shared geometry
+
+[Open Encounter](https://nemonesciat.github.io/Tensor-Space/shared-071.html#sharedGeometry). Follow A in mint. The dashed paths replay the experiment with B travelling but unable to write. By round 2 the headings differ. At round 3 the positions diverge. At round 12 A ends near v = −0.597 while its control ends near v = +0.616. The gap is Euclidean distance in chart coordinates. Both sets of paths are drawn on the live relief.
+
+- Set B's influence to 0 and choose **Recompute**. With **Mute B**, both runs now agree. Try −1 to reverse the sign of B's contribution.
+- Select **Three travellers** for eight rounds with a third input. Compare **Frozen metric** and **No memory turn**. The latter keeps phase tripling.
+- **Save .tsr** and **Control .tsr** reproduce the two runs in TensorScript 0.30. **CSV** records round endpoints, strengths, driver state and coordinate gaps.
+
+Each initial heading defines a unit vector, a rank-one tensor. Each round uses advanceAt to choose a straight segment from the current components with boundary taper. Transport uses the previous field throughout the round. sharedStep then sums the arrivals' signed contributions in log length and advances one common Paper XIV driver. Current stamps take priority, with the strongest faded older stamps filling the remaining slots up to five. resumeAt starts the next round in the new orthonormal frame. These are interacting chart trajectories. Neither self-organization in the limit nor convergence to an attractor is assumed.

@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.71 · [Self-organizing geometry](https://nemonesciat.github.io/Tensor-Space/shared-071.html#sharedGeometry)** · Follow two or three tensors through one evolving metric. [Workshop](DYNAMIC-GEOMETRY.md#shared-geometry) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Atlas#shared-metric-feedback)
+
 **0.70 · [Dynamic geometry](https://nemonesciat.github.io/Tensor-Space/dynamic-070.html#dynamicGeometry)** · Watch a travelling tensor change its next journey. [Workshop](DYNAMIC-GEOMETRY.md) · [TensorScript operations](https://github.com/nemonesciat/TensorScript/wiki/Atlas#dynamic-geometry)
 
 **0.69 · [Living atlas](https://nemonesciat.github.io/Tensor-Space/living-069.html#livingAtlas)** · Follow tensors across a folded 3D network. [Guide](DIAGRAM-GEOMETRY.md) · [Executable probes](https://github.com/nemonesciat/TensorScript/wiki/Atlas#living-atlas)

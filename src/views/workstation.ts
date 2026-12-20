@@ -4,6 +4,7 @@ export function labGroup(id: string) {
   if (
     [
       'diagramLab',
+      'sharedLab',
       'dynamicLab',
       'sculptorLab',
       'atlasLab',
