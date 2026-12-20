@@ -1,3 +1,5 @@
+import { atlas } from './atlas.ts'
+import { modify, modifiers } from './sculpt.ts'
 import {
   type Axes,
   type Sheet,
@@ -8,7 +10,7 @@ import {
   plane,
   count,
 } from './sheets.ts'
-const sheetOps = ['sheet', 'entry', 'plane', 'traceAxes']
+const sheetOps = [...Object.keys(modifiers), 'sheet', 'entry', 'plane', 'traceAxes']
 import { indexForm, indexSource, type IndexForm } from './indices.ts'
 import { expression } from './model.ts'
 import { apply, product, determinant, transpose, inverse } from './spaces.ts'
@@ -111,6 +113,7 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  ...Object.fromEntries(atlas.map((x) => [x.id, x.source])),
   sheets: [
     'K = scalar(t)',
     'R = sheet(i:3,j:3,k:3,l:3; K*(max(0,1-abs(i-k))*max(0,1-abs(j-l))-max(0,1-abs(i-l))*max(0,1-abs(j-k))))',
@@ -397,7 +400,11 @@ export function runProgram(source: string, t: number): NodeResult[] {
           args = []
         } else if (call && sheetOps.includes(call[1])) {
           key = call[1]
-          if (key === 'sheet') {
+          if (Object.hasOwn(modifiers, key)) {
+            args = split(call[2])
+            axes = ref(args[0], 'tensor').axes!
+            spec = op('tensor', ['tensor'], modifiers[key], (v) => modify(axes!, v, key))
+          } else if (key === 'sheet') {
             sheet = parseSheet(call[2])
             axes = sheet
             if ((sheetBudget -= count(sheet)) < 0)

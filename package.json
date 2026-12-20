@@ -1,9 +1,9 @@
 {
   "name": "tensor-space",
-  "version": "0.10.0-dev.0",
+  "version": "0.11.0-dev.0",
   "description": "Offline tensor networks and synchronized mathematical projections",
   "scripts": {
-    "test": "node --experimental-strip-types test.mjs && node --experimental-strip-types memory.test.mjs",
+    "test": "node --experimental-strip-types test.mjs && node --experimental-strip-types memory.test.mjs && node --experimental-strip-types workshop.test.mjs",
     "build": "node build.mjs",
     "site": "npm run build && node --experimental-strip-types site.mjs",
     "check": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --allowImportingTsExtensions main.ts",

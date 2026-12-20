@@ -14,9 +14,10 @@
       <option value="contraction">Cross product</option>
       <option value="pulse">Volume wave</option>
     </select>
-    <button id="addNode">＋ Add</button><button id="newSheet">＋ Tensor sheet</button
-    ><button id="arrangeNodes">Arrange</button> <button id="benchUndo">Undo</button
-    ><button id="benchRedo">Redo</button> <span class="grow"></span><label for="benchT">t</label
+    <button id="addNode">＋ Add</button><button id="workshopOpen">Workshops</button
+    ><button id="newSheet">＋ Tensor sheet</button><button id="arrangeNodes">Arrange</button>
+    <button id="benchUndo">Undo</button><button id="benchRedo">Redo</button>
+    <span class="grow"></span><label for="benchT">t</label
     ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
       id="benchNumber"
     ></output>
@@ -117,6 +118,7 @@
     <div id="catalogList"></div>
     <p id="catalogNotice" role="status"></p>
   </dialog>
+  <dialog id="workshops" aria-label="Workshops"></dialog>
   <dialog id="sheetEditor" aria-label="Tensor sheets">
     <div class="benchBar">
       <strong>Tensor sheets</strong><span class="grow"></span

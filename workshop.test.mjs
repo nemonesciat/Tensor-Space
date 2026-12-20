@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { classic, modify } from './sculpt.ts'
+import { runProgram, programs } from './schematic.ts'
+import { atlas } from './atlas.ts'
+test('atlas workloads execute across parameter range', () => {
+  for (const { id } of atlas)
+    for (const t of [-2, 0, 0.5, 2]) assert.ok(runProgram(programs[id], t).length)
+  for (const id of ['atlas-boost', 'light', 'spaceform', 'symplectic'])
+    assert.ok(
+      runProgram(programs[id], 1)
+        .at(-1)
+        .value.every((x) => Math.abs(x) < 1e-12),
+    )
+})
+test('4D projection dimensions by elimination on all basis tensors', () => {
+  const s = { labels: [...'ijkl'], sizes: [4, 4, 4, 4] }
+  let rows = Array.from({ length: 256 }, (_, i) =>
+    Array.from({ length: 256 }, (_, j) => +(i === j)),
+  )
+  for (const [k, op] of classic.entries()) {
+    rows = rows.map((v) => modify(s, v, op))
+    const pivots = new Map()
+    for (const row of rows) {
+      const v = row.slice()
+      for (let i = 0; i < 256; i++)
+        if (Math.abs(v[i]) > 1e-9) {
+          if (!pivots.has(i)) {
+            pivots.set(
+              i,
+              v.map((x) => x / v[i]),
+            )
+            break
+          }
+          const p = pivots.get(i),
+            a = v[i]
+          for (let j = i; j < 256; j++) v[j] -= a * p[j]
+        }
+    }
+    assert.equal(pivots.size, [96, 36, 21, 20, 10][k])
+  }
+})
+test('both Weyl projections have zero metric trace', () => {
+  const n = runProgram(programs.riemann, 0.5)[0]
+  assert.throws(() => modify(n.axes, n.value, 'weyl4'))
+  const r = classic.slice(0, 4).reduce((v, key) => modify(n.axes, v, key), n.value)
+  for (const op of ['weyl4', 'weylL']) {
+    const w = modify(n.axes, r, op)
+    for (let j = 0; j < 4; j++)
+      for (let l = 0; l < 4; l++)
+        assert.ok(
+          Math.abs(
+            [0, 1, 2, 3].reduce(
+              (x, i) => x + (i === 3 && op === 'weylL' ? -1 : 1) * w[i * 68 + j * 16 + l],
+              0,
+            ),
+          ) < 1e-10,
+        )
+  }
+})

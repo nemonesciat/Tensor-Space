@@ -1,3 +1,5 @@
+import { workshops } from './workshops.ts'
+import { atlas } from './atlas.ts'
 import { sheetEditor } from './sheet-ui.ts'
 import { catalog as readCatalog } from './catalog.ts'
 import { probeUI, panelControls } from './probe-ui.ts'
@@ -40,6 +42,27 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     graph = $('benchGraph'),
     sheet = $('sheet')
   const dialog = $('benchAdd') as HTMLDialogElement
+  for (const x of atlas)
+    ($('benchExamples') as HTMLSelectElement).add(new Option(x.area + ' · ' + x.name, x.id))
+  $('workshopOpen').onclick = () => {
+    if (!clean()) return
+    workshops({
+      node: nodes.find((n) => n.name === selected)!,
+      nodes,
+      source: scene.source,
+      t: scene.t,
+      append: (lines, key) => {
+        if (change(scene.source + '\n' + lines.join('\n'))) {
+          modal('workshops').close()
+          select(key)
+          graph.scrollTo(graph.scrollWidth, 0)
+        } else alertError()
+        function alertError() {
+          modal('workshops').append(el('p', $('benchStatus').textContent!))
+        }
+      },
+    })
+  }
   const paintProbe = probeUI()
   panelControls()
   let scene = seed(programs.order),
@@ -438,7 +461,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
     $('upGroup').hidden = !path.length
     $('scopeName').textContent = ['Project', ...path].join(' / ')
-    $('newSheet').hidden =
+    $('workshopOpen').hidden =
+      $('newSheet').hidden =
       $('groupNodes').hidden =
       $('addNode').hidden =
       $('arrangeNodes').hidden =
@@ -561,17 +585,19 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (!Object.hasOwn(programs, key)) return
     path = []
     selected =
-      key === 'sheets'
-        ? 'R'
-        : key === 'derivation'
-          ? 'lhs'
-          : key === 'indexed'
-            ? 'C'
-            : key === 'jacobi'
-              ? 'J'
-              : key === 'commutator'
-                ? 'difference'
-                : 'M'
+      key === 'riemann'
+        ? 'T'
+        : key === 'sheets'
+          ? 'R'
+          : key === 'derivation'
+            ? 'lhs'
+            : key === 'indexed'
+              ? 'C'
+              : key === 'jacobi'
+                ? 'J'
+                : key === 'commutator'
+                  ? 'difference'
+                  : 'M'
     commit(seed(programs[key as keyof typeof programs]))
     $('bothPanes').click()
     $('probeFit').click()

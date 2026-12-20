@@ -1,3 +1,4 @@
+import { atlas } from './atlas.ts'
 export type Lesson = {
   id: string
   name: string
@@ -621,3 +622,6 @@ add(
   'In this Euclidean constant curvature example, summing Rᵢⱼᵢₗ over i gives 2K times the identity. Editing one cell independently can break curvature symmetries.',
   { kind: 'bench' },
 )
+
+for (const x of atlas)
+  add(x.area + ' · Atlas', x.id, x.name, x.task, x.task, x.answer, { kind: 'bench' })
