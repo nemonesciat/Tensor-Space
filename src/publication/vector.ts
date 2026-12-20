@@ -146,7 +146,9 @@ export function tikz(p: Plate) {
       p.a,
       p.b,
       'FFFFFF',
-      ...p.marks.map((m) => ('path' in m ? m.stroke : m.color)),
+      ...p.marks.flatMap((m) =>
+        'path' in m ? [m.stroke, ...(m.fill ? [m.fill] : [])] : [m.color],
+      ),
     ]),
   ]
   return [

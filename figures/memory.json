@@ -1,0 +1,167 @@
+{
+  "format": "tensor-space.figure/1",
+  "mode": "geometry",
+  "selected": "difference",
+  "data": {
+    "probe": [
+      1.1,
+      0.8,
+      0.5
+    ],
+    "terms": [
+      {
+        "name": "AC",
+        "matrix": [
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        "vector": [
+          1.9000000000000001,
+          1.6,
+          0.5
+        ]
+      },
+      {
+        "name": "BD",
+        "matrix": [
+          -0.8414709848078965,
+          0.5403023058681398,
+          0,
+          0.5403023058681398,
+          0.8414709848078965,
+          0,
+          0,
+          0,
+          1
+        ],
+        "vector": [
+          -0.4933762385941744,
+          1.2675093243012712,
+          0.5
+        ]
+      },
+      {
+        "name": "-AD",
+        "matrix": [
+          -0.5,
+          -1,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ],
+        "vector": [
+          -1.35,
+          -1.1,
+          -0.5
+        ]
+      },
+      {
+        "name": "-BC",
+        "matrix": [
+          -0.5403023058681398,
+          1.682941969615793,
+          0,
+          -0.8414709848078965,
+          -1.0806046117362795,
+          0,
+          0,
+          0,
+          -1
+        ],
+        "vector": [
+          0.7520210392376808,
+          -1.7901017726777098,
+          -0.5
+        ]
+      }
+    ],
+    "sum": [
+      0.8086448006435064,
+      -0.02259244837643859,
+      0
+    ],
+    "gap": 0.8089603403946439
+  },
+  "title": "The price of switching partners",
+  "caption": "Each numbered arrow is a signed map applied to p. Wireframes show images of the unit sphere. The gap is measured in 3D before projection.",
+  "evidence": "Symbolic / difference = factored / 4 exact cancellations   /   t = 1/2",
+  "width": 960,
+  "height": 684,
+  "options": {
+    "view": "geometry",
+    "style": "color",
+    "number": 1,
+    "link": ""
+  },
+  "input": {
+    "format": "tensor-space.proof/1",
+    "scene": {
+      "format": "tensor-space.schematic/1",
+      "source": "A = shear(t)\nB = rotate(1)\nC = matrix(1,0,0,0,2,0,0,0,1)\nD = matrix(0,1,0,1,0,0,0,0,1)\nAC = compose(A,C)\nBD = compose(B,D)\nAD = compose(A,D)\nBC = compose(B,C)\naligned = plus(AC,BD)\ncrossed = plus(AD,BC)\ndifference = minus(aligned,crossed)\nfirst = minus(A,B)\nsecond = minus(C,D)\nfactored = compose(first,second)",
+      "t": 0.5,
+      "layout": {}
+    },
+    "path": [],
+    "left": "difference",
+    "right": "factored",
+    "history": {
+      "routes": [
+        {
+          "name": "Aligned terms first",
+          "moves": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Crossed terms first",
+          "moves": [
+            [
+              3,
+              6
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        }
+      ],
+      "active": 0,
+      "step": 0
+    }
+  }
+}

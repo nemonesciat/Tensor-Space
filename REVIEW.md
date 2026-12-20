@@ -49,3 +49,7 @@ Test the agent handoff in NOTATION.md. Inspect free-leg ordering, mixed-index ch
 ## 0.20 · Repeated scaling
 
 See SCALING.md. Check fixed framing with the growth example and compare the local determinant against uniform cubed length change. Ambient iterations reevaluate nonlinear fields and are view-only. The iterate operation is an executable project node.
+
+## 0.21 · Geometric figures
+
+Review the geometric plates in PUBLICATION.md. The workbench and exports check exact cancellation separately from the numerical residual. Please assess label clarity at different angles and whether the diagrams adequately separate probe evidence from algebraic claims.

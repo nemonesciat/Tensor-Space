@@ -1,0 +1,71 @@
+{
+  "format": "tensor-space.figure/1",
+  "mode": "components",
+  "selected": "C",
+  "data": {
+    "contributions": [
+      [
+        0.6967067093471654,
+        -0.7173560908995228,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.3586780454497614,
+        0.3483533546735827,
+        0,
+        0.7173560908995228,
+        0.6967067093471654,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "output": [
+      1.0553847547969268,
+      -0.3690027362259401,
+      0,
+      0.7173560908995228,
+      0.6967067093471654,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "title": "Inside the contraction for C",
+  "caption": "Each lower tile multiplies one column of the left matrix by the matching row of the right. Sum corresponding cells to recover the output. Darker cells have larger magnitude.",
+  "evidence": "Numerical illustration   /   t = 1/2",
+  "width": 900,
+  "height": 573,
+  "options": {
+    "node": "C",
+    "view": "components",
+    "style": "color",
+    "number": 1,
+    "link": ""
+  },
+  "input": {
+    "format": "tensor-space.schematic/1",
+    "source": "A = shear(t)\nB = rotate(0.8)\nv = vector(1,1,0.5)\nC[i,k] = A[i,j] B[j,k]\nw[i] = C[i,j] v[j]\ns[] = C[j,j]",
+    "t": 0.5,
+    "layout": {}
+  }
+}

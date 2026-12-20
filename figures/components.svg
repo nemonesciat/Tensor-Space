@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 573" width="900pt" height="573pt">
+<title>Inside the contraction for C</title><desc>Each lower tile multiplies one column of the left matrix by the matching row of the right. Sum corresponding cells to recover the output. Darker cells have larger magnitude. Numerical illustration   /   t = 1/2</desc>
+<rect width="100%" height="100%" fill="white"/>
+<path d="M 160 107 L 224.5 107 L 224.5 138.5 L 160 138.5 Z" fill="#207ea6" stroke="#207ea6" stroke-width="0.2"/>
+<text text-anchor="middle" x="193" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<path d="M 226 107 L 290.5 107 L 290.5 138.5 L 226 138.5 Z" fill="#5ea1bf" stroke="#5ea1bf" stroke-width="0.2"/>
+<text text-anchor="middle" x="259" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0.5</text>
+<path d="M 292 107 L 356.5 107 L 356.5 138.5 L 292 138.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="325" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 160 140 L 224.5 140 L 224.5 171.5 L 160 171.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="193" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 226 140 L 290.5 140 L 290.5 171.5 L 226 171.5 Z" fill="#207ea6" stroke="#207ea6" stroke-width="0.2"/>
+<text text-anchor="middle" x="259" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<path d="M 292 140 L 356.5 140 L 356.5 171.5 L 292 171.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="325" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 160 173 L 224.5 173 L 224.5 204.5 L 160 204.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="193" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 226 173 L 290.5 173 L 290.5 204.5 L 226 204.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="259" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 292 173 L 356.5 173 L 356.5 204.5 L 292 204.5 Z" fill="#207ea6" stroke="#207ea6" stroke-width="0.2"/>
+<text text-anchor="middle" x="325" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<text text-anchor="middle" x="259" y="87" font-size="19" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">A</text>
+<path d="M 540 107 L 604.5 107 L 604.5 138.5 L 540 138.5 Z" fill="#4392b4" stroke="#4392b4" stroke-width="0.2"/>
+<text text-anchor="middle" x="573" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.697</text>
+<path d="M 606 107 L 670.5 107 L 670.5 138.5 L 606 138.5 Z" fill="#4090b3" stroke="#4090b3" stroke-width="0.2"/>
+<text text-anchor="middle" x="639" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">-0.717</text>
+<path d="M 672 107 L 736.5 107 L 736.5 138.5 L 672 138.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="705" y="126.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 540 140 L 604.5 140 L 604.5 171.5 L 540 171.5 Z" fill="#4090b3" stroke="#4090b3" stroke-width="0.2"/>
+<text text-anchor="middle" x="573" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.717</text>
+<path d="M 606 140 L 670.5 140 L 670.5 171.5 L 606 171.5 Z" fill="#4392b4" stroke="#4392b4" stroke-width="0.2"/>
+<text text-anchor="middle" x="639" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.697</text>
+<path d="M 672 140 L 736.5 140 L 736.5 171.5 L 672 171.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="705" y="159.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 540 173 L 604.5 173 L 604.5 204.5 L 540 204.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="573" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 606 173 L 670.5 173 L 670.5 204.5 L 606 204.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="639" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 672 173 L 736.5 173 L 736.5 204.5 L 672 204.5 Z" fill="#207ea6" stroke="#207ea6" stroke-width="0.2"/>
+<text text-anchor="middle" x="705" y="192.5" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<text text-anchor="middle" x="639" y="87" font-size="19" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">B</text>
+<text text-anchor="middle" x="450" y="164" font-size="22" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">x</text>
+<path d="M 25 229 L 875 229" fill="none" stroke="#bec5cc" stroke-width="1"/>
+<text text-anchor="middle" x="114" y="263" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">Inner index 1</text>
+<path d="M 30 282 L 84.5 282 L 84.5 312.5 L 30 312.5 Z" fill="#4895b6" stroke="#4895b6" stroke-width="0.2"/>
+<text text-anchor="middle" x="58" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.697</text>
+<path d="M 86 282 L 140.5 282 L 140.5 312.5 L 86 312.5 Z" fill="#4593b5" stroke="#4593b5" stroke-width="0.2"/>
+<text text-anchor="middle" x="114" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">-0.717</text>
+<path d="M 142 282 L 196.5 282 L 196.5 312.5 L 142 312.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="170" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 30 314 L 84.5 314 L 84.5 344.5 L 30 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="58" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 86 314 L 140.5 314 L 140.5 344.5 L 86 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="114" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 142 314 L 196.5 314 L 196.5 344.5 L 142 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="170" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 30 346 L 84.5 346 L 84.5 376.5 L 30 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="58" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 86 346 L 140.5 346 L 140.5 376.5 L 86 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="114" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 142 346 L 196.5 346 L 196.5 376.5 L 142 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="170" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<text text-anchor="middle" x="338" y="263" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">Inner index 2</text>
+<path d="M 254 282 L 308.5 282 L 308.5 312.5 L 254 312.5 Z" fill="#78b1c9" stroke="#78b1c9" stroke-width="0.2"/>
+<text text-anchor="middle" x="282" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0.359</text>
+<path d="M 310 282 L 364.5 282 L 364.5 312.5 L 310 312.5 Z" fill="#7ab2ca" stroke="#7ab2ca" stroke-width="0.2"/>
+<text text-anchor="middle" x="338" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0.348</text>
+<path d="M 366 282 L 420.5 282 L 420.5 312.5 L 366 312.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="394" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 254 314 L 308.5 314 L 308.5 344.5 L 254 344.5 Z" fill="#4593b5" stroke="#4593b5" stroke-width="0.2"/>
+<text text-anchor="middle" x="282" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.717</text>
+<path d="M 310 314 L 364.5 314 L 364.5 344.5 L 310 344.5 Z" fill="#4895b6" stroke="#4895b6" stroke-width="0.2"/>
+<text text-anchor="middle" x="338" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.697</text>
+<path d="M 366 314 L 420.5 314 L 420.5 344.5 L 366 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="394" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 254 346 L 308.5 346 L 308.5 376.5 L 254 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="282" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 310 346 L 364.5 346 L 364.5 376.5 L 310 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="338" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 366 346 L 420.5 346 L 420.5 376.5 L 366 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="394" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<text text-anchor="middle" x="226" y="336" font-size="25" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">+</text>
+<text text-anchor="middle" x="562" y="263" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">Inner index 3</text>
+<path d="M 478 282 L 532.5 282 L 532.5 312.5 L 478 312.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="506" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 534 282 L 588.5 282 L 588.5 312.5 L 534 312.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="562" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 590 282 L 644.5 282 L 644.5 312.5 L 590 312.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="618" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 478 314 L 532.5 314 L 532.5 344.5 L 478 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="506" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 534 314 L 588.5 314 L 588.5 344.5 L 534 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="562" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 590 314 L 644.5 314 L 644.5 344.5 L 590 344.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="618" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 478 346 L 532.5 346 L 532.5 376.5 L 478 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="506" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 534 346 L 588.5 346 L 588.5 376.5 L 534 376.5 Z" fill="#f4f8fa" stroke="#f4f8fa" stroke-width="0.2"/>
+<text text-anchor="middle" x="562" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 590 346 L 644.5 346 L 644.5 376.5 L 590 376.5 Z" fill="#2681a8" stroke="#2681a8" stroke-width="0.2"/>
+<text text-anchor="middle" x="618" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<text text-anchor="middle" x="450" y="336" font-size="25" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">+</text>
+<text text-anchor="middle" x="786" y="263" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">C</text>
+<path d="M 702 282 L 756.5 282 L 756.5 312.5 L 702 312.5 Z" fill="#b65c20" stroke="#b65c20" stroke-width="0.2"/>
+<text text-anchor="middle" x="730" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1.06</text>
+<path d="M 758 282 L 812.5 282 L 812.5 312.5 L 758 312.5 Z" fill="#d29b76" stroke="#d29b76" stroke-width="0.2"/>
+<text text-anchor="middle" x="786" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">-0.369</text>
+<path d="M 814 282 L 868.5 282 L 868.5 312.5 L 814 312.5 Z" fill="#fbf7f4" stroke="#fbf7f4" stroke-width="0.2"/>
+<text text-anchor="middle" x="842" y="301" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 702 314 L 756.5 314 L 756.5 344.5 L 702 344.5 Z" fill="#c27745" stroke="#c27745" stroke-width="0.2"/>
+<text text-anchor="middle" x="730" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.717</text>
+<path d="M 758 314 L 812.5 314 L 812.5 344.5 L 758 344.5 Z" fill="#c37948" stroke="#c37948" stroke-width="0.2"/>
+<text text-anchor="middle" x="786" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">0.697</text>
+<path d="M 814 314 L 868.5 314 L 868.5 344.5 L 814 344.5 Z" fill="#fbf7f4" stroke="#fbf7f4" stroke-width="0.2"/>
+<text text-anchor="middle" x="842" y="333" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 702 346 L 756.5 346 L 756.5 376.5 L 702 376.5 Z" fill="#fbf7f4" stroke="#fbf7f4" stroke-width="0.2"/>
+<text text-anchor="middle" x="730" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 758 346 L 812.5 346 L 812.5 376.5 L 758 376.5 Z" fill="#fbf7f4" stroke="#fbf7f4" stroke-width="0.2"/>
+<text text-anchor="middle" x="786" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">0</text>
+<path d="M 814 346 L 868.5 346 L 868.5 376.5 L 814 376.5 Z" fill="#b76026" stroke="#b76026" stroke-width="0.2"/>
+<text text-anchor="middle" x="842" y="365" font-size="13" font-family="Arial, sans-serif" font-style="normal" fill="#FFFFFF">1</text>
+<text text-anchor="middle" x="674" y="336" font-size="25" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">=</text>
+<text text-anchor="middle" x="450" y="452" font-size="21" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">C[i,k] = sum over j of A[i,j] B[j,k]</text>
+<text text-anchor="middle" x="450" y="34" font-size="24" font-family="Times New Roman, serif" font-style="normal" fill="#192B40">Inside the contraction for C</text>
+<path d="M 24 50 L 876 50" fill="none" stroke="#45596D" stroke-width="0.7"/>
+<text text-anchor="middle" x="867" y="452" font-size="14" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">(1)</text>
+<text text-anchor="middle" x="450" y="487" font-size="13" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">Each lower tile multiplies one column of the left matrix by the matching row of the</text>
+<text text-anchor="middle" x="450" y="505" font-size="13" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">right. Sum corresponding cells to recover the output. Darker cells have larger</text>
+<text text-anchor="middle" x="450" y="523" font-size="13" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">magnitude.</text>
+<text text-anchor="middle" x="450" y="551" font-size="12" font-family="Arial, sans-serif" font-style="normal" fill="#006B99">Numerical illustration   /   t = 1/2</text>
+</svg>

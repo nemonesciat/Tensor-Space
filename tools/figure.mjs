@@ -16,6 +16,9 @@ export function exportFigure(raw, args) {
     if (!value) throw Error('Missing value for ' + key)
     if (key === '--out') prefix = value
     else if (key === '--format') format = value
+    else if (key === '--probe')
+      options.probe = value.split(',').map((v) => (v.trim() ? Number(v) : NaN))
+    else if (key === '--yaw' || key === '--pitch') options[key.slice(2)] = Number(value)
     else if (key === '--number') options.number = Number(value)
     else if (['--style', '--title', '--node', '--view', '--link', '--caption'].includes(key))
       options[key.slice(2)] = value

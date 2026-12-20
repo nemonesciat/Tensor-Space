@@ -1,4 +1,4 @@
-import { figure, sample } from '../publication/figure.ts'
+import { figure, sample, jacobi, type Options } from '../publication/figure.ts'
 import { programs } from '../schematic/schematic.ts'
 import { el, button, choose, type Tool } from './ui.ts'
 export function preview(host: HTMLElement, svg: string) {
@@ -14,6 +14,10 @@ export const publication: Tool = (box, s) => {
     project,
     sample,
     { ...project, source: programs.indexed },
+    jacobi,
+    sample,
+    { ...project, source: 'M = matrix(1,0.55,0,-0.22,1,0.25,0,0,0.82)' },
+    { ...project, source: programs.contraction },
     ...(s.notebook ? [{ format: 'tensor-space.lemmas/1', source: s.notebook }] : []),
   ]
   const menu = choose(
@@ -21,13 +25,43 @@ export const publication: Tool = (box, s) => {
       'Current project',
       'Aligned vs crossed',
       'Index notation',
+      'Jacobi in 3D',
+      'Memory price in 3D',
+      'Map dynamics',
+      'Rank-three contraction',
       ...(s.notebook ? ['Notebook'] : []),
     ],
     reset,
   )
   const node = choose([], draw),
     style = choose(['color', 'mono'], draw),
-    view = choose(['auto', 'tree', 'indices', 'pairing'], draw)
+    view = choose(
+      ['auto', 'geometry', 'dynamics', 'components', 'tree', 'indices', 'pairing'],
+      draw,
+    )
+  const controls = el('div')
+  const angles = ['Yaw', 'Pitch'].map((label) => {
+    const slider = document.createElement('input')
+    slider.type = 'range'
+    slider.min = '-360'
+    slider.max = '360'
+    slider.step = 'any'
+    slider.oninput = draw
+    const holder = el('label', label)
+    holder.append(slider)
+    controls.append(holder)
+    return slider
+  })
+  const probe = document.createElement('input')
+  probe.placeholder = 'x,y,z'
+  probe.setAttribute('aria-label', 'Probe x,y,z')
+  probe.onchange = draw
+  controls.append(el('span', 'Probe'), probe)
+  function position(opts: Options = {}) {
+    angles[0].value = String(opts.yaw ?? 30)
+    angles[1].value = String(opts.pitch ?? 22)
+    probe.value = opts.probe?.join(',') ?? ''
+  }
   const fields = ['Title', 'Caption', 'Equation', 'Replay URL'].map((label) => {
     const i = document.createElement('input')
     i.placeholder = label
@@ -55,15 +89,46 @@ export const publication: Tool = (box, s) => {
     for (const name of choices) node.add(new Option(name, name))
     node.value = menu.selectedIndex === 0 ? s.node.name : menu.selectedIndex === 2 ? 'C' : ''
     node.hidden = !choices.length
-    view.value = 'auto'
+    const idx = menu.selectedIndex
+    view.value =
+      idx === 0 && s.node.kind === 'map'
+        ? 'geometry'
+        : idx === 3 || idx === 4
+          ? 'geometry'
+          : idx === 5
+            ? 'dynamics'
+            : idx === 6
+              ? 'components'
+              : 'auto'
+    if (idx === 6) {
+      node.add(new Option('out', 'out'))
+      node.value = 'out'
+      node.hidden = false
+    }
+    position(
+      idx === 0 ? s.camera : idx === 4 ? { probe: [1.1, 0.8, 0.5] } : { probe: [1, 0.8, 0.5] },
+    )
     title.value = caption.value = link.value = ''
     draw()
   }
   function draw() {
+    controls.hidden = !['geometry', 'dynamics'].includes(view.value)
+    probe.hidden = view.value !== 'geometry'
+    ;(probe.previousElementSibling as HTMLElement).hidden = probe.hidden
     sheet.replaceChildren()
     actions.replaceChildren()
     try {
       const bundle = figure(inputs[menu.selectedIndex], {
+        ...(!controls.hidden
+          ? {
+              yaw: +angles[0].value,
+              pitch: +angles[1].value,
+              probe:
+                probe.hidden || !probe.value.trim()
+                  ? undefined
+                  : probe.value.split(',').map((v) => (v.trim() ? Number(v) : NaN)),
+            }
+          : {}),
         style: style.value,
         view: view.value,
         node: node.value || undefined,
@@ -129,6 +194,7 @@ export const publication: Tool = (box, s) => {
       link.value = opts.link || ''
       style.value = opts.style || 'color'
       view.value = opts.view || 'auto'
+      position(opts)
       draw()
     } catch (e) {
       info.textContent = (e as Error).message
@@ -151,6 +217,7 @@ export const publication: Tool = (box, s) => {
     el('span', 'Equation'),
     num,
     link,
+    controls,
     sheet,
     info,
     actions,

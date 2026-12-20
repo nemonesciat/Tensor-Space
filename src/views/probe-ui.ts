@@ -1,3 +1,4 @@
+import { zeroPairs } from '../schematic/compounds.ts'
 import { Vector3 as V } from 'three'
 import katex from 'katex'
 import { measure, action, frame, formula } from '../schematic/probe.ts'
@@ -48,6 +49,7 @@ export function probeUI() {
     tip = [0, 0],
     yaw = 0.52,
     pitch = 0.38,
+    cancellations = 0,
     lockedSize = 0,
     lastSize = 2,
     zoom = 1,
@@ -241,7 +243,8 @@ export function probeUI() {
       ctx.fill()
       ctx.restore()
     }
-    if (terms.length > 1 && total.length() > 1e-10) arrow(origin, total, '#ff658a')
+    if (!cancellations && terms.length > 1 && total.length() > 1e-10)
+      arrow(origin, total, '#ff658a')
     for (const { start, end, color } of arrows) arrow(start, end, color)
     dot(origin, 3, white)
     text(origin, 'O', '#b0c0dc', -15, 16)
@@ -267,7 +270,14 @@ export function probeUI() {
               : chosen.kind === 'vector'
                 ? 'Vector length ' + fmt(total.length())
                 : 'Scalar action on p'
-    if (['map', 'scalar'].includes(chosen.kind) && point.length())
+    if (cancellations)
+      result.textContent =
+        chosen.name +
+        ' = 0 exactly · ' +
+        cancellations +
+        ' cancelling pairs · floating-point residual ' +
+        fmt(total.length())
+    else if (['map', 'scalar'].includes(chosen.kind) && point.length())
       result.textContent += ' · length ratio ' + fmt(total.length() / point.length()) + '×'
     if (lockedSize)
       result.textContent +=
@@ -357,39 +367,47 @@ export function probeUI() {
     paint()
   }
   new ResizeObserver(paint).observe(canvas)
-  return (nodes: NodeResult[], n: NodeResult) => {
-    graph = nodes
-    chosen = n
-    for (const id of ['probeTools', 'probeNote', 'probeControls'])
-      $(id).style.display = n.axes ? 'none' : ''
-    const eq = $('nodeFormula')
-    katex.render(formula(n, graph), eq, { throwOnError: false, trust: false, strict: false })
-    const keys = $('indexKeys')
-    keys.replaceChildren()
-    for (const key of n.indices?.sum ?? []) {
-      const b = document.createElement('button')
-      b.textContent = 'Σ ' + key + ' · trace wires'
-      const highlight = (on: boolean) => {
-        for (const card of document.querySelectorAll<HTMLElement>('#benchCards .mathCard')) {
-          const name = card.dataset.name!
-          card.classList.toggle(
-            'traced',
-            on && n.args.some((v, i) => v === name && n.indices!.slots[i].includes(key)),
-          )
+  return {
+    snapshot: () => ({
+      probe: point.toArray(),
+      yaw: ((yaw * 180) / Math.PI) % 360,
+      pitch: (pitch * 180) / Math.PI,
+    }),
+    draw: (nodes: NodeResult[], n: NodeResult) => {
+      graph = nodes
+      chosen = n
+      cancellations = n.kind === 'map' ? zeroPairs(graph, n.name) : 0
+      for (const id of ['probeTools', 'probeNote', 'probeControls'])
+        $(id).style.display = n.axes ? 'none' : ''
+      const eq = $('nodeFormula')
+      katex.render(formula(n, graph), eq, { throwOnError: false, trust: false, strict: false })
+      const keys = $('indexKeys')
+      keys.replaceChildren()
+      for (const key of n.indices?.sum ?? []) {
+        const b = document.createElement('button')
+        b.textContent = 'Σ ' + key + ' · trace wires'
+        const highlight = (on: boolean) => {
+          for (const card of document.querySelectorAll<HTMLElement>('#benchCards .mathCard')) {
+            const name = card.dataset.name!
+            card.classList.toggle(
+              'traced',
+              on && n.args.some((v, i) => v === name && n.indices!.slots[i].includes(key)),
+            )
+          }
+          for (const wire of document.querySelectorAll<SVGPathElement>('#cables path'))
+            wire.classList.toggle(
+              'traced',
+              on &&
+                wire.dataset.to === n.name &&
+                n.indices!.slots[Number(wire.dataset.port)]?.includes(key),
+            )
         }
-        for (const wire of document.querySelectorAll<SVGPathElement>('#cables path'))
-          wire.classList.toggle(
-            'traced',
-            on &&
-              wire.dataset.to === n.name &&
-              n.indices!.slots[Number(wire.dataset.port)]?.includes(key),
-          )
+        b.onmouseenter = b.onfocus = () => highlight(true)
+        b.onmouseleave = b.onblur = () => highlight(false)
+        keys.append(b)
       }
-      b.onmouseenter = b.onfocus = () => highlight(true)
-      b.onmouseleave = b.onblur = () => highlight(false)
-      keys.append(b)
-    }
-    update()
+      update()
+    },
   }
 }
 export function panelControls() {

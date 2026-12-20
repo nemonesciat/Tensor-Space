@@ -1,3 +1,7 @@
+import { zeroPairs } from '../schematic/compounds.ts'
+import { geometric, dynamics, components } from './geometry.ts'
+import jacobi from '../../examples/jacobi.proof.json' with { type: 'json' }
+export { jacobi }
 import sample from '../../examples/aligned-crossed.proof.json' with { type: 'json' }
 import checked from '../../formal/checked.json' with { type: 'json' }
 import { project, runProgram, type NodeResult } from '../schematic/schematic.ts'
@@ -9,6 +13,9 @@ import { matchReport } from '../proofs/lean-export.ts'
 import { Plate, pdf, svg, tikz } from './vector.ts'
 export { sample }
 export type Options = {
+  yaw?: number
+  pitch?: number
+  probe?: number[]
   node?: string
   style?: string
   number?: number
@@ -129,7 +136,7 @@ export function figure(input: unknown, options: Options = {}) {
   const { style = 'color', number = 1, view = 'auto', link = '' } = options
   if (
     !['color', 'mono'].includes(style) ||
-    !['auto', 'tree', 'indices', 'pairing'].includes(view) ||
+    !['auto', 'tree', 'indices', 'pairing', 'geometry', 'dynamics', 'components'].includes(view) ||
     !Number.isInteger(number) ||
     number < 1 ||
     number > 9999
@@ -138,6 +145,7 @@ export function figure(input: unknown, options: Options = {}) {
   if (link && (!/^https:\/\/[!-~]+$/.test(link) || new URL(link).protocol !== 'https:'))
     throw Error('Use an HTTPS replay link.')
   const p = new Plate(style === 'mono')
+  let data: unknown
   let title = '',
     caption = '',
     evidence = '',
@@ -194,7 +202,25 @@ export function figure(input: unknown, options: Options = {}) {
         ? 'Symbolic / ' + v.claim + ' / ' + route.cancellations + ' exact cancellations'
         : 'Unfinished proof / ' + v.claim
     }
-    if (mode === 'pairing') {
+    if (['geometry', 'dynamics', 'components'].includes(mode)) {
+      const jac =
+        !proof?.path.length && scene.source.trim() === jacobi.scene.source && selected === 'J'
+      const cancellations = mode === 'geometry' ? zeroPairs(nodes, n.name) : 0
+      const exactZero = cancellations > 0
+      const result =
+        mode === 'geometry'
+          ? geometric(p, n, nodes, options, jac ? 'jacobi' : match ? 'memory' : '', exactZero)
+          : mode === 'dynamics'
+            ? dynamics(p, n, options)
+            : components(p, n, nodes)
+      ;({ title, caption, equation, data } = result)
+      if (!proof || selected !== proof.c.left || mode !== 'geometry')
+        evidence =
+          mode === 'geometry' && exactZero
+            ? 'Symbolic / ' + n.name + ' = 0 / ' + cancellations + ' exact cancellations'
+            : 'Numerical illustration'
+      evidence += '   /   t = ' + rational(scene.t)
+    } else if (mode === 'pairing') {
       if (!match || (proof && proof.c.right !== 'factored'))
         throw Error('Use the aligned-crossed example with difference selected.')
       title = 'What changes when the partners switch?'
@@ -231,6 +257,7 @@ export function figure(input: unknown, options: Options = {}) {
     format: 'tensor-space.figure/1',
     mode,
     selected,
+    data,
     title,
     caption,
     evidence,

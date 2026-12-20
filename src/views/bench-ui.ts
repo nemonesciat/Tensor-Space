@@ -50,6 +50,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (!clean()) return
     workshops({
       startPublication,
+      camera: paintProbe.snapshot(),
       notebook,
       open: (raw) => {
         modal('workshops').close()
@@ -300,7 +301,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function inspect() {
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
-    paintProbe(nodes, n)
+    paintProbe.draw(nodes, n)
     box.replaceChildren()
     const title = el('strong', n.name + ' · ' + n.kind)
     title.style.color = color[n.kind]

@@ -120,3 +120,13 @@ export function expand(graph: NodeResult[], name: string) {
   })
   return { ...a, pairs, remaining: [...rest] }
 }
+
+// A small numerical result alone cannot certify a zero map.
+export function zeroPairs(graph: NodeResult[], name: string) {
+  try {
+    const { pairs, remaining } = expand(graph, name)
+    return remaining.length ? 0 : pairs.length
+  } catch {
+    return 0
+  }
+}
