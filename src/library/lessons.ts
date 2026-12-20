@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'ricciFlow',
+  'Ricci Flow Laboratory',
+  'What happens at a narrowing neck?',
+  'Press Play, magnify the neck, then cut and cap at the numerical cutoff.',
+  'Each circular section stands for a two-sphere. Compare the central radius with a round three-sphere. Surgery is an illustrative cut at a regular slice.',
+  { kind: 'ricciFlow' },
+)
+
+add(
+  'Workbench',
   'sharedGeometry',
   'Self-organizing geometry · Paper XIV',
   'Can B steer A through the metric?',

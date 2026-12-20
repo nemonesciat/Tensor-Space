@@ -18,6 +18,8 @@ const files = [
   'fields/feedback.ts',
   'fields/dynamics.ts',
   'recurrent.ts',
+  'fields/flow.ts',
+  'proofs/lean-input.ts',
   'fields/geometry.ts',
   'fields/slots.ts',
   'fields/jets.ts',

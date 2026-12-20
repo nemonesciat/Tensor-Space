@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'ricciFlow') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('flow-workshop'))
   } else if (l.kind === 'sharedGeometry') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('shared-workshop'))

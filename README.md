@@ -1,5 +1,9 @@
 # Tensor Space
 
+**0.74 · [Ricci Flow Laboratory](https://nemonesciat.github.io/Tensor-Space/flow-074.html#ricciFlow)** · [Equations, solver and Lean import](https://github.com/nemonesciat/TensorScript/wiki/Ricci-Flow)
+
+Play to the numerical cutoff, zoom into the neck and choose Cut & cap. Compare the round control and grid sizes. Each ring represents a two-sphere. Cut and cap is illustrative, with no subsequent evolution. Expand Lean bridge to compare integer matrix data and export an equality for external checking.
+
 **0.73 · [Solid 3D board](https://nemonesciat.github.io/Tensor-Space/solid-073.html#spatialBoard)** · [Zero tensor](https://nemonesciat.github.io/Tensor-Space/solid-073.html#zeroBoard) · [Start blank](https://nemonesciat.github.io/Tensor-Space/solid-073.html#blankBoard) · [Wiring and controls](SCHEMATIC-BOARD.md)
 
 **0.72 · [3D schematic](https://nemonesciat.github.io/Tensor-Space/board-072.html#spatialBoard)** · Edit a network while keeping its geometric preview open. [Board controls and shortcuts](SCHEMATIC-BOARD.md)

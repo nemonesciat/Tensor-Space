@@ -2480,23 +2480,23 @@ body.schematic #tabs #benchTab.on {
 
 #diagramLab [data-final]{display:block;color:#71efdc;margin-bottom:12px}
 
-:is(#dynamicLab,#sharedLab) .experiment {container-type:inline-size}
-:is(#dynamicLab,#sharedLab) .dgGrid {display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:12px;margin-top:10px}
-:is(#dynamicLab,#sharedLab) .dgGrid>div {min-width:0}
-:is(#dynamicLab,#sharedLab) canvas {position:static;display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-:is(#dynamicLab,#sharedLab) [data-view]{aspect-ratio:1020/540}
-:is(#dynamicLab,#sharedLab) [data-strip]{aspect-ratio:1020/126;cursor:crosshair}
-:is(#dynamicLab,#sharedLab) [data-time]{flex:1;min-width:110px}
-:is(#dynamicLab,#sharedLab) .controls {margin:7px 0}
-:is(#dynamicLab,#sharedLab) .dgPanel {display:grid;align-content:start;gap:8px;background:#102438;padding:12px;border-radius:9px}
-:is(#dynamicLab,#sharedLab) .dgPanel label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
-:is(#dynamicLab,#sharedLab) .dgPanel input[type=number]{width:65px}
-:is(#dynamicLab,#sharedLab) .dgPanel input[type=range]{width:115px}
-:is(#dynamicLab,#sharedLab) .dgPanel pre {background:#071724;color:#d4edff;white-space:pre-wrap;padding:9px;margin:0;line-height:1.55}
-:is(#dynamicLab,#sharedLab) b,:is(#dynamicLab,#sharedLab) output {color:#76edda}
-:is(#dynamicLab,#sharedLab) textarea {width:100%}
-:is(#dynamicLab,#sharedLab) [data-warning]{color:#ffb980}
-@container(max-width:800px){:is(#dynamicLab,#sharedLab) .dgGrid{grid-template-columns:1fr}}
+:is(#dynamicLab,#sharedLab,#flowLab) .experiment {container-type:inline-size}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgGrid {display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:12px;margin-top:10px}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgGrid>div {min-width:0}
+:is(#dynamicLab,#sharedLab,#flowLab) canvas {position:static;display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+:is(#dynamicLab,#sharedLab,#flowLab) [data-view]{aspect-ratio:1020/540}
+:is(#dynamicLab,#sharedLab,#flowLab) [data-strip]{aspect-ratio:1020/126;cursor:crosshair}
+:is(#dynamicLab,#sharedLab,#flowLab) [data-time]{flex:1;min-width:110px}
+:is(#dynamicLab,#sharedLab,#flowLab) .controls {margin:7px 0}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgPanel {display:grid;align-content:start;gap:8px;background:#102438;padding:12px;border-radius:9px}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgPanel label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgPanel input[type=number]{width:65px}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgPanel input[type=range]{width:115px}
+:is(#dynamicLab,#sharedLab,#flowLab) .dgPanel pre {background:#071724;color:#d4edff;white-space:pre-wrap;padding:9px;margin:0;line-height:1.55}
+:is(#dynamicLab,#sharedLab,#flowLab) b,:is(#dynamicLab,#sharedLab,#flowLab) output {color:#76edda}
+:is(#dynamicLab,#sharedLab,#flowLab) textarea {width:100%}
+:is(#dynamicLab,#sharedLab,#flowLab) [data-warning]{color:#ffb980}
+@container(max-width:800px){:is(#dynamicLab,#sharedLab,#flowLab) .dgGrid{grid-template-columns:1fr}}
 
 #benchGraph.spatial {overflow:clip;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 48% 46%,#172e44,#070e19)}
 .boardControls:not([hidden]) {display:flex;align-items:center;gap:4px}
