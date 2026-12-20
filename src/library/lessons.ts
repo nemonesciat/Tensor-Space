@@ -912,3 +912,13 @@ add(
   'The flat control keeps every seam and route. The remaining change measures the effect of the metric on parallel transport.',
   { kind: 'atlasNetwork' },
 )
+
+add(
+  'Workbench',
+  'livingAtlas',
+  'Living atlas',
+  'What does a transported tensor look like between nodes?',
+  'Orbit the folded surface. Scrub a wire or try Twisted sheet and watch component 2.',
+  'Transport follows the intrinsic metric. Folding a seam changes only the illustration.',
+  { kind: 'livingAtlas' },
+)

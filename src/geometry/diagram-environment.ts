@@ -146,6 +146,7 @@ function plan(s: Diagram, id: number) {
     if (!links.some((e) => e.id === k) || !Number.isInteger(w) || Math.abs(w) > 2)
       throw Error('Invalid wire winding.')
   if (s.map !== undefined) validatePlacement(s.map, nodes.length, links)
+  const departures = new Map<string, string[]>()
   let hop = 0
   const lines: string[] = [],
     keys: string[] = [],
@@ -233,8 +234,11 @@ function plan(s: Diagram, id: number) {
           )
         const via = s.bends[id]
         if (atlas) {
+          const starts = [key]
+          departures.set(id, starts)
           const edge = links.find((e) => e.id === id)!
           if (via) last = emit(edge.from, via, 'pass', [last], k + ' waypoint')
+          if (via) starts.push(last)
           for (const step of itinerary(atlas, edge)) {
             const next = 'w' + hop++
             lines.push(
@@ -249,6 +253,7 @@ function plan(s: Diagram, id: number) {
                 s.steps +
                 ')',
             )
+            starts.push(next)
             last = next
           }
           if (last !== key) wireKeys.set(id, last)
@@ -326,7 +331,7 @@ function plan(s: Diagram, id: number) {
   }
   const resolve = scope(nodes, -1, new Map())
   for (const n of nodes) keys.push(resolve(n.name))
-  return { nodes, links, keys, lines, wireKeys }
+  return { nodes, links, keys, lines, wireKeys, departures }
 }
 function evaluate(s: Diagram, p: ReturnType<typeof plan>, id: number) {
   const formula = [
@@ -371,7 +376,7 @@ function evaluate(s: Diagram, p: ReturnType<typeof plan>, id: number) {
     const first = via ? lookup.get(via)?.arrivals?.[0]?.angle : 0
     if (arrival) turns.set(edge.id, (first ?? 0) + arrival.angle)
   }
-  return { id, source, values, drift, turns }
+  return { id, source, values, drift, turns, lookup, departures: p.departures }
 }
 export function compareDiagrams(s: Diagram) {
   const p = plan(s, s.left),

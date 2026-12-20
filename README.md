@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.69 · [Living atlas](https://nemonesciat.github.io/Tensor-Space/living-069.html#livingAtlas)** · Follow tensors across a folded 3D network. [Guide](DIAGRAM-GEOMETRY.md) · [Executable probes](https://github.com/nemonesciat/TensorScript/wiki/Atlas#living-atlas)
+
 **0.68 · [Paint a tensor network](https://nemonesciat.github.io/Tensor-Space/atlas-network-068.html#atlasNetwork)** · Place a Workbench diagram on an editable atlas. [Guide](DIAGRAM-GEOMETRY.md) · [TensorScript crossEdge](https://github.com/nemonesciat/TensorScript/wiki/Atlas#networks-across-painted-charts)
 
 **0.67 · [Network on a Möbius strip](https://nemonesciat.github.io/Tensor-Space/ribbon-067.html#ribbonNetwork)** · Trace a mixed tensor through two charts and compare the same routing on a cylinder. [Workshop](DIAGRAM-GEOMETRY.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Diagrams)

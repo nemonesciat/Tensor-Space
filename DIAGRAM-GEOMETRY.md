@@ -2,6 +2,16 @@
 
 [Open the comparison](https://nemonesciat.github.io/Tensor-Space/diagrams-066.html#diagramGeometry) · [TensorScript port reference](https://github.com/nemonesciat/TensorScript/wiki/Diagrams) · [Runnable fork](https://github.com/nemonesciat/TensorScript/blob/main/examples/diagram.tsr)
 
+## [Living atlas](https://nemonesciat.github.io/Tensor-Space/living-069.html#livingAtlas)
+
+Two branches cross a three-patch surface and meet at gap. Drag to orbit and use the wheel to zoom. Switch between **My atlas** and **Flat atlas** at the same time index. The gap norm is about 0.952407 with the initial paint and zero without it. **Fold** changes only the camera scene. **Edit patches** returns to the two panels. Change the metric, then choose **Living atlas · 3D** to replay it.
+
+Choose **Twisted sheet** for the rank-four network. Select **seed → around** and inspect component 2. Step from the last sample of leg 1 to the first of leg 2 across the Möbius join. The value changes from 2 to −2 Pa. Component 13 stays at 1 Pa. The twist example replaces the comparison and is undoable.
+
+**Follow stage** selects an active wire as each dependency layer begins. Selecting a wire pins it for inspection. Wires start together within a layer and finish before the destination sends its output. Each chart segment gets equal playback time. This clock illustrates evaluation order. Local components are computed on the RK4 grid. **Probe .tsr** saves the required prefix of the evaluation plus a wireAt expression at the current sample. The complete panel program is available through Edit patches.
+
+The 3D display uses a folded spanning forest with matching edge coordinates. Dashed pairs mark additional identifications across cuts. Such crossings can jump between display positions. A single east–west quotient uses a cylinder or Möbius drawing. Surface overlaps are possible. Wires and labels remain visible through the surface. For painted patches, height illustrates log length scale. Sculpted patches use graph height. Intrinsic transport always uses the specified metric. Arrows display the first two components in local tangent directions with normalized length. Higher ranks show a maximum of 16 entries in the marker, with individual components available in the inspector.
+
 ## [Paint a tensor network](https://nemonesciat.github.io/Tensor-Space/atlas-network-068.html#atlasNetwork)
 
 The two branches carry opposite contributions from A to C through B. Select **gap**. The flat control gives zero. With the initial stamps and 24 integration steps the component norm is about 0.9524. Choose **Flatten all**, then **Paint metric** and click beside one branch on B in **My atlas**. Refine the step count to check numerical convergence. The control keeps the same seams, crossing parameters, local inputs and paths.

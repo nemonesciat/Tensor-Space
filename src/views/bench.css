@@ -2463,3 +2463,19 @@ body.schematic #tabs #benchTab.on {
 
 #diagramLab [data-atools]:not([hidden]) {display:grid;gap:6px;padding:10px;background:#132c42;border-radius:8px}
 #diagramLab [data-atools] output {color:#7debd7;min-width:3em}
+
+#diagramLab .geometryPair[hidden], #diagramLab [data-live][hidden], #diagramLab .experiment:has([data-live]:not([hidden])) [data-atools] { display:none }
+#diagramLab .liveStage {display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:12px;align-items:start;margin:8px 0}
+#diagramLab .liveStage canvas {position:static;display:block;width:100%;height:auto;aspect-ratio:1020/540;cursor:grab;touch-action:none}
+#diagramLab .liveStage canvas:active {cursor:grabbing}
+#diagramLab .liveStage>div {background:#0b1b2b;padding:12px;border-radius:9px;overflow-wrap:anywhere;color:#ffda89}
+#diagramLab .liveStage pre {font-size:12px;line-height:1.55;white-space:pre-wrap;color:#cfebff}
+#diagramLab [data-clock]{flex:1;min-width:135px}
+#diagramLab [data-entry]{width:6em}
+#diagramLab [data-reading]{color:#80f5dd}
+#diagramLab [data-issue]{color:#ffad89}
+@media(max-width:760px){#diagramLab .liveStage{grid-template-columns:1fr}}
+
+@container(max-width: 760px){#diagramLab .liveStage{grid-template-columns:1fr}}
+
+#diagramLab [data-final]{display:block;color:#71efdc;margin-bottom:12px}

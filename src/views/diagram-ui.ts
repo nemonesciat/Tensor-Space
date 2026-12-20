@@ -17,8 +17,10 @@ import { atlasControls, panel, relocate } from './network-atlas-ui.ts'
 import { atlasXY, atlasHit } from './network-atlas-plot.ts'
 import { place, workshop } from '../geometry/network-atlas.ts'
 import { names, type Atlas } from '../geometry/atlas.ts'
+import { livingUI, livePanel } from './living-ui.ts'
+import { twistedStudy } from '../geometry/living.ts'
 const panes = ['left', 'right'] as const
-const html = `<div class="controls"><button data-use>Use Workbench</button><button data-loadatlas>Load construction atlas</button><button data-practice>Atlas workshop</button>
+const html = `<div class="controls"><button data-living class="on">Living atlas · 3D</button><button data-use>Use Workbench</button><button data-loadatlas>Load construction atlas</button><button data-practice>Atlas workshop</button>
 <select data-example aria-label="Diagram examples"><option value="">Experiments…</option><option>Two routes</option><option>Order of maps</option><option>Jacobi</option><option>Dual pairing</option><option>Bilinear</option><option>Möbius network</option></select>
 <button data-undo>Undo</button><button data-redo>Redo</button><button data-layout>Reset layout</button>
 <label>Steps <select data-steps><option>12</option><option>24</option><option>48</option><option>96</option></select></label>
@@ -30,7 +32,7 @@ ${panel}<div data-band hidden><div class="controls"><strong>Ribbon atlas</strong
 <label><input data-flat type="checkbox"> Unfold charts</label></div>
 <small>Try seed → around. Set winding to −2 to restore the odd component. Gold joins the outer edges. Blue joins A to B. The flat metric is intrinsic. The curved ribbon illustrates the gluing. The white marker follows the selected route.</small></div>
 <small data-hint></small><div role="alert" data-warning></div>
-<div class="geometryPair">${panes
+${livePanel}<div class="geometryPair">${panes
   .map(
     (
       side,
@@ -55,7 +57,12 @@ export function diagramUI(
   editor: (code: string) => void,
   studio: () => Atlas,
 ) {
-  const { q, open } = lab('diagramLab', 'Diagram geometry · Compare environments', html, 1340)
+  const { q, open, play, stop } = lab(
+    'diagramLab',
+    'Diagram geometry · Compare environments',
+    html,
+    1340,
+  )
   const el = (id: string) => q<HTMLInputElement>('[data-' + id + ']')
   const menu = (id: string) => q<HTMLSelectElement>('[data-' + id + ']')
   const canvas = (id: string) => q<HTMLCanvasElement>('[data-view-' + id + ']')
@@ -77,6 +84,26 @@ export function diagramUI(
       flat(),
       Number(el('travel').value) / 100,
     )
+  const live = livingUI(q, play, stop, save, () => {
+    live.close()
+    wire = '0-3'
+    update(twistedStudy())
+    live.show(s, result, wire, true)
+  })
+  el('living').onclick = () =>
+    attempt(() => {
+      if (Math.max(s.left, s.right) < 7)
+        update({ ...s, map: s.map ?? place(s, studio()), left: 8, right: 7 })
+      live.show(s, result, wire, true)
+    })
+  document.getElementById('bench')!.addEventListener('living-workshop', () => {
+    live.close()
+    wire = '0-1'
+    menu('tool').selectedIndex = 0
+    update({ ...workshop(initialDiagram()), steps: 96 })
+    open()
+    live.show(s, result, wire, true)
+  })
   const atlas = atlasControls(
     el,
     menu,
@@ -190,6 +217,7 @@ export function diagramUI(
     }
   }
   function refresh() {
+    if (live.visible()) live.close()
     for (const side of panes) menu(side).selectedIndex = s[side]
     el('undo').disabled = !undo.length
     el('redo').disabled = !redo.length
@@ -258,7 +286,9 @@ export function diagramUI(
     )
       wire = '0-3'
     result = study
+    const watching = live.visible()
     refresh()
+    if (watching && Math.max(s.left, s.right) >= 7) live.show(s, result, wire)
   }
   function capture() {
     const a = read(),

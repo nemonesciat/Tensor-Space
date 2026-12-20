@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'livingAtlas') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('living-workshop'))
   } else if (l.kind === 'atlasNetwork') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('atlas-network-workshop'))
