@@ -15,3 +15,7 @@ Open Workshops → Lemmas. Product of three applies the same rule twice with dif
 ## 0.13 · Debug
 
 Load Curvature sheets, select Ric and open Debug. Follow component 1 back to its three summands. Compare this with composition in Einstein index notation. Debug navigates an evaluated dependency order, including nested scopes. Jump selects a recorded step. Sweep reruns the program at 41 samples, including failure points. Measurements include a component, coordinate norm and, for maps, trace and determinant. Sample agreement is experimental. Check instruments.ts for ambiguity between flat positions and multi-indices.
+
+## 0.14 · Compare exact finite observations of paired and tied inputs
+
+In Arithmetic compare an alternating matrix against zero on the diagonal and off it. For ATG hidden square compare diag(1,2) with diag(1,0). Squaring creates a cross term divisible by four and a last term divisible by four. At cap three x = y = (0,1) separates the readings. The UI searches all pairs and reports its first witness. Values and capped valuations are different observables. Check that the labels distinguish them. This is a finite residue lab with p^h ≤ 16, not an infinite p-adic domain.

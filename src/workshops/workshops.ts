@@ -1,8 +1,14 @@
+import { arithmetic } from './arithmetic.ts'
 import { el, button, type Tool, type Session } from './ui.ts'
 import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
-const tools: Record<string, Tool> = { Debug: debuggerView, Lemmas: lemmas, Sculpt: sculpt }
+const tools: Record<string, Tool> = {
+  Arithmetic: arithmetic,
+  Debug: debuggerView,
+  Lemmas: lemmas,
+  Sculpt: sculpt,
+}
 export function workshops(session: Session) {
   const dialog = document.getElementById('workshops') as HTMLDialogElement
   const body = el('div'),

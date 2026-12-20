@@ -85,3 +85,15 @@ test('execution trace, indexed component contributions and failed samples', () =
   const m = runProgram(programs.indexed, 0.5)
   assert.ok(sumTrace(m[3], m, 0).length === 3)
 })
+import { observe } from '../src/algebra/residues.ts'
+test('finite observations distinguish tying and valuation loss', () => {
+  const alt = [0, 1, -1, 0],
+    z = [0, 0, 0, 0]
+  assert.equal(observe(alt, z, 3, 1, true, false).different, 0)
+  assert.equal(observe(alt, z, 3, 1, false, false).count, 81)
+  assert.ok(observe(alt, z, 3, 1, false, false).different > 0)
+  const compare = (h) => observe([1, 0, 0, 2], [1, 0, 0, 0], 2, h, false, true)
+  assert.equal(compare(2).different, 0)
+  assert.ok(compare(3).different > 0)
+  assert.throws(() => compare(5))
+})
