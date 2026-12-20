@@ -73,3 +73,17 @@ export function field(src: string[], t: number) {
   }
   return { pos, sample, flow }
 }
+
+export function readChart(raw: unknown) {
+  const c = raw as { expressions: string[]; sliders: number[] }
+  if (
+    !c ||
+    !Array.isArray(c.expressions) ||
+    !Array.isArray(c.sliders) ||
+    c.sliders.length !== 4 ||
+    c.sliders.some((x) => !Number.isFinite(x) || Math.abs(x) > 1)
+  )
+    throw Error('Expected a chart with four slider settings.')
+  field(c.expressions, c.sliders[2]).sample(c.sliders[0], c.sliders[1])
+  return c
+}

@@ -79,7 +79,7 @@ export function debuggerView(box: HTMLElement, { nodes, node, t, source }: Sessi
           for (const key of Object.keys(r)) {
             const values = rows.map((x) => ('error' in x ? undefined : Number(Reflect.get(x, key))))
             const peak = Math.max(
-              1e-15,
+              0,
               ...values
                 .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
                 .map(Math.abs),
@@ -94,7 +94,7 @@ export function debuggerView(box: HTMLElement, { nodes, node, t, source }: Sessi
                 'flex:1;background:' +
                 (v == null ? '#ee597a' : v < 0 ? '#ffba71' : '#69e4eb') +
                 ';height:' +
-                (v == null ? 100 : 2 + (96 * Math.abs(v)) / peak) +
+                (v == null ? 100 : 2 + (96 * Math.abs(v)) / (peak || 1)) +
                 '%'
               strip.append(bar)
             })

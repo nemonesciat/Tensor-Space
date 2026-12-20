@@ -1,6 +1,10 @@
-# Workbench · Tensor Space 0.10
+# Workbench · Tensor Space 0.17
 
 A schematic is a small executable program. Every named definition produces one node. A reference to a name creates a dependency. The editor evaluates the graph in dependency order, so forward references work. Cycles, missing objects and incompatible types stop the edit and leave the previous graph available.
+
+## Workshops
+
+Open Workshops from a top-level schematic and switch tabs freely. Edits stay in the dialog while switching views. Save work before closing or opening another record. Library follows dependencies and loads built-in projects. Sculpt creates a sequence of linked tensor operations. Debug follows evaluated steps and measures how results change with t. Arithmetic compares finite observations. Fields edits surface charts and supports saving and reopening them. Lemmas checks symbolic identities, and Lean compares the notebook to recorded checks. See [review exercises](REVIEW.md) for a worked path through each tab.
 
 ## First experiment
 

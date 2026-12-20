@@ -20,15 +20,23 @@ export function workshops(session: Session) {
   const body = el('div'),
     tabs = el('div')
   tabs.className = 'benchBar'
+  const panes = new Map<string, HTMLElement>()
   for (const [name, tool] of Object.entries(tools))
     tabs.append(
       button(name, () => {
         Array.from(tabs.children).forEach((b) => b.classList.toggle('on', b.textContent === name))
-        body.replaceChildren()
+        const current = panes.get(name)
+        if (current && name !== 'Lean') {
+          body.replaceChildren(current)
+          return
+        }
+        const pane = el('div')
+        body.replaceChildren(pane)
         try {
-          tool(body, session)
+          tool(pane, session)
+          panes.set(name, pane)
         } catch (e) {
-          body.textContent = (e as Error).message
+          pane.textContent = (e as Error).message
         }
       }),
     )

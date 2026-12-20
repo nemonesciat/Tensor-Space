@@ -4,17 +4,17 @@ Start with the offline HTML, Workbench → Workshops. Run `npm ci` and `npm run 
 
 ## 0.11 · Projection stack
 
-17 editable specimens in atlas.ts cover geometry, mechanics, algebra and ATG. Try Riemann to Weyl, select T, open Sculpt, then add stages. Toggle a prerequisite or move Weyl before Bianchi. Invalid orders must give a diagnostic. Numeric projection checks use a relative tolerance with a unit floor. The two signatures use the fourth axis as time in the Lorentzian case. The displayed Euclidean norm is a coordinate diagnostic.
+17 editable specimens in src/library/atlas.ts cover geometry, mechanics, algebra and ATG. Try Riemann to Weyl, select T, open Sculpt, then add stages. Toggle a prerequisite or move Weyl before Bianchi. Invalid orders must give a diagnostic. Numeric projection checks use a relative tolerance with a unit floor. The two signatures use the fourth axis as time in the Lorentzian case. The displayed Euclidean norm is a coordinate diagnostic.
 
-For a general covariant 4-tensor in four dimensions the first alternating pair leaves 6 × 16 = 96 components, the second 36. Symmetric pair exchange leaves 21. Bianchi removes the 4-form, leaving 20. Removing the metric traces leaves 10. Tests measure these dimensions independently by elimination. Inspect sculpt.ts and curvature.ts for consistency with the chosen sign convention. The heatmap flattens index pairs in row-major order.
+For a general covariant 4-tensor in four dimensions the first alternating pair leaves 6 × 16 = 96 components, the second 36. Symmetric pair exchange leaves 21. Bianchi removes the 4-form, leaving 20. Removing the metric traces leaves 10. Tests measure these dimensions independently by elimination. Inspect src/geometry/sculpt.ts and src/geometry/curvature.ts for consistency with the chosen sign convention. The heatmap flattens index pairs in row-major order.
 
 ## 0.12 · Lemmas
 
-Open Workshops → Lemmas. Product of three applies the same rule twice with different arguments. In Commuting maps, remove the assumption and its use. Check should report an unmatched ordered word. Conditions remain local. A conditional lemma cannot be reused as unconditional. The free associative algebra checker handles addition, subtraction, composition, brackets and zero on a single endomorphism space. It has no implicit commutativity. Saved notebooks are plain text, paste them back into the editor. Please check capture, matching order and whether a failed derivation is clearly distinguished from a false claim.
+Open Workshops → Lemmas. Product of three applies the same rule twice with different arguments. In Commuting maps, remove the assumption and its use. Check should report an unmatched ordered word. Conditions remain local. A conditional lemma cannot be reused as unconditional. The free associative algebra checker handles addition, subtraction, composition, brackets and zero on a single endomorphism space. It has no implicit commutativity. Saved notebooks use JSON. Reopen them through Workbench → Open. Please check capture, matching order and whether a failed derivation is clearly distinguished from a false claim.
 
 ## 0.13 · Debug
 
-Load Curvature sheets, select Ric and open Debug. Follow component 1 back to its three summands. Compare this with composition in Einstein index notation. Debug navigates an evaluated dependency order, including nested scopes. Jump selects a recorded step. Sweep reruns the program at 41 samples, including failure points. Measurements include a component, coordinate norm and, for maps, trace and determinant. Sample agreement is experimental. Check instruments.ts for ambiguity between flat positions and multi-indices.
+Load Curvature sheets, select Ric and open Debug. Follow component 1 back to its three summands. Compare this with composition in Einstein index notation. Debug navigates an evaluated dependency order, including nested scopes. Jump selects a recorded step. Sweep reruns the program at 41 samples, including failure points. Measurements include a component, coordinate norm and, for maps, trace and determinant. Sample agreement is experimental. Check src/schematic/instruments.ts for ambiguity between flat positions and multi-indices.
 
 ## 0.14 · Compare exact finite observations of paired and tied inputs
 

@@ -105,7 +105,7 @@ A drawing can be rearranged without modifying the expression. A rewrite changes 
 
 ## First implementation contract
 
-The narrow format **atg.diagonal/1** is a test case for these principles. [diagonal.ts](diagonal.ts) checks data, [desk.ts](desk.ts) handles interaction and the [independent checker](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/check.mjs) verifies moves by evaluation on basis vectors and pairwise sums.
+The narrow format **atg.diagonal/1** is a test case for these principles. [diagonal.ts](src/geometry/diagonal.ts) checks data, [desk.ts](src/views/desk.ts) handles interaction and the [independent checker](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/check.mjs) verifies moves by evaluation on basis vectors and pairwise sums.
 
 - Store two row-major length-nine arrays named left and right. Entries are canonical signed decimal strings up to 60 digits, with zero written as 0. The modulus string 0 denotes integers. The other choices are 2, 3, 4 and 5.
 - The question is diagonal or ordered. Positions are numbered 1 through 9. A move is an array of positions in increasing order containing exactly one monomial group. Groups can be consumed in any order, once each. Each group sum must vanish in the chosen ring.

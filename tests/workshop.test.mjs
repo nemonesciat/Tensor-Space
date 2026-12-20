@@ -144,3 +144,10 @@ test('Lean matches require the exact source and generated declarations', () => {
   assert.equal(leanSource(scripts['Product of three']).match(/rw \[ts_Product/g).length, 2)
   assert.throws(() => leanSource('lemma Bad(A): A=0\ncheck'))
 })
+import { readChart } from '../src/geometry/fields.ts'
+test('saved chart validates input before replacing the current patch', () => {
+  const c = { expressions: charts.Saddle, sliders: [0.2, 0.3, 0.4, 0.5] }
+  assert.deepEqual(readChart(JSON.parse(JSON.stringify(c))), c)
+  assert.throws(() => readChart({ ...c, sliders: [0, 0, 1, 2] }))
+  assert.throws(() => readChart({ ...c, expressions: ['x'] }))
+})

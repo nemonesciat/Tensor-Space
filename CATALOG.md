@@ -4,11 +4,13 @@
 
 On x64 Windows with the .NET Framework compiler, Microsoft Edge WebView2 Runtime, PowerShell 7 and Node 24, run `./desktop/Build.ps1` from the repository root. It packages the existing standalone HTML. After source edits run `npm run verify` first. The initial build downloads a pinned Microsoft WebView2 SDK from NuGet and checks its SHA-256 digest.
 
+If an older build is running, use `./desktop/Build.ps1 -VersionFolder 0.17` to create a separate **desktop/out/0.17** directory.
+
 Keep the entire **desktop/out** directory together. Launch **Tensor Space.exe**. Its embedded workbench uses WebView2 with a separate profile under LocalAppData/TensorSpace/Profile. No browser tab or local server is required. Browser-local collections can be transferred using **My functions → Export library**. External links are disabled in the desktop window. This development build is unsigned.
 
 ## Share a collection
 
-1. Choose **Workbench → Open** and select **Starter.catalog.json** from the Windows output directory. Search for Jacobi. The proof and the reusable bracket definitions are separate entries.
+1. For the complete collection use **atlas.catalog.json**. For the smaller starter set choose **Workbench → Open** and select **Starter.catalog.json** from the Windows output directory. Search for Jacobi. The proof and the reusable bracket definitions are separate entries.
 2. Open the proof. Rewind the timeline and compare both cancellation orders. Choose **Save proof** to preserve branches. **Save project** preserves the schematic only.
 3. To make a catalog, use **Open** and multi-select two or more saved projects, proofs or exported function libraries. Use distinct filenames. Select **Save catalog** to download one JSON file. The limit is 128 records totaling 5 MB.
 4. Share the file with another reader. Opening it recomputes the summaries and checks every proof branch. Inspect source, comments and project content before sharing. Each record includes its original contents.

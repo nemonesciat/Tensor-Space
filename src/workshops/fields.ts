@@ -1,4 +1,4 @@
-import { field, charts } from '../geometry/fields.ts'
+import { field, charts, readChart } from '../geometry/fields.ts'
 import { el, button, choose, download } from './ui.ts'
 export function fields(box: HTMLElement) {
   const area = el('div'),
@@ -128,7 +128,30 @@ export function fields(box: HTMLElement) {
       result.textContent = (e as Error).message
     }
   }
-  controls.prepend(chart)
+  const file = document.createElement('input')
+  file.type = 'file'
+  file.accept = '.json'
+  file.hidden = true
+  file.onchange = async () => {
+    const f = file.files?.[0]
+    file.value = ''
+    if (!f) return
+    try {
+      if (f.size > 16000) throw Error('Chart exceeds 16 KB.')
+      const data = readChart(JSON.parse(await f.text()))
+      inputs.forEach((x, i) => (x.value = data.expressions[i]))
+      sliders.forEach((x, i) => (x.value = String(data.sliders[i])))
+      chart.selectedIndex = -1
+      paint()
+    } catch (e) {
+      result.textContent = (e as Error).message
+    }
+  }
+  controls.prepend(
+    chart,
+    file,
+    button('Open chart', () => file.click()),
+  )
   scene.prepend(drawing)
   scene.append(result)
   controls.append(
