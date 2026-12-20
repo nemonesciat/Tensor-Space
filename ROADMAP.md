@@ -1,4 +1,13 @@
 # Tensor Space development plan
+## Studio priorities after 0.53
+
+1. **Metric calculus.** Compare gradients, duals, Hessians and Laplacians in Cartesian and curved charts on the same patch.
+2. **Area and volume.** Extend the two-vector Gram probe to tangent surfaces and volume elements. Color by measure density and integrate over a selected region.
+3. **Transforms.** Develop a signal and operator workshop in step with TensorScript. Show convergence domains for the Laplace transform and normalization for Fourier analysis.
+4. **Dynamics.** Transport complete frames through time-dependent metrics and ATG recurrent systems. Compare finite perturbations and local derivatives.
+5. **Proof and publication.** Chain reproducible typed experiments into multi-panel proofs. Distinguish numerical samples from exact computation and Lean evidence on each panel.
+
+See the [TensorScript development plan](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md).
 
 **0.48 · [Manifold laboratory](https://nemonesciat.github.io/Tensor-Space/#manifold)** · Follow a vector around a loop, derive curvature from a metric and inspect the numerical graph. [Seven experiments](MANIFOLD.md)
 

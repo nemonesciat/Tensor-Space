@@ -13,7 +13,21 @@ export function scene(pins: Pin[], raised: boolean) {
     const a = central[i - 1]
     return [i - 1 + a.j / (a.j - p.j)]
   })
-  return { field, rays, central, project, centers, focus }
+  const handles = pins.map((p, i) => {
+    const angle = ((p.angle ?? 0) * Math.PI) / 180,
+      r = 32 + 144 * (p.stretch ?? 0)
+    return [centers[i][0] + r * Math.cos(angle), centers[i][1] - r * Math.sin(angle)]
+  })
+  return {
+    field,
+    rays,
+    central,
+    project,
+    centers,
+    focus,
+    handles,
+    directional: pins.some((p) => p.stretch),
+  }
 }
 export type Scene = ReturnType<typeof scene>
 export function terrain(c: CanvasRenderingContext2D, m: Scene, active: number) {
@@ -67,6 +81,48 @@ export function terrain(c: CanvasRenderingContext2D, m: Scene, active: number) {
   c.lineTo(698, 230)
   c.stroke()
   c.setLineDash([])
+  // Glyphs are unit metric circles in chart coordinates, at one common scale.
+  if (m.directional) {
+    for (let j = -3; j <= 3; j++)
+      for (let i = -5; i <= 5; i++) {
+        const x = i * 0.7,
+          y = j * 0.72
+        const { E, F, G, phi } = field.sample(x, y)
+        const [a, b] = project(x, y, phi)
+        const gap = Math.hypot(E - G, 2 * F),
+          angle = Math.atan2(2 * F, E - G) / 2
+        c.beginPath()
+        c.ellipse(
+          a,
+          b,
+          14 / Math.sqrt((E + G + gap) / 2),
+          14 / Math.sqrt((E + G - gap) / 2),
+          -angle,
+          0,
+          2 * Math.PI,
+        )
+        c.strokeStyle = '#bae2ff91'
+        c.lineWidth = 1.2
+        c.stroke()
+      }
+  }
+  if (m.handles[active]) {
+    const [x, y] = m.centers[active],
+      [a, b] = m.handles[active]
+    c.beginPath()
+    c.moveTo(x, y)
+    c.lineTo(a, b)
+    c.lineWidth = 3
+    c.strokeStyle = '#dcacff'
+    c.stroke()
+    c.beginPath()
+    c.arc(a, b, 8, 0, Math.PI * 2)
+    c.fillStyle = '#dbafff'
+    c.fill()
+    c.strokeStyle = '#38184d'
+    c.lineWidth = 2
+    c.stroke()
+  }
   m.centers.forEach(([x, y], i) => {
     c.fillStyle = i === active ? '#ffcf77' : '#b3cdf8'
     c.beginPath()

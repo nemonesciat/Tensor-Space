@@ -201,6 +201,7 @@ test('all pinned definitions open on a computed target and restore the original 
     'J',
     'left',
     'F',
+    'H',
     'omega',
     'change',
     'Along',

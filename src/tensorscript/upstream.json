@@ -1,5 +1,5 @@
 {
-  "commit": "5f06cd0a9c2f624e900ed00a358df6a7adb2df28",
+  "commit": "42ae43077e267eb424a2aa4cee4331efd7033282",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -7,15 +7,17 @@
     "sweep.ts": "fe25bad89a1b7ff68d258246e3fa32420c8ac4d357af6852cff3b4cae0f7cd4f",
     "symbolic.ts": "88515d74a2520e8c247b6b8bd610d1cbd25bc956652cd4883e70ded24a37f120",
     "dissection.ts": "da6de7dcd37a478711f573c5053c50b20f12d746ca7c85b7738848f35aede2cc",
-    "fields/calculus.ts": "e83d9adf3e50d2b04a31e1767d8698e47535198071634335f909cc854de857f2",
+    "fields/calculus.ts": "1c0f850b02a3dd9ea1ce0fd2087e5571abfa16e4b550da9649af39ef3275dc4e",
     "fields/feedback.ts": "0405977575d36dbe4985700af5f6a7f4ce3f8382091f22e6c9fdbe018ff7e7e9",
     "recurrent.ts": "8b21228cba06912e6a0f64feda88727ff34c31887fd3a24d3f7ba74590e6244e",
-    "fields/geometry.ts": "6b51137b10dc4f8fb13dc7f1ff63c79845bcd9ffe1db398ae0a155cd16e4800a",
+    "fields/geometry.ts": "b0944381c3e09a1f86e0cf146ab2a0421087d0cd92e0df57e47c465ffec93dca",
     "fields/slots.ts": "0260ae61e21ff700056ff835c12818f155b754d318338a85ba44b40ac3eeb58c",
-    "fields/jets.ts": "0d5a3b3cd1a5abbf356923b8fe9f50b1648620575b8a7d8ae51afd0012bacbdd",
+    "fields/jets.ts": "fa61a404f70f5fdc8dd3706fea557a74383dc46cb07d195a410af8b8726d3223",
     "fields/manifold.ts": "993df668bfb90eb69319301e4944de8cbbe1e444d4d5a0a12de0b88de9c94cba",
     "fields/tides.ts": "b761f9ed7f4018409f671a63bb83e8119065aa3a850cb41736f596b681339cad",
-    "fields/relief.ts": "560898d3937b653115f24c28e5c3a701a33671e074301647003ace26928a178f",
+    "fields/relief.ts": "b70f80b7265c0777314fca080e1fb4fb26c38c84257d45f227d8f22d374a34c1",
+    "fields/direction.ts": "159836c38add2c58fac88ffa7ae75c1e0bd026b580f6b4258c5c6e042d7e0c04",
+    "fields/measure.ts": "e61547a735b47f0e34539e19e21ba72ca0675b9c05269e14460d9cbfc05daf0a",
     "fields/charts.ts": "d0aa4af4fad9364cc347edb59c3a8de367469c05320246e44549026f9c3a3b4b",
     "fields/polynomial.ts": "79f77fff6f6438e059673924981fb782e2aefb1ffa32e2be47b4f565ff4cede2",
     "language/products.ts": "a635c483892bd62aa64eae626fbc5bc9f0f57b52ab9ddb4d1c73ecf8b946633d",
@@ -36,6 +38,6 @@
     "language/functions.ts": "86bc824d59ba61666ec845f547f2d6c9255683ecec1ec5505565080db63e4a39",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
     "language/runtime.ts": "ac0ef21794b8d898fdddc6f619b7960fe75f817dec2aff9a77c8c669a4cb29f6",
-    "experiments.ts": "2d547c0e133f93ec89df7dd7f619802269f79da487795b6a71af79a0e3827354"
+    "experiments.ts": "a77023cdf321710f42558f228a0d0427c30a38a613d926f0f75ee145bb715956"
   }
 }

@@ -755,3 +755,31 @@ add(
   'A straight exit direction need not restore the initial separation. Each contribution changes the path sampled by the next.',
   { kind: 'relief', preset: 2 },
 )
+
+add(
+  'Workbench',
+  'direction',
+  'Directional sculpting',
+  'Can you bend rays without changing area density?',
+  'Drag the purple knob around the pin. Pull outward, then inward. Open Area & duals.',
+  'Stretch multiplies lengths along perpendicular axes by reciprocal factors. The unit circles narrow along the direction where lengths cost more.',
+  { kind: 'relief', preset: 4 },
+)
+add(
+  'Workbench',
+  'gram',
+  'Area and duals',
+  'What does a Gram determinant measure?',
+  'Drag u and v. Swap them, then make them parallel. Reset the square and change Height.',
+  'Area is √det Gram on this positive plane. Swapping reverses orientation. Parallel vectors have zero area even if both lengths are positive.',
+  { kind: 'relief', preset: 5 },
+)
+add(
+  'Workbench',
+  'turningAxes',
+  'Turning principal directions',
+  'How do overlapping directional fields combine?',
+  'Turn the two pins independently. Choose Gold ray under Area & duals and press Play.',
+  'Directions combine by doubled-angle components. Perpendicular contributions can cancel where their weights match.',
+  { kind: 'relief', preset: 6 },
+)

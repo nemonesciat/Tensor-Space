@@ -1,3 +1,4 @@
+import { gramView } from './gram-view.ts'
 import { lab, fmt, type Insert } from './lab-kit.ts'
 import { scene, terrain, paths, type Scene } from './relief-plot.ts'
 import { travel, type Pin } from '../tensorscript/fields/relief.ts'
@@ -8,25 +9,36 @@ export function reliefUI(insert: Insert) {
     'reliefLab',
     'Metric sculptor · geodesic bundles',
     `
- <div class="controls"><select aria-label="Metric scene" data-preset><option>Focusing hill</option><option>Spreading well</option><option>Two pins</option><option>Flat plane</option></select>
- <button data-move aria-pressed="false">Move pins</button><button data-remove>Remove</button><button data-undo>Undo</button><button data-top aria-pressed="false">Overhead</button><button data-clear>Flatten</button></div>
- <small>Drag up or down to sculpt. Shift-drag a numbered pin to move it. Add up to three pins. The dashed line is the flat central path.</small>
- <div class="reliefColumns"><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
- <div class="controls"><button data-play class="prep">Play</button><input class="grow" aria-label="Proper time" data-tick type="range" min="0" max="192" value="132"><button data-focus-time>First focus</button><button data-end>End</button></div>
- <p>Height shows log length scale φ. <b style="color:#62efd7">Teal K &gt; 0</b> focuses nearby paths. <b style="color:#ffae61">Amber K &lt; 0</b> spreads them. The graph tracks signed separation J along the gold path.</p>
- </div><div><strong>Free-fall cloud</strong><canvas data-cloud width="800" height="600" aria-label="Cloud in a parallel frame. Drag to orbit."></canvas>
- <output data-reading></output><p data-note></p><button data-insert>Insert separation map</button></div></div>
+ <div class="controls"><select aria-label="Metric scene" data-preset><option>Focusing hill</option><option>Spreading well</option><option>Two pins</option><option>Flat plane</option><option>Directional stretch</option><option>Gram · area and duals</option><option>Turning axes</option></select>
+ <button data-measure aria-pressed="false">Area & duals</button><button data-move aria-pressed="false">Move pins</button><button data-remove>Remove</button><button data-undo>Undo</button><button data-top aria-pressed="false">Overhead</button><button data-clear>Flatten</button></div>
+ <small>Drag the purple handle to stretch and turn. Drag a numbered pin vertically to change height. Shift-drag a numbered pin to move it. Add up to three pins. The dashed line is the flat central path.</small>
  <div class="controls"><select aria-label="Active pin" data-pin></select><button data-add>Add pin</button></div>
  <div class="ranges"></div>
+ <div data-gram hidden></div>
+ <div class="reliefColumns"><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
+ <div class="controls"><button data-play class="prep">Play</button><input class="grow" aria-label="Proper time" data-tick type="range" min="0" max="192" value="132"><button data-focus-time>First focus</button><button data-end>End</button></div>
+ <p>Height shows mean log length φ. Ellipses are local metric unit circles. <b style="color:#62efd7">Teal K &gt; 0</b> focuses nearby paths. <b style="color:#ffae61">Amber K &lt; 0</b> spreads them. The graph tracks signed separation J along the gold path.</p>
+ </div><div><strong>Free-fall cloud</strong><canvas data-cloud width="800" height="600" aria-label="Cloud in a parallel frame. Drag to orbit."></canvas>
+ <output data-reading></output><p data-note></p><button data-insert>Insert separation map</button></div></div>
  <div class="controls"><button class="prep" data-send>Open in Manifold Laboratory</button><button data-save>Save .tsr</button></div>
  <details><summary>Live TensorScript · metric and curvature</summary><pre data-code style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
- <details><summary>What is being sculpted?</summary><p>Each pin contributes h exp(−r²/w²) to φ. The line element is exp(2φ)(dx² + dy²) + dz² − dt². This relief is a graph of φ, not an embedding of the metric. Rays start heading right with unit spatial speed and dt/ds = √2. Paths can leave this chart window.</p>
+ <details><summary>What is being sculpted?</summary><p>Each pin contributes h exp(−r²/w²) to φ. With zero stretch the line element is exp(2φ)(dx² + dy²) + dz² − dt². Stretch changes reciprocal length factors along perpendicular axes and keeps the area scale exp(2φ). Overlapping pins combine by doubled angles. This relief is a graph of φ, not an embedding of the metric. Rays start heading right with unit spatial speed and dt/ds = √2. Paths can leave this chart window.</p>
  <p>The 256 cloud dots visualize infinitesimal separations with zero initial relative velocity. Only the transverse direction evolves, by J″ = −KJ. A negative J means passage through a focus. The eleven independent rays need not start with the same relative velocities as the cloud. Open the metric to compare the full four-dimensional calculation.</p></details>`,
     1120,
   )
   const chart = q<HTMLCanvasElement>('[data-chart]'),
     cloud = q<HTMLCanvasElement>('[data-cloud]'),
     c = chart.getContext('2d')!
+  const gramBox = q<HTMLElement>('[data-gram]'),
+    updateGram = gramView(gramBox)
+  function showGram(visible: boolean) {
+    gramBox.hidden = !visible
+    q('[data-measure]').setAttribute('aria-pressed', String(visible))
+  }
+  q('[data-measure]').onclick = () => {
+    showGram(Boolean(gramBox.hidden))
+    paint()
+  }
   const layer = document.createElement('canvas')
   layer.width = chart.width
   layer.height = chart.height
@@ -35,7 +47,7 @@ export function reliefUI(insert: Insert) {
   const pin = q<HTMLSelectElement>('[data-pin]'),
     preset = q<HTMLSelectElement>('[data-preset]'),
     tick = q<HTMLInputElement>('[data-tick]')
-  const initial = { x: 0, y: 0.45, height: 0.32, width: 1.1 }
+  const initial = { x: 0, y: 0.45, height: 0.32, width: 1.1, angle: 0, stretch: 0 }
   let pins: Pin[] = [],
     active = 0,
     raised = true,
@@ -50,16 +62,16 @@ export function reliefUI(insert: Insert) {
     history.push(structuredClone(pins))
     if (history.length > 50) history.shift()
   }
-  const keys = ['height', 'width', 'x', 'y'] as const
+  const keys = ['height', 'width', 'x', 'y', 'stretch', 'angle'] as const
   const sliders = keys.map((key, i) => {
     const label = document.createElement('label'),
       s = document.createElement('input'),
       out = document.createElement('span')
     s.type = 'range'
-    s.min = ['-.4', '.55', '-3.5', '-2.5'][i]
-    s.max = ['.4', '1.6', '3.5', '2.5'][i]
-    s.step = '.01'
-    label.append(['Height', 'Width', 'x', 'y'][i], s, out)
+    s.min = ['-.4', '.55', '-3.5', '-2.5', '0', '-180'][i]
+    s.max = ['.4', '1.6', '3.5', '2.5', '.25', '180'][i]
+    s.step = i === 5 ? '1' : '.01'
+    label.append(['Height', 'Width', 'x', 'y', 'Stretch', 'Axis °'][i], s, out)
     q('.ranges').append(label)
     let pending = false
     s.oninput = () => {
@@ -76,6 +88,12 @@ export function reliefUI(insert: Insert) {
   function paint() {
     const i = +tick.value,
       p = m.central[i]
+    const pinPoint = pins[active]
+    if (!gramBox.hidden)
+      updateGram(
+        pinPoint ? { ...pinPoint, ...m.field.sample(pinPoint.x, pinPoint.y) } : undefined,
+        p,
+      )
     c.drawImage(layer, 0, 0)
     c.save()
     c.scale(2, 2)
@@ -126,7 +144,7 @@ export function reliefUI(insert: Insert) {
     q('[data-remove]').disabled = pin.disabled = !pins.length
     for (const { key, s, out } of sliders) {
       s.disabled = !pins.length
-      out.textContent = pins.length ? (s.value = String(pins[active][key])) : '—'
+      out.textContent = pins.length ? (s.value = String(pins[active][key] ?? 0)) : '—'
     }
     m = scene(pins, raised)
     scale = 110 / Math.max(1, ...m.central.map((p) => Math.abs(p.j)))
@@ -148,6 +166,18 @@ export function reliefUI(insert: Insert) {
               { ...initial, x: 1.15, y: -0.6, height: -0.26 },
             ]
           : [{ ...initial, height: i ? -0.32 : 0.32 }]
+    if (i >= 4) {
+      pins =
+        i === 6
+          ? [
+              { ...initial, x: -0.8, stretch: 0.23, angle: 15, height: 0 },
+              { ...initial, x: 0.8, y: -0.25, stretch: 0.23, angle: 75, height: 0 },
+            ]
+          : [{ ...initial, stretch: 0.23, angle: 35, height: 0 }]
+      raised = false
+      q('[data-top]').setAttribute('aria-pressed', 'true')
+    }
+    showGram(i === 5)
     tick.value = '132'
     rebuild()
   }
@@ -196,11 +226,19 @@ export function reliefUI(insert: Insert) {
   let x = 0,
     y = 0,
     start: Pin,
+    turning = false,
     moving = false
   const limit = (n: number, max: number) => Math.round(100 * Math.max(-max, Math.min(max, n))) / 100
   chart.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return
     ;[x, y] = xy(e)
+    const h = m.handles[active]
+    turning = !!h && Math.hypot(x - h[0], y - h[1]) < 17
+    if (turning) {
+      remember()
+      chart.setPointerCapture(e.pointerId)
+      return
+    }
     if (y > 463) {
       pause()
       tick.value = String(((x - 40) * 192) / 720)
@@ -231,7 +269,13 @@ export function reliefUI(insert: Insert) {
     if (!chart.hasPointerCapture(e.pointerId) || !pins[active]) return
     const [a, b] = xy(e),
       p = pins[active]
-    if (moving) {
+    if (turning) {
+      const [cx, cy] = m.centers[active],
+        dx = a - cx,
+        dy = cy - b
+      p.angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI)
+      p.stretch = Math.max(0, limit((Math.hypot(dx, dy) - 32) / 144, 0.25))
+    } else if (moving) {
       p.x = limit(start.x + (a - x) / 93, 3.5)
       p.y = limit(start.y + (y - b) / (raised ? 57 : 78), 2.5)
     } else p.height = limit(start.height + (y - b) / 200, 0.4)

@@ -9,6 +9,10 @@ export const lessons: Record<keyof typeof experiments, [string, string]> = {
     'Along',
     'Slot 2 along (1,2,−1). Divide Along and Across by d = 6. Compare Total with Scaled, then inspect Mixed.',
   ],
+  'field-hessian': [
+    'H',
+    'Compare H with jacobian(G), L with div(G), and C with zero. Drag the probe to compare centered differences.',
+  ],
   'field-flow': [
     'F',
     'Drag the probe. Choose D and compare the x,x derivative with a centered slope as you reduce h.',

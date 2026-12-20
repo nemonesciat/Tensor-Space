@@ -7,6 +7,7 @@ fs.mkdirSync(out, { recursive: true })
 fs.copyFileSync(new URL('./Tensor Space.html', import.meta.url), new URL('index.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('manifold-051.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('sculpt-052.html', out))
+fs.copyFileSync(new URL('index.html', out), new URL('direction-053.html', out))
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const groups = [...new Set(lessons.map((l) => l.group))]
 if (

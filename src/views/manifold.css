@@ -206,3 +206,27 @@
     max-width: 320px;
   }
 }
+
+#reliefLab [data-gram]:not([hidden]) {
+  display: grid;
+  gap: 7px;
+  border: 1px solid #3a5571;
+  padding: 10px;
+  border-radius: 10px;
+  background: #091728;
+}
+#reliefLab [data-gram] canvas {
+  max-height: 46dvh;
+  width: auto;
+  max-width: 100%;
+  justify-self: center;
+}
+#reliefLab [data-gram] label {
+  margin: 0;
+}
+#reliefLab [data-gram] input[type='checkbox'] {
+  min-width: 0;
+}
+#reliefLab [data-gram] output {
+  overflow-wrap: anywhere;
+}

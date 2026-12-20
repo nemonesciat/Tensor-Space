@@ -2,7 +2,17 @@
 
 Choose **Workbench → Labs → Metric sculptor**, or open it from the Manifold Laboratory.
 
-### Three experiments
+### Direction and measurement
+
+- [Directional stretch](https://nemonesciat.github.io/Tensor-Space/direction-053.html#direction). Pull the purple handle away from a numbered pin to increase directional stretch. Rotate it to change the axis. The sliders give the same controls. The ellipses represent unit metric circles on the chart at a common scale. The shorter radius points along the direction of higher length cost. Choose Overhead for a planar view.
+- [Area and duals](https://nemonesciat.github.io/Tensor-Space/direction-053.html#gram). Drag u and v in the left panel. The right applies the positive square root of the sampled planar metric. Dotted levels show the two linear forms g(u,·) and g(v,·) at integer values. Swap vectors to change orientation with area unchanged. Make them parallel to collapse area to zero. The panels share a scale that refits after release.
+- [Turning axes](https://nemonesciat.github.io/Tensor-Space/direction-053.html#turningAxes). Two pins contribute in different directions. Switch Area & duals to Gold ray and play. The probe measures the plane at the moving point, keeping the input coordinate vectors fixed.
+
+For any two planar vectors, the Gram matrix is Gᵢⱼ = g(vᵢ,vⱼ). The squared area is det G = det(g) det[u v]². Here √det g = exp(2φ). With Height zero for every pin the local area scale remains one even when lengths, angles and curvature change. In particular a flat-looking height graph can have nonzero curvature. Area is computed via the coordinate determinant to avoid cancellation near collinearity. The Gram determinant uses the matrix entries and may have small rounding error.
+
+**Save Gram .tsr** exports a constant two-dimensional metric snapshot at the measurement point and the two vectors, duals and checks of size. Open it in the Manifold Laboratory to inspect the computed nodes. **Save .tsr** exports the spatially varying four-dimensional metric instead.
+
+### Three starting experiments
 
 1. [Focusing hill](https://nemonesciat.github.io/Tensor-Space/sculpt-052.html#sculptMetric). Press **First focus**. Scrub across the orange mark under the plot. Neighboring infinitesimal separations flatten and reverse. Orbit the cloud to see its thin edge. The displayed sample is the closest step to the interpolated zero.
 2. [Spreading well](https://nemonesciat.github.io/Tensor-Space/sculpt-052.html#sculptWell). Press **End**. Drag the numbered pin upward through zero. At zero height, rays are straight and J is one. Keep raising it and watch the heading change sign.
@@ -10,7 +20,7 @@ Choose **Workbench → Labs → Metric sculptor**, or open it from the Manifold 
 
 ### Controls
 
-Drag vertically to change height. Start on empty ground to create a pin. Use **Move pins** or Shift-drag to reposition it. In overhead view the drawing is a coordinate chart. Width, height and position are also editable by sliders. Up to three Gaussian pins fit the current TensorScript formula budget. **Undo** keeps up to 50 edits. **Flatten** removes the pins.
+Drag vertically to change height. Start on empty ground to create a pin. Use **Move pins** or Shift-drag to reposition it. In overhead view the drawing is a coordinate chart. Width, height and position are also editable by sliders. Use up to three Gaussian pins. The stretch limit keeps the metric positive on the spatial plane. **Undo** keeps up to 50 edits. **Flatten** removes the pins.
 
 The relief plots log length scale φ. It is a graph, not an isometric embedding. Teal and orange show the sign of Gaussian curvature. For a single positive pin, the center is positive and the outer ring negative. The change of sign occurs at the pin's width. The dashed line shows the straight central path of the flat reference.
 

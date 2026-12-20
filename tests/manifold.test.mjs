@@ -161,7 +161,7 @@ test('sculptor previews a focus, a spreading well and an undeformed reference', 
     terrain(ctx, m, 0)
     for (const t of [0, 132, 192]) paths(ctx, m, t)
   }
-  assert.equal(lessons.filter((l) => l.kind === 'relief').length, 3)
+  assert.equal(lessons.filter((l) => l.kind === 'relief').length, 6)
 })
 test('sculpted field opens with the same launch and agrees with the cloud solver', () => {
   const a = scene([{ x: 0, y: 0.45, height: 0.32, width: 1.1 }], true)
@@ -175,4 +175,23 @@ test('sculpted field opens with the same launch and agrees with the cloud solver
   const html = readFileSync('Tensor Space.html', 'utf8')
   for (const label of ['reliefLab', 'First focus', 'reliefColumns', 'Open in Manifold Laboratory'])
     assert.ok(html.includes(label))
+})
+import { measure } from '../src/views/gram-view.ts'
+test('directional overlay, metric duals and saved Gram source agree', () => {
+  const m = scene([{ x: 0, y: 0, width: 1, height: 0, angle: 35, stretch: 0.23 }], false)
+  terrain(ctx, m, 0)
+  const p = m.field.sample(0, 0),
+    u = [1, 0.3],
+    v = [-0.1, 1]
+  const a = measure(p, u, v)
+  assert.ok(Math.abs(a.density - 1) < 1e-10)
+  assert.ok(Math.abs(a.det - a.area ** 2) < 1e-10)
+  const [x, y] = a.root(u)
+  assert.ok(Math.abs(x * x + y * y - a.entries[0]) < 1e-10)
+  const nodes = geometry(a.source).nodes
+  assert.deepEqual(nodes.find((n) => n.name === 'uFlat').data, a.duals[0])
+  assert.equal(nodes.find((n) => n.name === 'area2').data[0], a.det)
+  assert.equal(measure(p, v, u).oriented, -a.oriented)
+  assert.equal(measure(p, u, u).area, 0)
+  assert.ok(m.central.every((r) => Number.isFinite(r.j)))
 })
