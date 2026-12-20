@@ -1,3 +1,4 @@
+import { delayed, replay, type ReadDelay } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { reframe } from '../tensorscript/fields/charts.ts'
 import { changeIndex } from '../tensorscript/fields/slots.ts'
@@ -403,6 +404,15 @@ function evaluateProgram(source: string, t: number, allowBlank: boolean): NodeRe
   if (typeof source !== 'string' || source.length > 16000 || !Number.isFinite(t) || Math.abs(t) > 2)
     throw Error('Use at most 16,000 characters and −2 ≤ t ≤ 2.')
   const { library, main } = blocks(source)
+  return replay(source, t, (time, read) => evaluateTick(library, main, time, allowBlank, read))
+}
+function evaluateTick(
+  library: ReturnType<typeof blocks>['library'],
+  main: string[],
+  t: number,
+  allowBlank: boolean,
+  read: ReadDelay,
+) {
   let budget = 1024,
     sheetBudget = 131072
   function evaluateScope(
@@ -730,13 +740,15 @@ function evaluateProgram(source: string, t: number, allowBlank: boolean): NodeRe
         }
         if (args.length !== spec.inputs.length)
           throw Error(key + ' needs ' + spec.inputs.length + ' inputs.')
-        const value = spec.run(
-          ...args.map((arg, i) =>
-            spec.inputs[i] === 'scalar' ? numeric(arg) : ref(arg, spec.inputs[i]).value,
-          ),
+        const delay = delayed(key)
+        if (delay && stack.length) throw Error('Place delays at project scope.')
+        const inputs = (delay ? args.slice(0, 1) : args).map((arg, i) =>
+          spec.inputs[i] === 'scalar' ? numeric(arg) : ref(arg, spec.inputs[i]).value,
         )
+        const value = delay ? read(name, inputs[0], args[1], spec.out) : spec.run(...inputs)
         if (!value.every(Number.isFinite)) throw Error('Undefined result. Check the domain.')
         const depth = Math.max(0, ...Array.from(deps, (k) => results.get(k)!.depth + 1))
+        if (delay) deps.add(args[1])
         const result = {
           ...d,
           annotation,

@@ -2,6 +2,46 @@
   "format": "tensor-space.catalog/1",
   "entries": [
     {
+      "id": "liveLoop.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Seed = vector(0.2,0.7,0.1)\nState = delayVector(Seed,Response)\nMetric = metricLab(State,2)\nMemory = feedbackLab(State,16,1)\nResponse = raiseLab(Metric,Memory)\nSize = det(Metric)\nSpeed = norm(Response)",
+        "t": -2,
+        "layout": {},
+        "timeline": {
+          "keys": [
+            -2,
+            2
+          ],
+          "pins": [
+            "Metric.Determinant",
+            "Response.Norm"
+          ],
+          "focus": "Metric"
+        }
+      }
+    },
+    {
+      "id": "liveLag.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Seed = vector(0.2,0.7,0.1)\nStart = metricLab(Seed,0)\nState = delayVector(Seed,Response)\nMetric = metricLab(State,2)\nLag = delayMap(Start,Metric)\nMemory = feedbackLab(State,16,1)\nResponse = raiseLab(Lag,Memory)\nSize = det(Metric)\nSpeed = norm(Response)",
+        "t": -2,
+        "layout": {},
+        "timeline": {
+          "keys": [
+            -2,
+            2
+          ],
+          "pins": [
+            "Metric.Determinant",
+            "Lag.Determinant"
+          ],
+          "focus": "Lag"
+        }
+      }
+    },
+    {
       "id": "liveFlow.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

@@ -32,3 +32,23 @@ test('every palette entry works on a fresh graph and with colliding names', () =
     )
   }
 })
+
+test('every feedback tick matches standalone execution, even seeking backwards', () => {
+  for (const id of ['liveLoop', 'liveLag']) {
+    const code = programs[id]
+    for (let i = 24; i >= 0; i--) {
+      const t = i / 6 - 2
+      assert.deepEqual(
+        runProgram(code, t).map((n) => n.value),
+        live(code, t).nodes.map((n) => n.data),
+      )
+    }
+    assert.throws(() => reconnect(code, 0, 'State', 0, 'Response'), /Cycle/)
+    assert.throws(() => reconnect(code, 0, 'State', 1, 'Metric'), /Expected/)
+  }
+  assert.throws(() => runProgram('X = delayScalar(1,NoSuch)', -2), /Next/)
+  assert.deepEqual(
+    runProgram('X = delayScalar(1,Y)\nY = scalar(X+1)', 2).map((n) => n.value),
+    [[25], [26]],
+  )
+})

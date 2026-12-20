@@ -1,6 +1,28 @@
 import { liveExamples } from '../tensorscript/fields/live.ts'
 const cloud = { focus: 'Cloud', keys: [-2, 0, 2], pins: ['Cloud.Determinant', 'Cloud.Norm'] }
 export const experiments = {
+  liveLoop: {
+    name: 'Metric feedback · current',
+    focus: 'Metric',
+    keys: [-2, 2],
+    pins: ['Metric.Determinant', 'Response.Norm'],
+    question: 'How does a state change its own geometry?',
+    action:
+      'Step forward. State receives the last Response. Set Metric gain to 0 and compare the traces.',
+    why: 'Paper XIV supplies three coefficients interpreted as a covector. The induced metric raises it into the next vector. This is an illustrative discrete model.',
+    source: liveExamples.liveLoop,
+  },
+  liveLag: {
+    name: 'Metric feedback · delayed',
+    focus: 'Lag',
+    keys: [-2, 2],
+    pins: ['Metric.Determinant', 'Lag.Determinant'],
+    question: 'What changes when the metric arrives a tick late?',
+    action:
+      'Play and compare the shifted traces. Wire Metric directly to Response’s Metric input to remove the lag.',
+    why: 'Lag starts at the identity. Each tick reads the preceding metric and state before either delay changes.',
+    source: liveExamples.liveLag,
+  },
   liveFlow: {
     ...cloud,
     name: 'Ricci flow × Paper XIV',

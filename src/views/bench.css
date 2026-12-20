@@ -2601,3 +2601,13 @@ body.schematic #tabs #benchTab.on {
 .liveControls strong { color: #76efd8 }
 .liveControls input { width: 110px }
 .liveControls small { color: #b7cedd }
+
+#bench .mathCard.delayNode .nodeHead {
+  background: linear-gradient(100deg,#50351f,#233043);
+  box-shadow: inset 3px 0 #ffc368;
+}
+#bench .delayNode .nodeHead::before {content:'↻ ';color:#ffc368}
+#bench .delayNode .inPort:last-child, #tickCount {color:#ffc368}
+#tickCount {font: 12px monospace; padding: 0 6px}
+#tickControls:not([hidden]) {display:inline-flex;align-items:center;gap:3px}
+#bench #cables .tickWire {stroke:#ffc368;stroke-width:2.5}

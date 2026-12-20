@@ -1,3 +1,4 @@
+import { delayed } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
 
@@ -16,7 +17,28 @@ export function liveSnippet(key: string, nodes: NodeResult[], selected: string) 
     .reverse()
     .sort((a, b) => Number(b.name === selected) - Number(a.name === selected))
   const vector = ordered.find((n) => n.kind === 'vector' && Math.hypot(...n.value) > 0)
-  if (key === 'feedbackLab') {
+  if (delayed(key)) {
+    const kind = labs.get(key)!.out
+    const input =
+      ordered.find((n) => n.kind === kind)?.name ??
+      add(
+        'Initial',
+        kind === 'scalar'
+          ? 'scalar(t)'
+          : kind === 'vector'
+            ? 'vector(t,0.3,0.1)'
+            : 'flowLab(0.8,t,0.5)',
+      )
+    add('Previous', key + '(' + input + ',' + input + ')')
+  } else if (key === 'metricLab' || key === 'raiseLab') {
+    const v = vector?.name ?? add('Seed', 'vector(0.2,0.7,0.1)')
+    if (key === 'metricLab') add('Metric', 'metricLab(' + v + ',2)')
+    else {
+      const g =
+        ordered.find((n) => n.op === 'metricLab')?.name ?? add('Metric', 'metricLab(' + v + ',2)')
+      add('Response', 'raiseLab(' + g + ',' + v + ')')
+    }
+  } else if (key === 'feedbackLab') {
     const seed = vector?.name ?? add('Seed', 'vector(t,0.3,0.1)')
     add('Heading', 'feedbackLab(' + seed + ',16,1)')
   } else if (key === 'cloudLab') {
@@ -50,6 +72,17 @@ export function liveControls(
   const heading = document.createElement('strong')
   heading.textContent = '◉ ' + lab.title + ' · Live'
   form.append(heading)
+  if (delayed(n.op)) {
+    const next = nodes.find((m) => m.name === n.args[1])!
+    const preview = document.createElement('small')
+    preview.textContent =
+      'Next ← ' +
+      next.name +
+      '  [' +
+      next.value.map((x) => Number(x.toPrecision(4))).join(', ') +
+      ']'
+    form.append(preview)
+  }
   const fields = new Map<number, HTMLInputElement>()
   n.args.forEach((value, i) => {
     if (n.inputs[i] !== 'scalar' || !Number.isFinite(Number(value))) return

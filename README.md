@@ -1,5 +1,13 @@
 # Tensor Space
 
+**0.78 · [Recurrent metric feedback](https://nemonesciat.github.io/Tensor-Space/loops-078.html#liveLoop)** · [Delayed geometry](https://nemonesciat.github.io/Tensor-Space/loops-078.html#liveLag) · [TensorScript reference](https://github.com/nemonesciat/TensorScript/wiki/Live-Labs) · [Research and teaching roadmap](ROADMAP.md)
+
+Press **›** beside the tick counter. The previous Response becomes State through the dashed gold wire. Select State to see its next input. Select Metric, set Gain to zero, apply and replay. The metric now stays at the identity while the Paper XIV step can still evolve. In the second example, the two determinant traces differ by one tick after initialization.
+
+**＋ Live lab → Delay** inserts a scalar, vector or map register. Connect a seed to Initial and a named result to Next. Each delay reads the preceding tick. Insert delays at project scope. The whole graph snaps to 25 clock positions from −2 to 2, including the initial state. Seeking rebuilds the state from the start.
+
+The workshop interprets three Paper XIV output coefficients as a covector in a chosen Euclidean frame. The response solves Gv = α. The default map view shows G acting on the Euclidean sphere. A metric unit sphere would instead satisfy xᵀGx = 1. The determinant trace reports the square of the volume density.
+
 **0.77 · [Live laboratories](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveFlow)** · [Metric hill](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveRelief) · [Mirrored branches](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveCaps) · [TensorScript ports and examples](https://github.com/nemonesciat/TensorScript/wiki/Live-Labs)
 
 Press Play. The Ricci flow supplies the curvature and Paper XIV feedback supplies a direction. Select Cloud to see the separation map. The absolute determinant measures the volume ratio of an initially stationary ball in a frozen curvature sample. The direction mapping is an illustrative choice.

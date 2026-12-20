@@ -1,5 +1,6 @@
 import { proofUI } from './proof-canvas.ts'
 import { registerLabInsert, transferResult } from './lab-kit.ts'
+import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
 import { flowUI } from './flow-ui.ts'
@@ -761,6 +762,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     let paths = '',
       width = 0,
       height = 0
+    let lane = Math.max(0, ...Array.from(positions.values(), (p) => p[1] + 140))
     for (const n of nodes) {
       const [x, y] = positions.get(n.name)!
       width = Math.max(width, x + 205)
@@ -771,6 +773,56 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         const slots = n.args.flatMap((arg, i) => (arg === key ? [i] : []))
         for (const slot of slots.length ? slots : [-1]) {
           const end = slot < 0 || n.inputs.length > 3 ? y + 74 : y + 74 + slot * 24
+          if (delayed(n.op) && slot === 1) {
+            lane += 20
+            const right = a + 201,
+              left = Math.max(3, x - 20)
+            height = Math.max(height, lane + 14)
+            width = Math.max(width, right + 10)
+            paths +=
+              '<path class="tickWire" data-to="' +
+              n.name +
+              '" data-port="1" stroke="#ffc368" stroke-dasharray="7 4" d="M' +
+              (a + 178) +
+              ' ' +
+              (b + 20) +
+              ' Q' +
+              right +
+              ' ' +
+              (b + 20) +
+              ' ' +
+              right +
+              ' ' +
+              (b + 40) +
+              ' V' +
+              (lane - 10) +
+              ' Q' +
+              right +
+              ' ' +
+              lane +
+              ' ' +
+              (right - 10) +
+              ' ' +
+              lane +
+              ' H' +
+              left +
+              ' V' +
+              (end + 10) +
+              ' Q' +
+              left +
+              ' ' +
+              end +
+              ' ' +
+              x +
+              ' ' +
+              end +
+              '"><title>' +
+              key +
+              ' → ' +
+              n.name +
+              ' · next tick</title></path>'
+            continue
+          }
           const bend = Math.max(30, Math.abs(x - a - 178) * 0.46)
           paths +=
             '<path data-to="' +
@@ -874,6 +926,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       wire.classList.toggle('traced', wire.dataset.to === selected)
     inspect()
   }
+  function seekTick(k: number) {
+    motion.stop()
+    if (clean()) commit({ ...scene, t: clockAt(Math.max(0, Math.min(ticks, k))) })
+  }
+  $('tickReset').onclick = () => seekTick(0)
+  $('tickBack').onclick = () => seekTick(tickAt(scene.t) - 1)
+  $('tickNext').onclick = () => seekTick(tickAt(scene.t) + 1)
   function render() {
     nodes = schematicNodes(scene.source, scene.t)
     marked.clear()
@@ -907,7 +966,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     compareButton.toggleAttribute('disabled', !nodes.length)
     source.value = scene.source
     input('benchT').value = String(scene.t)
-    $('benchNumber').textContent = fmt(scene.t)
+    const recurrent = nodes.some((n) => delayed(n.op)),
+      k = tickAt(scene.t)
+    $('tickControls').hidden = !recurrent
+    $('tickCount').textContent = 'Tick ' + k + ' / ' + ticks
+    input('tickBack').disabled = input('tickReset').disabled = k === 0
+    input('tickNext').disabled = k === ticks
+    $('benchNumber').textContent = fmt(recurrent ? clockAt(k) : scene.t)
     input('benchUndo').disabled = !past.length
     input('benchRedo').disabled = !future.length
     const cards = $('benchCards')
@@ -925,6 +990,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       const card = el('div', '', 'mathCard')
       card.dataset.name = n.name
       if (labs.has(n.op)) card.classList.add('liveNode')
+      if (delayed(n.op)) card.classList.add('delayNode')
       if (n.inner) card.classList.add('compound')
       card.style.setProperty('--kind', color[n.kind])
       const place = () => {

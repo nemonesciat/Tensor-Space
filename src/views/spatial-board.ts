@@ -233,8 +233,10 @@ export function spatialBoard(
             zoom,
             lane + j * 0.24,
           )
-          const tint =
-            selected() === n.name
+          const delayedWire = j === 1 && n.op.startsWith('delay')
+          const tint = delayedWire
+            ? '#ffc368'
+            : selected() === n.name
               ? '#ffd274'
               : selected() === k
                 ? '#69f8ea'
@@ -267,6 +269,7 @@ export function spatialBoard(
               n.name +
               '" data-port="' +
               j +
+              (delayedWire ? '" stroke-dasharray="7 4' : '') +
               '" d="' +
               path.d +
               '" stroke="' +

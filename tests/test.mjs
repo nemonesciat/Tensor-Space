@@ -1037,7 +1037,7 @@ test('function calls, nested scalar syntax and operator library', () => {
   const v = outputs(
     'g(u) = u^2+t\ne = 7\nr = g(max(1e-3,2))\nA = stretch(1,2,4)\nB = inverse(A)\nC = transpose(B)\nx = vector(r,0,0)\ny = scale(2,x)\nz = add(x,y)\na = norm(z)\nb = trace(C)\nc = scalar(a+b)',
   )
-  assert.equal(operations.size, 36)
+  assert.equal(operations.size, 41)
   for (const key of ['asRow', 'asColumn', 'mul', 'scalarPlus', 'scalarMinus'])
     assert.ok(operations.has(key), key)
   assert.deepEqual(v.c, [15.25])

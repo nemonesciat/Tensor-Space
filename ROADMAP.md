@@ -1,4 +1,18 @@
 # Tensor Space development plan
+## Research and teaching priorities
+
+0.78 supports synchronous feedback with typed delays. The next milestone should be a reproducible comparison notebook. One example should serve a beginner taking a first step and a reviewer checking a reported result.
+
+1. **Reproduce an experiment.** Save the source, parameter values, clock, initial state, frame conventions, solver version and expected outputs together. Compare runs side by side with locked cameras and axes. A colleague should be able to open a shared run, change one parameter, and see exactly what changed.
+2. **Make mathematical assumptions inspectable.** Carry spaces, duals, units, bases, signatures and index conventions through every wire. Require explicit conversions. Highlight the first incompatible slot and show the corresponding equation. Test coordinate invariance under a change of basis.
+3. **Give numerical results an error budget.** Add step refinement, residuals, conserved quantities, independent reference solutions and stability warnings. For the recurrent example compare Gv with α and the measured determinant with the rank-one formula. Distinguish iteration count from physical time.
+4. **Connect calculations to evidence.** Show whether each claim is sampled, exact, conditional or independently checked. Attach Lean declarations, versions, assumptions and checker logs. A failed check should lead back to the relevant node.
+5. **Support research workflows.** Provide documented Python and Julia interchange, sparse tensor operations, batched parameter sweeps and a headless replay command. Export figures with editable mathematics, data, units, uncertainty and a reproducible caption.
+6. **Teach through prediction.** Offer guided and expert layouts. Ask students to predict one step, reveal it, then compare a counterexample. Link every symbol to definitions, derivations and editable examples. Support keyboard navigation, readable small screens and color-independent diagrams.
+7. **Protect long-term work.** Version the language and file format, test migrations and crash recovery, measure interaction latency on large diagrams, and keep older lesson links working.
+
+A practical release test is to give a saved experiment to three people. A student can explain the first update, a physicist can identify units and quantify numerical error, and a mathematician can trace each claim to its hypotheses and evidence.
+
 ## Mathematical studio roadmap
 
 **Live laboratory nodes.** 0.77 adds six numerical operations and three coupled experiments. Next, extend the single hill to a complete painted metric, add path and atlas transport nodes, and design explicit delay nodes for feedback across frames. Preserve deterministic replay, bounded work, and a visible distinction between a snapshot, an independent live calculation and a link to an open editor.

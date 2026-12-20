@@ -4,6 +4,8 @@
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
       <optgroup label="Live laboratories">
+        <option value="liveLoop">Metric feedback · current</option>
+        <option value="liveLag">Metric feedback · delayed</option>
         <option value="liveFlow">Ricci flow × Paper XIV</option>
         <option value="liveRelief">Across a metric hill</option>
         <option value="liveCaps">Two branches after surgery</option>
@@ -42,6 +44,12 @@
     ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
       id="benchNumber"
     ></output>
+    <span id="tickControls" hidden>
+      <button id="tickReset" title="Rewind to initial state">↺</button>
+      <button id="tickBack" aria-label="Previous tick">‹</button>
+      <output id="tickCount"></output>
+      <button id="tickNext" aria-label="Next tick">›</button>
+    </span>
     <button id="saveBench">Save schematic</button
     ><button
       id="openBench"

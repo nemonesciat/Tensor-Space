@@ -308,6 +308,23 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.equal(+volume(), 1)
     el('benchUndo').click()
     assert.notEqual(+volume(), 1)
+    choose('benchExamples', 'liveLoop')
+    assert.equal(el('tickCount').textContent, 'Tick 0 / 24')
+    assert.ok(el('cables').querySelector('.tickWire'))
+    const output = (name) => card(name).querySelector('.nodeValue').textContent
+    const initialState = output('State'),
+      next = output('Response')
+    el('tickNext').click()
+    assert.equal(output('State'), next)
+    el('tickBack').click()
+    assert.equal(output('State'), initialState)
+    choose('benchExamples', 'liveLag')
+    assert.equal(el('cables').querySelectorAll('.tickWire').length, 2)
+    card('Metric').querySelector('.sendPort').click()
+    card('Response').querySelector('.inPort').click()
+    assert.match(el('benchSource').value, /raiseLab\(Metric,/)
+    el('benchUndo').click()
+    assert.match(el('benchSource').value, /raiseLab\(Lag,/)
     assert.deepEqual(errors, [])
   } finally {
     w.close()
