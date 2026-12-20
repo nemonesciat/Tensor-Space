@@ -1,3 +1,4 @@
+import { walkUI } from './walk-ui.ts'
 import { ambientView } from './ambient-ui.ts'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -284,7 +285,14 @@ function viewport() {
 export function modelUI(
   selected: () => string[] | undefined,
   network: () => ReturnType<typeof import('./ambient.ts').networkField>,
+  webgl: boolean,
 ) {
+  const walk = walkUI()
+  if (!webgl) {
+    $('modelTab').textContent = 'Walk'
+    $('exitWalk').textContent = '← Spaces'
+    $('exitWalk').onclick = () => $('spaces').click()
+  }
   let volume: ReturnType<typeof ambientView> | undefined
   let inside = false
   let show: ReturnType<typeof viewport> | undefined
@@ -427,7 +435,8 @@ export function modelUI(
   }
   $('modelTab').onclick = () => {
     activate(true)
-    if (!result) load('mobius')
+    if (!webgl) walk(true)
+    else if (!result) load('mobius')
   }
   for (const id of ['branchTab', 'curvature', 'network', 'spaces', 'proofTab'])
     $(id).addEventListener('click', () => activate(false))
@@ -508,6 +517,8 @@ export function modelUI(
       )
   }
   return (id: string) => {
+    walk(id === 'walk', id === 'walk')
+    if (id === 'walk') return
     if (id === 'inside') {
       changeView(true)
       if (inside) $('room3').click()

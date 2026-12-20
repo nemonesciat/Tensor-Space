@@ -1,0 +1,68 @@
+<div id="walkLab" hidden>
+  <div class="walkHead">
+    <button id="exitWalk">← Model</button>
+    <h2 class="grow">Parallel transport</h2>
+    <button id="walkSave">Save walk</button><button id="walkOpen">Open walk</button
+    ><input id="walkFile" type="file" hidden accept=".json" />
+  </div>
+  <p role="alert" id="walkError"></p>
+  <div class="walkLayout">
+    <div>
+      <div class="walkToolbar">
+        <button id="globe">Overview</button><button id="localMap">Traveler’s map</button>
+        <span class="grow"></span><span id="travelled"></span>
+      </div>
+      <svg
+        id="walkDiagram"
+        viewBox="0 0 500 424"
+        role="img"
+        aria-label="Geodesic triangle with transported and direct reference arrows"
+      ></svg>
+      <div class="walkLegend"><b>→ Carried along the route</b><b>⇢ Direct from A</b></div>
+      <p id="walkCaption"></p>
+      <div class="walkToolbar">
+        <button id="walkPlay">Play</button
+        ><input
+          id="walkTime"
+          type="range"
+          aria-label="Distance along route"
+          min="0"
+          step="any"
+          max="1"
+        /><button id="walkEnd">Return to A</button>
+      </div>
+      <div id="walkStops" class="walkToolbar"></div>
+    </div>
+    <div>
+      <label>01 · Choose the geometry</label>
+      <div class="walkToolbar">
+        <button id="sphereWalk">Sphere</button><button id="planeWalk">Plane</button
+        ><button id="reverseWalk">Reverse route</button>
+      </div>
+      <div id="walkParams"></div>
+      <p>
+        Arc sliders give the central angles on the sphere. Distance equals radius times angle in
+        radians.
+      </p>
+      <button id="octant">Reset to 90° triangle</button>
+      <hr />
+      <label>02 · Read the compass</label>
+      <div id="bearing"></div>
+      <p>
+        Compare the carried arrow with a second arrow sent straight from A to your current point.
+        Both start in the direction of B.
+      </p>
+      <hr />
+      <label>03 · Check the completed loop</label>
+      <div id="loopStats"></div>
+      <details open>
+        <summary>Why does it turn?</summary>
+        <p id="walkReason"></p>
+      </details>
+      <p>
+        Numerical comparison on ideal surfaces. The plane keeps the two distances from A and the
+        angle between them.
+      </p>
+    </div>
+  </div>
+</div>

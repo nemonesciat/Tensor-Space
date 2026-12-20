@@ -518,3 +518,12 @@ add(
   'The rotation angle depends on height. A vertical segment bends even though each horizontal layer rotates rigidly. At full strength the local volume factor is one.',
   { kind: 'model' },
 )
+add(
+  'Geometry',
+  'walk',
+  'Walk a geodesic triangle',
+  'Will the arrow return pointing the same way?',
+  'Press Play. At the finish switch to Plane or reverse the route. Try the traveler’s map.',
+  'The three right angles on the sphere give an excess of 90°. Parallel transport around this loop turns the arrow by that amount. The plane has zero excess.',
+  { kind: 'walk' },
+)

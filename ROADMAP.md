@@ -1,6 +1,26 @@
-# Visual proofs in Tensor Space
+# Tensor Space development plan
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
+
+## Release plan
+
+Build the common mathematical data model in sequence. Develop independent views together once they can read the same record. Each release keeps the offline file usable and gives the reader a reproducible experiment. The proof studio milestones below describe one part of this plan.
+
+| Stage | Shared work | Features to develop together | Demonstration |
+| --- | --- | --- | --- |
+| 0.6 · Intrinsic geometry, started | Versioned walk records and deterministic sampling at any distance | Parallel transport, traveler’s map, compass, timeline and curvature measurements | Reverse the spherical octant loop and compare it with a plane. Save at B and reproduce the same bearing on reload. |
+| 0.7 · Scene editor | Typed objects, stable identifiers, dependency graph, undo and migration from existing files | Node editor, scene hierarchy and synchronized inspectors | Connect a shear and a rotation. Swap their order, inspect both outputs and reject a mismatched port before evaluation. |
+| 0.8 · Authoring | Expressions, parameter tracks and explicit constraints | Field brushes, reusable functions, timeline keyframes and measurement plots | Paint a local twist, replay it from its definition and identify a singular frame. |
+| 0.9 · Proofs and arithmetic | Immutable claims, hypotheses, branch history and witness records | Arithmetic microscope, prime-power refinement, proof branching and independent replay | Tie two inputs, locate a lost output, then exhibit a witness on the independent branch. Reject a tampered replay. |
+| 1.0 · Extensions and verification | Stable file formats, capability declarations and compatibility checks | Module kit, book editions, Lean correspondence and project exchange | Reopen an external lesson offline with version checks. Distinguish an absent dependency from a failed proof. |
+
+### Next integration test
+
+Use the walk as the first reusable scene. Feed a surface and three flags into a geodesic route. Feed the route and an initial vector into parallel transport. Let a timeline query that result at a distance. The diagram, traveler’s map, compass and proof panel should read the same sample. A change to the camera must leave the route intact. A change to the metric must invalidate every dependent measurement.
+
+The current experiment implements a sphere and its flat comparison. Great-circle rotations carry tangent vectors. Interior angles come from tangent dot products. Area comes from the solid angle at the center. The signed product of area and curvature is compared to the final rotation. These are numerical demonstrations. General metrics, numerical geodesic integration, light propagation and formal certificates remain separate milestones. Benchmark a future solver against both surfaces before adding variable curvature.
+
+Keep the next interface small. Give every node input and output a mathematical type, an evaluator and a serialization test. Introduce extension points after at least two independent modules use each interface. Preserve existing equation plugins during that transition.
 
 ## From individual experiments to a shared scene
 
@@ -26,7 +46,7 @@ The current development build has a network editor, synchronized geometric and a
 
 The proof desk marks the contributions with identical monomials. Check one group or close the remaining zero groups. Undo a step, edit a coefficient, or switch observations. A change to the claim starts a new derivation. The original can be exported before switching. The JSON carries inputs and moves. The receiver reconstructs the claim and recomputes each move with exact integers. The renderer has no authority to declare equality. A replayed calculation is distinct from a theorem checked by Lean.
 
-## Development sequence
+## Proof studio milestones
 
 These are proposed milestones. Each ends with a demonstration a reader can reproduce and a failure case a reviewer can test.
 

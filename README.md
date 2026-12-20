@@ -4,11 +4,12 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 53 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 54 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
 | Which outputs require unequal inputs? | Open **Squares and products**, scroll to the grid and choose **Find a difference**. Apply a witness and check the two slices. |
+| Can an arrow change direction without turning locally? | Choose **Walk a geodesic triangle**. Press Play, then switch from Sphere to Plane at the finish. |
 | What would a twist look like from inside? | Choose **Inside a tensor field**. Drag to look, move with W A S D, turn on **Original grid** and vary **Deformation**. Compare with **Outside**. |
 | How does a tensor field bend a plane? | In **Model**, choose **Wave field**. Turn on **Input** and **Arrows**, then move t through zero. |
 | Can a map lose a direction at just one prime? | In **Network**, choose **Prime collapse**. Inspect the integral map, then change the prime in Modular mode. |
@@ -29,6 +30,14 @@ To reopen a particular example, append `#ripple`, `#mobius`, `#w` or `#five` to 
 
 A network leg has dimension three. Three legs is a separate exact integer 2 × 2 × 2 experiment. Each flattening singles out one slot and groups the other two as columns. Its matrix rank need not equal tensor rank. A nonzero Smith factor with valuation e at p first appears modulo pᵉ⁺¹. A zero factor stays zero at every precision. Model uses floating-point samples. A plot can suggest a conjecture, while a proof needs a checkable argument.
 
+## Travel around a triangle
+
+Open **Examples → Walk a geodesic triangle** or append `#walk` to the local URL. The walk runs without WebGL. Pause at B and C, then look at **Traveler’s map**. This map preserves distances and directions from the traveler. It can distort distances between other points.
+
+The solid arrow travels along each great circle. The dashed reference travels directly from A. At the finish the default sphere gives +90°, the reversed route gives −90°, and the plane gives 0°. Try doubling the radius while keeping the angles fixed. The area quadruples, curvature falls to a quarter, and the final rotation stays the same.
+
+**Save walk** records the geometry, orientation and position on the timeline. **Open walk** recomputes the measurements. The numerical check compares three independent calculations using transported vectors, triangle angles and the area of the spherical triangle. See the [development plan](ROADMAP.md) for the next steps.
+
 ## Follow a change of precision
 
 In **Three legs**, choose **Weighted copy → Output grid**. Switch from modulus 2 to 4 to 8. The two factors 2 and 4 produce 1, 2 and 8 distinct independent outputs respectively. Try **Sheared copy** to see a reversible change of coordinates. Select any cell to inspect its preimages, or use the arrow keys.
@@ -41,6 +50,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.5 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.6 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

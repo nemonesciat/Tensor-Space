@@ -697,3 +697,136 @@ body.modeling #tabs .on:not(#modelTab) {
     height: max(65dvh, 490px);
   }
 }
+#walk3 {
+  width: 100%;
+  color: var(--mint);
+}
+#modelSpace.walking {
+  display: block;
+  min-height: 0;
+}
+.walking #modelView,
+.walking #ambientView,
+.walking #modelPanel {
+  display: none !important;
+}
+#walkLab {
+  height: 100%;
+  overflow: auto;
+  padding: 16px;
+  background: radial-gradient(ellipse at top left, #102438, #080f19 75%);
+}
+.walkHead,
+.walkToolbar,
+.walkLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.walkHead,
+.walkLayout,
+#walkError {
+  max-width: 1200px;
+  margin: auto;
+}
+.walkHead h2 {
+  margin: 6px 0;
+}
+#walkError {
+  color: #ffb486;
+}
+.walkLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(325px, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+.walkLayout > div {
+  border: 1px solid #2c4055;
+  border-radius: 14px;
+  padding: 17px;
+  background: #0d1826;
+  min-width: 0;
+}
+.walkLayout > div:first-child {
+  background: #07111e;
+}
+#walkDiagram {
+  width: 100%;
+  display: block;
+  height: clamp(270px, 48vh, 570px);
+}
+.walkLegend {
+  justify-content: center;
+  font-size: 13px;
+  color: #70f0cd;
+}
+.walkLegend b + b {
+  color: #ffbd75;
+}
+.walkLayout p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b7cadc;
+}
+.walkToolbar {
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+#walkTime,
+#walkStops button {
+  flex: 1;
+  min-width: 66px;
+}
+#walkLab input {
+  accent-color: #70f0cd;
+}
+#walkParams label {
+  display: grid;
+  grid-template-columns: 100px minmax(55px, 1fr) 48px;
+  text-transform: none;
+  letter-spacing: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0;
+  font-size: 14px;
+  color: #d1ddeb;
+}
+#walkParams input {
+  width: 100%;
+  min-width: 0;
+}
+#walkParams output {
+  text-align: right;
+}
+#walkLab hr {
+  border: 0;
+  border-top: 1px solid #2a4056;
+  margin: 18px 0;
+}
+#bearing {
+  font:
+    32px Consolas,
+    monospace;
+  color: #70f0cd;
+}
+#loopStats {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#walkLab summary {
+  cursor: pointer;
+  color: #70f0cd;
+}
+@media (max-width: 850px) {
+  .walkLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #walkLab {
+    padding: 8px;
+  }
+  #walkDiagram {
+    height: auto;
+  }
+}

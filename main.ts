@@ -1061,11 +1061,11 @@ const loadModel = modelUI(
     if (mode !== 'real') throw Error('Switch Network to Real before copying the chain.')
     return networkField(nodes, selected)
   },
+  !!renderer,
 )
-if (!renderer) ($('modelTab') as HTMLButtonElement).disabled = true
 lab.preset(1)
 library((l) => {
-  if (l.kind === 'model') {
+  if (l.kind === 'model' || l.kind === 'walk') {
     $('modelTab').click()
     loadModel(l.id)
   } else if (l.t) {

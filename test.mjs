@@ -686,7 +686,7 @@ test('named data columns supply variables and weighted functionals', () => {
 })
 test('standalone file contains all static workbench controls', () => {
   const html = fs.readFileSync('Tensor Space.html', 'utf8').split('<script>')[0]
-  for (const path of ['model-ui.ts', 'ambient-ui.ts', 'library.ts', 'vertex.ts']) {
+  for (const path of ['model-ui.ts', 'ambient-ui.ts', 'walk-ui.ts', 'library.ts', 'vertex.ts']) {
     const src = fs.readFileSync(path, 'utf8')
     for (const [, name] of src.matchAll(/(?:\$|input|f)\('([a-zA-Z][\w]+)'\)/g)) {
       if (name !== 'smith') assert.ok((html + src).includes('id="' + name + '"'), name)
@@ -888,4 +888,81 @@ test('volume samples form bounded independent segments for every built-in model'
     const field = ambientField(model)
     assert.ok(points.every((p) => field(p).every(Number.isFinite)))
   }
+})
+import { journey, defaultWalk, readWalk } from './journey.ts'
+test('octant route transports e₁ to e₂ and back under reversal', () => {
+  const a = journey({ ...defaultWalk, progress: 1 })
+  assert.ok(Math.abs(a.area - Math.PI / 2) < 1e-12)
+  assert.ok(a.vector.distanceTo(a.flags[2]) < 1e-12)
+  assert.ok(Math.abs(a.perimeter - (3 * Math.PI) / 2) < 1e-12)
+  const r = journey({ ...defaultWalk, progress: 1, reverse: true })
+  assert.ok(Math.abs(a.bearing + r.bearing) < 1e-12)
+  assert.ok(Math.abs(a.bearing - Math.PI / 2) < 1e-12)
+})
+test('spherical transport, angular excess and independent solid-angle area agree', () => {
+  for (const b of [35, 61, 90])
+    for (const c of [35, 78, 90])
+      for (const opening of [30, 66, 90, 105])
+        for (const radius of [0.5, 2, 5])
+          for (const reverse of [true, false]) {
+            const w = { ...defaultWalk, b, c, opening, radius, reverse }
+            const trip = journey(w)
+            assert.ok(Math.abs(trip.rotation - trip.predicted) < 1e-11)
+            assert.ok(Math.abs(trip.excess - Math.abs(trip.predicted)) < 1e-11)
+            for (const progress of [...trip.stops, 0.15, 0.48, 0.91]) {
+              const j = journey({ ...w, progress })
+              assert.ok(Math.abs(j.vector.dot(j.point)) < 1e-12)
+              assert.ok(Math.abs(j.vector.length() - 1) < 1e-12)
+              assert.ok(j.local(j.point).length() < 1e-12)
+              for (const target of j.flags) {
+                const d = Math.atan2(j.point.clone().cross(target).length(), target.dot(j.point))
+                assert.ok(Math.abs(j.local(target).length() - d) < 1e-11)
+              }
+            }
+            for (let i = 0; i < 2; i++)
+              assert.ok(trip.legs[i].at(1).vector.distanceTo(trip.legs[i + 1].at(0).vector) < 1e-12)
+          }
+})
+test('flat controls preserve the initial rays and give zero holonomy', () => {
+  const w = { ...defaultWalk, opening: 52, b: 61, radius: 3 }
+  const curved = journey(w)
+  for (const progress of [0, 0.2, 0.5, 0.9, 1]) {
+    const j = journey({ ...w, progress, surface: 'plane' })
+    assert.ok(Math.abs(j.angles[0] - curved.angles[0]) < 1e-12)
+    assert.ok(Math.abs(j.legs[0].end - curved.legs[0].end) < 1e-12)
+    assert.ok(Math.abs(j.excess) < 1e-12)
+    assert.equal(j.rotation, 0)
+    assert.equal(j.bearing, 0)
+    assert.ok(j.area > 0)
+  }
+})
+test('walk records round trip and reject invalid routes and times', () => {
+  const w = { ...defaultWalk, reverse: true, progress: 0.51 }
+  assert.deepEqual(readWalk(JSON.parse(JSON.stringify(w))), w)
+  for (const patch of [
+    { b: 0 },
+    { radius: Infinity },
+    { surface: 'other' },
+    { progress: 1.3 },
+    { opening: 180 },
+    { reverse: 1 },
+    { format: 'unknown' },
+  ])
+    assert.throws(() => readWalk({ ...w, ...patch }))
+})
+import { diagram } from './walk-ui.ts'
+test('both walk diagrams give finite SVG at every stop without a graphics context', () => {
+  assert.equal(lessons.find((l) => l.id === 'walk').kind, 'walk')
+  for (const surface of ['sphere', 'plane'])
+    for (const reverse of [false, true])
+      for (const local of [false, true]) {
+        const w = { ...defaultWalk, surface, reverse }
+        for (const progress of [...journey(w).stops, 0.51]) {
+          const state = { ...w, progress }
+          const svg = diagram(state, journey(state), local)
+          assert.doesNotMatch(svg, /NaN|Infinity|undefined/)
+          assert.equal(svg.match(/<text /g).length, 3)
+          assert.equal(svg.match(/<g transform/g).length, 2)
+        }
+      }
 })
