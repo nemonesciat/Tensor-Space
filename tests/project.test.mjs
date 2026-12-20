@@ -119,3 +119,9 @@ test('studio entry points appear once in the offline release', () => {
   for (const key of ['projectMenu', 'showObjects', 'workspacePreset'])
     assert.equal(page.split('id="' + key + '"').length, 2)
 })
+
+import { menuPosition } from '../src/views/view-actions.ts'
+test('context controls stay reachable near viewport edges', () => {
+  assert.deepEqual(menuPosition(800, 600, 220, 400, 800, 600), [574, 194])
+  assert.deepEqual(menuPosition(-1, -1, 220, 400, 800, 600), [4, 4])
+})

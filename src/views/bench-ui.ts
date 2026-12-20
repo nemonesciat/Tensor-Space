@@ -1,3 +1,4 @@
+import { viewActions } from './view-actions.ts'
 import { indices } from '../project/components.ts'
 import { objectView } from './object-view.ts'
 import { studioFile, check, text } from '../project/archive.ts'
@@ -552,6 +553,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       box.append(row)
     }
     const edit = el('button', 'Edit definition')
+    edit.dataset.definition = ''
     edit.onclick = () => {
       const lines = scene.source.split('\n'),
         start = lines.slice(0, n.line - 1).reduce((s, l) => s + l.length + 1, 0)
@@ -1161,6 +1163,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         if (raw.draft !== scene.source) source.dispatchEvent(new Event('input'))
       }
     },
+  )
+  viewActions(
+    select,
+    () => selected,
+    () => focusObject(selected),
+    paintProbe.camera,
   )
   viewport.register()
   return load

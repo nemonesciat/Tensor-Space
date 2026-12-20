@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.58 · [Workbench tools](https://nemonesciat.github.io/Tensor-Space/tools-058.html#order)** · Right-click a card, the empty sheet or the 3D view. Object actions… and Camera… also work from the keyboard. Use XY, XZ or YZ for an orthographic view and Camera… to probe the basis vectors. Shift + right-click keeps the native menu.
+
 **0.57 · [Project workspaces](https://nemonesciat.github.io/Tensor-Space/project-057.html#order)** · Choose Objects, select M and switch Geometry to Components. Follow a factor or return to Geometry to see its contribution. [Project guide](PROJECTS.md)
 
 **0.56 · [Workbench windows](https://nemonesciat.github.io/Tensor-Space/studio-056.html)** · Choose Windows… to float the diagram over 3D or float 3D over the diagram. Split returns both to the workspace. Labs are grouped by subject.
@@ -150,7 +152,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.57 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.58 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

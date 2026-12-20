@@ -1997,3 +1997,52 @@ body.schematic #tabs #benchTab.on {
 #bench .mathCard.inputLink {
   border-color: #dea957;
 }
+
+.quickTools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  background: #0f1c2b;
+  border-bottom: 1px solid #263c53;
+}
+#bench .quickTools button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 6px 8px;
+}
+.viewActions {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  width: min(234px, 95vw);
+  max-height: min(540px, 90vh);
+  overflow: auto;
+  color: #dbf0ff;
+  background: #0e1b2c;
+  border: 1px solid #45617a;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px #0008;
+}
+.viewActions strong {
+  display: block;
+  padding: 9px;
+  color: #71ebda;
+  overflow-wrap: anywhere;
+}
+.viewActions button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  padding: 7px 10px;
+}
+.viewActions button:hover,
+.viewActions button:focus {
+  background: #203e50;
+  color: #affff0;
+}

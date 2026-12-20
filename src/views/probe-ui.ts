@@ -388,7 +388,7 @@ export function probeUI(pause: () => void, split: SplitView) {
     },
   )
   canvas.onpointerdown = (e) => {
-    if (drag) return
+    if (drag || e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
     drag = {
       id: e.pointerId,
@@ -463,6 +463,15 @@ export function probeUI(pause: () => void, split: SplitView) {
   )
   new ResizeObserver(paint).observe(canvas)
   return {
+    camera: (key: string) => {
+      if (key === '+' || key === '−')
+        zoom = Math.max(1e-12, Math.min(1000, zoom * (key === '+' ? 1.25 : 0.8)))
+      else if (['XY', 'XZ', 'YZ'].includes(key)) {
+        yaw = key === 'YZ' ? -Math.PI / 2 : 0
+        pitch = key === 'XZ' ? -Math.PI / 2 : 0
+      } else point.set(+(key === 'x'), +(key === 'y'), +(key === 'z'))
+      update()
+    },
     highlight: (index: number) => {
       if (component !== index) {
         component = index

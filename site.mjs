@@ -12,6 +12,7 @@ fs.copyFileSync(new URL('index.html', out), new URL('calculus-054.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('sheets-055.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('studio-056.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('project-057.html', out))
+fs.copyFileSync(new URL('index.html', out), new URL('tools-058.html', out))
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const groups = [...new Set(lessons.map((l) => l.group))]
 if (
