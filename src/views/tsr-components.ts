@@ -22,6 +22,23 @@ function label(p: Program, n: Node, i: number) {
 export function breakdown(p: Program, result: Result, n: Node, index: number) {
   const { terms, value } = explain(p, n.name, index)
 
+  if (n.op === 'ord' || n.op === 'primePart') {
+    const [x, prime] = n.args.map((k) => BigInt(result.values[k][0]))
+    const power = n.op === 'ord' ? prime ** BigInt(value) : BigInt(value)
+    return (
+      String(x) +
+      ' = ' +
+      power +
+      ' × ' +
+      x / power +
+      '\nRemaining factor is not divisible by ' +
+      prime +
+      '.\n' +
+      n.name +
+      ' = ' +
+      value
+    )
+  }
   if (n.wire) {
     const nodes = n.args.map((name) => p.nodes.find((x) => x.name === name)!)
     const lines = terms

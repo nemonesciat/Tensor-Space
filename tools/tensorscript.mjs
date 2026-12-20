@@ -7,6 +7,8 @@ const manifest = target + 'upstream.json'
 const files = [
   'core.ts',
   'language/wire.ts',
+  'language/domains.ts',
+  'language/local.ts',
   'lean-components.ts',
   'proofs/bounds.ts',
   'proofs/examples.ts',

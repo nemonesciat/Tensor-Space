@@ -1,21 +1,23 @@
 {
-  "commit": "f68e6d9d7503a6384beb98eed8e4c0688000d07e",
+  "commit": "d7a73612a876dfd7b55203191cd49cb47379ab93",
   "hashes": {
-    "core.ts": "f7c7727edd5e7fa8b5f03a307517ac2165fab9834f8a3f4cbc0ea5bb04803476",
+    "core.ts": "48432bde5a53b3418ab5ec3a286f6f6100b07e182c55ff194feae1508dd83b59",
     "language/wire.ts": "d24dc8dff2d2d8f78cace498b88b633f25756b7c4e10ef59634b8ed7444fb58e",
-    "lean-components.ts": "f49a9f79a4e20b23bed490d0e4f913a5f8129c3a32aab3fe7251c490ada381fa",
+    "language/domains.ts": "cc3df203cb3b5b20b042522bd62eb53a7345a56b9bcbc0a7ec3089fb190da24d",
+    "language/local.ts": "70f4b1d26c980d5159c5e591551e7b76390189337d001e23ff122a8821932302",
+    "lean-components.ts": "ebd051bb04d2b92384fe1869a8ae67deb04dd4e8f0c9f605770a6e4d0d6540f0",
     "proofs/bounds.ts": "fcf6bf236cad44d8623f34634cfcf3077aa28b03fe12708564fa027e2795dd9e",
     "proofs/examples.ts": "72dea2383f9c1159a6706b038ed2ea9744e471a10a1128797300283ab3932ae2",
-    "bridge.ts": "96555644db7034923db4caea472462c825c6c4c16e4ebfc044e63181c3718636",
-    "lean.ts": "9c1ded0488afb3b1c63dbcb1a67c84336f0c44c778d5be2ba4aea24616392287",
+    "bridge.ts": "8193d7ee0a3e1b41a1c4b73315b5b6ff1f0a1d7b03540b793c8eab3f1874ada0",
+    "lean.ts": "56a0f9a1bd5f6c6cace25c2f8c3a487bb31c09f37704d03a555e959322b2502c",
     "lean-named.ts": "773eddaa9ede13764c80f6b0afd51e0f5e76f0854390ffa562c11d42cafe92e3",
-    "language/types.ts": "9b929e71d92fe509184a21677dd52a9fbb8ac24148dde075e7061069e7b013f5",
+    "language/types.ts": "3ab786730102b7a94a824c01abbdbf5d9b15d5d6c9daa89368c796c0a8fa47ad",
     "language/indices.ts": "f1820a68d2b382b95f023ed5e9a7d6921cbff881e53b4ad51029a715ee0244a8",
-    "language/parser.ts": "6fb6e6ce9192dadfdc53cda67a666541f54bb9c7da7469829a752b5e51a3754f",
-    "language/catalog.ts": "c3644a5f609a593eef9221ab3e6a8684ab3043aa3bbb2396920a4d04b50b589a",
+    "language/parser.ts": "41a43148fabe97d8ed9e0d75eae2a33b3bf40e0c145e1b8e543fe02ecd1722ed",
+    "language/catalog.ts": "062d18b0cb8fd3e03943738805e50d19d030486c6a2bf98364844e19b5eb568e",
     "language/imports.ts": "2ec93014ba260e4f49aea0210ba1a7e5a9ea2730966d8adba49e8ff97c1e6071",
-    "language/functions.ts": "26e95959a2a96beec45026a71f95de459c8962a8df5721f1c2f6a400395d181f",
-    "language/syntax.ts": "cac4055d82ea8c69506b36e8ae1a169a0fa827dfa0ad5c24ec61a68dd13abff1",
-    "language/runtime.ts": "79cac6e6ea75c3975cd2926a436f88e2d7247ab06056e78da50b8d7da6bab84b"
+    "language/functions.ts": "14dddcc6dda9609fc0671e0f7b333c6174124b49b8c8d4c44b75e5983352f0ac",
+    "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
+    "language/runtime.ts": "2a004eff39dec70163d771497c8bbc8e048e2f62e6263722a0f9dc9cb3d24bd5"
   }
 }

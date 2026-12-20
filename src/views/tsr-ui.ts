@@ -1,3 +1,4 @@
+import { evidence } from './tsr-evidence.ts'
 import { snapshot } from './tsr-grid.ts'
 import { libraryPanel } from './tsr-library.ts'
 import { renderCalls } from './tsr-calls.ts'
@@ -124,7 +125,11 @@ export function tsrUI(insert: Insert) {
           : node.op) +
         '\n' +
         format(node.name)
-      : format(check.left) + '\n' + format(check.right)
+      : evidence(program, result, index - program.nodes.length) +
+        '\n' +
+        format(check.left) +
+        '\n' +
+        format(check.right)
     const parents = node ? (literal(node.op) ? [] : node.args) : [check.left, check.right]
     for (const name of new Set(parents)) {
       const i = ir.nodes.findIndex((n) => n.name === name)
@@ -158,7 +163,15 @@ export function tsrUI(insert: Insert) {
       p.checks.forEach(({ left, right, line }, i) =>
         steps.add(
           new Option(
-            line + ' · ' + (result.checks[i] ? 'Pass' : 'Fail') + ' · ' + left + ' = ' + right,
+            line +
+              ' · ' +
+              (p.checks[i].quantifier ?? '') +
+              ' ' +
+              (result.checks[i] ? 'Pass' : 'Fail') +
+              ' · ' +
+              left +
+              ' = ' +
+              right,
           ),
         ),
       )

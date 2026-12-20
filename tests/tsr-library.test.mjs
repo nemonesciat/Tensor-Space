@@ -1,3 +1,5 @@
+import { evidence } from '../src/views/tsr-evidence.ts'
+import { snapshot } from '../src/views/tsr-grid.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { compile, evaluate, dimensions } from '../src/tensorscript/core.ts'
@@ -7,12 +9,20 @@ import { exampleFor } from '../src/tensorscript/language/imports.ts'
 import { insertLibrary } from '../src/views/tsr-library.ts'
 import { runProgram } from '../src/schematic/schematic.ts'
 
-test('all library examples agree component by component in the projected schematic', () => {
+test('library examples agree with exact traces, snapshots or projected schematics', () => {
   for (const e of library) {
     const p = compile(exampleFor(e)),
-      r = evaluate(p),
-      nodes = runProgram(workbench(p), 0)
-    assert.deepEqual(r.checks, [true])
+      r = evaluate(p)
+    assert.ok(r.checks.length && r.checks.every(Boolean))
+    if (p.nodes.some((n) => n.wire || n.op === 'ord' || n.op === 'primePart')) {
+      assert.throws(() => workbench(p))
+      for (const [i, c] of p.checks.entries())
+        assert.match(evidence(p, r, i), c.quantifier === 'exists' ? /^Witness/ : /^Equal/)
+      for (const n of p.nodes.filter((n) => n.kind === 'tensor'))
+        assert.deepEqual(runProgram(snapshot(p, n, r), 0)[0].value.map(String), r.values[n.name])
+      continue
+    }
+    const nodes = runProgram(workbench(p), 0)
     assert.equal(nodes.length, p.nodes.length)
     p.nodes.forEach((n, i) => {
       const [, cols] = dimensions(p, n)

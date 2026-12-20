@@ -117,3 +117,7 @@ Under Workbench → Labs → Proof maps, disable backward in the replication exa
 ## 0.37 · Mixed slots
 
 Open Ricci in TensorScript. Inspect the diagonal terms and copy R into an editable sheet. This copies numerical components without types or proof obligations.
+
+## 0.38 · Cross-domain examples
+
+In Library, try logic.swap, change exists to forall and inspect the counterexample. Test a local valuation or the tensor square of a composite. Explicit finite checks and snapshots remain separate from conditional theorems.
