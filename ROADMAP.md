@@ -1,7 +1,7 @@
 # Tensor Space development plan
-## Studio priorities after 0.53
+## Studio priorities after 0.54
 
-1. **Metric calculus.** Compare gradients, duals, Hessians and Laplacians in Cartesian and curved charts on the same patch.
+1. **Exterior calculus.** Follow the scalar field workshop with oriented forms, Hodge duality and metric curl. Show what changes under orientation reversal.
 2. **Area and volume.** Extend the two-vector Gram probe to tangent surfaces and volume elements. Color by measure density and integrate over a selected region.
 3. **Transforms.** Develop a signal and operator workshop in step with TensorScript. Show convergence domains for the Laplace transform and normalization for Fourier analysis.
 4. **Dynamics.** Transport complete frames through time-dependent metrics and ATG recurrent systems. Compare finite perturbations and local derivatives.

@@ -16,7 +16,7 @@ const ctx = new Proxy(
   },
 )
 test('all geometry examples trace finite paths and transport vectors around closed loops', () => {
-  assert.equal(Object.keys(geometryExamples).length, 9)
+  assert.equal(Object.keys(geometryExamples).length, 10)
   for (const [id, source] of Object.entries(geometryExamples)) {
     const graph = geometry(source)
     const field = graph.nodes[0].field
@@ -161,7 +161,7 @@ test('sculptor previews a focus, a spreading well and an undeformed reference', 
     terrain(ctx, m, 0)
     for (const t of [0, 132, 192]) paths(ctx, m, t)
   }
-  assert.equal(lessons.filter((l) => l.kind === 'relief').length, 6)
+  assert.equal(lessons.filter((l) => l.kind === 'relief').length, 7)
 })
 test('sculpted field opens with the same launch and agrees with the cloud solver', () => {
   const a = scene([{ x: 0, y: 0.45, height: 0.32, width: 1.1 }], true)
@@ -194,4 +194,49 @@ test('directional overlay, metric duals and saved Gram source agree', () => {
   assert.equal(measure(p, v, u).oriented, -a.oriented)
   assert.equal(measure(p, u, u).area, 0)
   assert.ok(m.central.every((r) => Number.isFinite(r.j)))
+})
+import { painted, landscape } from '../src/views/field-paint.ts'
+test('painted field matches emitted TensorScript for a full brush palette and tilted metrics', () => {
+  const pins = [1, 2, 3].map((i) => ({
+    x: i - 2,
+    y: 0.1 * i,
+    height: 0.1 * i,
+    width: 1.17,
+    stretch: 0.23,
+    angle: i * 34,
+  }))
+  const spots = Array.from({ length: 8 }, (_, i) => ({
+    x: i * 0.63 - 2,
+    y: i * 0.2 - 0.5,
+    sign: i % 2 ? -1 : 1,
+  }))
+  for (const plane of [scene([], false).field, scene(pins, false).field]) {
+    const field = painted(plane, spots)
+    landscape(ctx, field, true)
+    landscape(ctx, field, false)
+    for (const [x, y] of [
+      [0, 0],
+      [0.4, -0.1],
+      [-1, 0.65],
+    ]) {
+      const f = field.at(x, y)
+      const snapshot = geometry(field.snapshot(x, y)).nodes
+      assert.deepEqual(snapshot[0].field.point, [x, y, 0, 0])
+      assert.ok(Math.abs(snapshot.find((n) => n.name === 'L').data[0] - f.laplacian) < 1e-10)
+      const a = Object.fromEntries(
+        geometry(field.source, { metric: 'g', point: [x, y, 0, 0] }).nodes.map((n) => [
+          n.name,
+          n.data,
+        ]),
+      )
+      const same = (u, v) => u.forEach((z, i) => assert.ok(Math.abs(z - v[i]) < 1e-10))
+      same([f.v], a.f)
+      same(f.d, a.df)
+      same(f.d, a.dual)
+      same(f.grad, a.V)
+      same(f.hessian, [a.H[0], a.H[1], a.H[4], a.H[5]])
+      same([f.laplacian, f.laplacian, 0], [a.L[0], a.flux[0], a.check[0]])
+    }
+    assert.equal(geometry(painted(plane, []).source).nodes.at(-1).data[0], 0)
+  }
 })

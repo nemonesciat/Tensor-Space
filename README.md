@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.54 · [Paint a scalar field](https://nemonesciat.github.io/Tensor-Space/calculus-054.html#metricCalculus)** · Compare gradients, inspect the covariant Hessian and export a probe. [Workshop](SCULPT.md)
+
 **0.53 · [Directional sculpting](https://nemonesciat.github.io/Tensor-Space/direction-053.html#direction)** · [Area and duals](https://nemonesciat.github.io/Tensor-Space/direction-053.html#gram) · [Operator inventory](https://github.com/nemonesciat/TensorScript/blob/main/OPERATORS.md)
 
 **0.52 · [Metric sculptor](https://nemonesciat.github.io/Tensor-Space/sculpt-052.html#sculptMetric)** · Drag a pin to bend geodesics, inspect the cloud and export a metric. [Three experiments](SCULPT.md)
@@ -140,7 +142,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.53 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.54 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

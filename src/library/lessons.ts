@@ -783,3 +783,13 @@ add(
   'Directions combine by doubled-angle components. Perpendicular contributions can cancel where their weights match.',
   { kind: 'relief', preset: 6 },
 )
+
+add(
+  'Workbench',
+  'metricCalculus',
+  'Paint a scalar field',
+  'Does steepest ascent depend on the metric?',
+  'Turn Axis while watching the violet arrow. Color by Δg f, stamp a well, then Flatten to compare.',
+  'The differential records change along each vector. The metric converts it to the gradient. The Laplace–Beltrami operator traces the covariant Hessian. Flatten removes metric pins and keeps your field.',
+  { kind: 'relief', preset: 7 },
+)

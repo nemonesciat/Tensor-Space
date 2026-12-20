@@ -18,6 +18,7 @@ import {
 const titles: Record<keyof typeof geometryExamples, string> = {
   'typed-slots': 'Typed slots · oblique projection',
   'metric-round': 'Unit sphere',
+  'metric-calculus': 'Sphere · height and Laplacian',
   'metric-polar': 'Flat plane · polar',
   'metric-hyperbolic': 'Hyperbolic half-plane',
   'metric-product': 'Sphere × line',
@@ -310,6 +311,7 @@ export function manifoldUI(insert: Insert) {
       source = src.value
       graph = geometry(source)
       const first =
+        graph.nodes.find((x) => x.op === 'laplaceBeltrami') ??
         graph.nodes.find((x) => x.name === 'R') ??
         graph.nodes.find((x) => x.name === 'M') ??
         graph.nodes.at(-1)!

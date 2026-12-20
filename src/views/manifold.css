@@ -230,3 +230,24 @@
 #reliefLab [data-gram] output {
   overflow-wrap: anywhere;
 }
+
+#reliefLab [data-fieldbox]:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #091728;
+  border: 1px solid #3a5571;
+  border-radius: 10px;
+}
+#reliefLab [data-map] {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+#reliefLab [data-fieldbox] output {
+  display: block;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #a6f9e4;
+}

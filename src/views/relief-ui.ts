@@ -1,3 +1,4 @@
+import { fieldPaint } from './field-paint.ts'
 import { gramView } from './gram-view.ts'
 import { lab, fmt, type Insert } from './lab-kit.ts'
 import { scene, terrain, paths, type Scene } from './relief-plot.ts'
@@ -9,11 +10,12 @@ export function reliefUI(insert: Insert) {
     'reliefLab',
     'Metric sculptor · geodesic bundles',
     `
- <div class="controls"><select aria-label="Metric scene" data-preset><option>Focusing hill</option><option>Spreading well</option><option>Two pins</option><option>Flat plane</option><option>Directional stretch</option><option>Gram · area and duals</option><option>Turning axes</option></select>
- <button data-measure aria-pressed="false">Area & duals</button><button data-move aria-pressed="false">Move pins</button><button data-remove>Remove</button><button data-undo>Undo</button><button data-top aria-pressed="false">Overhead</button><button data-clear>Flatten</button></div>
+ <div class="controls"><select aria-label="Metric scene" data-preset><option>Focusing hill</option><option>Spreading well</option><option>Two pins</option><option>Flat plane</option><option>Directional stretch</option><option>Gram · area and duals</option><option>Turning axes</option><option>Metric calculus</option></select>
+ <button data-paint aria-pressed="false">Scalar field</button><button data-measure aria-pressed="false">Area & duals</button><button data-move aria-pressed="false">Move pins</button><button data-remove>Remove</button><button data-undo>Undo</button><button data-top aria-pressed="false">Overhead</button><button data-clear>Flatten</button></div>
  <small>Drag the purple handle to stretch and turn. Drag a numbered pin vertically to change height. Shift-drag a numbered pin to move it. Add up to three pins. The dashed line is the flat central path.</small>
  <div class="controls"><select aria-label="Active pin" data-pin></select><button data-add>Add pin</button></div>
  <div class="ranges"></div>
+ <div data-fieldbox hidden></div>
  <div data-gram hidden></div>
  <div class="reliefColumns"><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
  <div class="controls"><button data-play class="prep">Play</button><input class="grow" aria-label="Proper time" data-tick type="range" min="0" max="192" value="132"><button data-focus-time>First focus</button><button data-end>End</button></div>
@@ -38,6 +40,19 @@ export function reliefUI(insert: Insert) {
   q('[data-measure]').onclick = () => {
     showGram(Boolean(gramBox.hidden))
     paint()
+  }
+  const fieldBox = q<HTMLElement>('[data-fieldbox]')
+  const painter = fieldPaint(fieldBox, updateSource)
+  function showField(visible: boolean) {
+    fieldBox.hidden = !visible
+    q('[data-paint]').setAttribute('aria-pressed', String(visible))
+  }
+  function updateSource() {
+    q('[data-code]').textContent = fieldBox.hidden ? m.field.source : painter.update(m.field)
+  }
+  q('[data-paint]').onclick = () => {
+    showField(Boolean(fieldBox.hidden))
+    updateSource()
   }
   const layer = document.createElement('canvas')
   layer.width = chart.width
@@ -149,7 +164,7 @@ export function reliefUI(insert: Insert) {
     m = scene(pins, raised)
     scale = 110 / Math.max(1, ...m.central.map((p) => Math.abs(p.j)))
     q('[data-focus-time]').disabled = !m.focus.length
-    q('[data-code]').textContent = m.field.source
+    updateSource()
     q('[role=status]').textContent = ''
     terrain(background, m, active)
     paint()
@@ -178,6 +193,8 @@ export function reliefUI(insert: Insert) {
       q('[data-top]').setAttribute('aria-pressed', 'true')
     }
     showGram(i === 5)
+    showField(i === 7)
+    if (i === 7) painter.reset()
     tick.value = '132'
     rebuild()
   }
@@ -202,7 +219,8 @@ export function reliefUI(insert: Insert) {
   }
   q('[data-clear]').onclick = () => {
     remember()
-    load(3)
+    pins = []
+    rebuild()
   }
   q('[data-undo]').onclick = () => {
     if (history.length) {
@@ -332,11 +350,15 @@ export function reliefUI(insert: Insert) {
     pause()
     document
       .getElementById('bench')!
-      .dispatchEvent(new CustomEvent('sculpted-field', { detail: m.field }))
+      .dispatchEvent(
+        new CustomEvent('sculpted-field', {
+          detail: { ...m.field, source: q('[data-code]').textContent },
+        }),
+      )
   }
   q('[data-save]').onclick = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([m.field.source], { type: 'text/plain' }))
+    a.href = URL.createObjectURL(new Blob([q('[data-code]').textContent!], { type: 'text/plain' }))
     a.download = 'sculpted-metric.tsr'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 4000)

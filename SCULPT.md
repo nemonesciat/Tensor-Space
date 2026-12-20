@@ -31,3 +31,12 @@ The gold ray starts at (−3.2, 0) with unit spatial speed. The graph below show
 **Insert separation map** adds diag(1,J,1) at the active sample to the schematic. **Open in Manifold Laboratory** creates a separate draft and launches the full four-dimensional calculation with the same initial data. Compare at End or at equal times. **Save .tsr** exports the metric and curvature definitions. When reopening the file, choose Tidal cloud and enter the velocity and interval given in the comment. The file does not store the sculpting controls or undo history.
 
 [Equations and numerical checks](https://github.com/nemonesciat/TensorScript/blob/main/RELIEF.md)
+
+## Paint a scalar field
+
+[Open the workshop](https://nemonesciat.github.io/Tensor-Space/calculus-054.html#metricCalculus). The upper map shows a scalar field on the x,y chart. The lower map controls the metric. Each stamp adds or subtracts exp(−((x−a)²+(y−b)²)). Changing a metric pin leaves the stamps alone.
+
+1. Leave the white point in place. Turn Axis. The gold flat gradient stays still. The violet gradient is the vector whose metric pairing with any direction gives df on that direction. Arrow lengths use a compressed scale. H₁ and H₂ are rows of the covariant Hessian.
+2. Switch to Δg f. Choose Paint peak or Paint well and click the upper map. Teal and amber represent positive and negative values of the selected quantity. Flatten removes all metric pins. Compare the two Laplacians, then Undo to restore the pins.
+3. Save probe .tsr captures the current point. Paste into My source in the Manifold Laboratory. Save .tsr below the ray plot and Open in Manifold Laboratory instead use the geodesic launch point. Keep Scalar field open to include the field in those exports. The two spectator coordinates do not enter f. Each probe is a numerical evaluation.
+4. In the laboratory select Sphere · height and Laplacian. Compare L with −2f as the point moves. Inspect dual and df, then H and D. The check node compares two traces that share the same Hessian.
