@@ -81,3 +81,7 @@ Review pure two-qubit states, controlled gates and the two partial traces. CHSH 
 ## 0.28 · Paint tensor fields and trace surface flows
 
 Review midpoint particle integration, the chart basis and the explicit stop at boundaries. The field is defined on the patch and does not assume periodic matching at seams.
+
+## 0.29 · Trace null rays and measure geodesic separation
+
+Compare the flat and curved observer strips. The metric is an ultrastatic product, with an illustrative Gaussian conformal factor. Tests compare Jacobi evolution to neighboring rays. The screen view covers a single plane.

@@ -1,3 +1,4 @@
+import { lensUI } from './lens-ui.ts'
 import { fieldUI } from './field-ui.ts'
 import { pairUI } from './pair-ui.ts'
 import { spinUI } from './spin-ui.ts'
@@ -320,6 +321,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   pairUI(insertExample)
   fieldUI(insertExample)
+  lensUI(insertExample)
   spinUI(insertExample)
   const refreshPhysics = physicsUI(insertExample)
   function openSheet(node?: NodeResult) {
