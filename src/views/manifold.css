@@ -1,6 +1,6 @@
 #metricLab .geoCols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+
   gap: 18px;
 }
 #metricLab .geoCols > div {
@@ -88,8 +88,53 @@
 #metricLab .kit {
   container-type: inline-size;
 }
-@container (max-width: 795px) {
+#metricLab .geoCols {
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--plot-width, 54%) - 9px));
+}
+#metricLab .geoCols.plotOnly {
+  grid-template-columns: minmax(0, 1fr);
+}
+#metricLab .geoCols.plotOnly > div:first-child,
+#metricLab .plotOnly .geoSplit {
+  display: none;
+}
+#metricLab .geoSplit {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+}
+#metricLab .geoSplit input {
+  width: 90px;
+}
+#metricLab button[aria-pressed='true'] {
+  background: #193538;
+  color: var(--mint);
+  border-color: #3db4a2;
+}
+#metricLab canvas {
+  cursor: grab;
+  align-self: center;
+  max-width: 106dvh;
+}
+#metricLab canvas:active {
+  cursor: grabbing;
+}
+#metricLab .controls > * {
+  max-width: 100%;
+}
+#metricLab [data-point] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container (max-width:795px) {
   #metricLab .geoCols {
     grid-template-columns: minmax(0, 1fr);
+  }
+  #metricLab .geoSplit {
+    display: none;
+  }
+  #metricLab [data-lab] {
+    order: -1;
   }
 }

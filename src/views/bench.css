@@ -1305,6 +1305,8 @@ body.schematic #tabs #benchTab.on {
 }
 
 .experiment canvas {
+  /* Lab plots belong to their own column, outside the stage overlay. */
+  position: static;
   display: block;
   width: 100%;
   height: auto;

@@ -30,7 +30,22 @@ export function toolbox(
   handle.title = 'Drag or move with arrow keys. Shift + arrows resizes.'
   dock.textContent = standalone ? 'Close' : 'Dock'
   dock.setAttribute('aria-label', dock.textContent + ' ' + title)
-  head.append(handle, dock)
+  const maximize = document.createElement('button')
+  let restoreBox: Bounds | undefined
+  maximize.textContent = 'Maximize'
+  head.append(handle)
+  if (standalone) head.append(maximize)
+  head.append(dock)
+  const full = () => ({ x: 4, y: 4, w: innerWidth - 8, h: innerHeight - 8 })
+  maximize.onclick = () => {
+    if (!saved) return
+    const prior = restoreBox
+    restoreBox = prior ? undefined : saved
+    maximize.textContent = prior ? 'Maximize' : 'Restore'
+    panel.style.resize = prior ? '' : 'none'
+    place(prior ?? full())
+    save()
+  }
   panel.prepend(head)
   let saved: Bounds | undefined
   const active = () => panel.classList.contains('floating')
@@ -49,11 +64,15 @@ export function toolbox(
   }
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify({ active: active() && !standalone, box: saved }))
+      localStorage.setItem(
+        key,
+        JSON.stringify({ active: active() && !standalone, box: restoreBox ?? saved }),
+      )
     } catch {}
   }
   function close() {
     if (!active()) return
+    if (restoreBox) maximize.click()
     panel.classList.remove('floating')
     if (standalone) panel.hidden = true
     for (const name of ['left', 'top', 'width', 'height', 'z-index'])
@@ -102,7 +121,7 @@ export function toolbox(
   panel.addEventListener('pointerdown', front, true)
   panel.addEventListener('focusin', front)
   handle.onpointerdown = (e) => {
-    if (e.button !== 0 || !saved) return
+    if (restoreBox || e.button !== 0 || !saved) return
     const box = saved,
       dx = e.clientX - box.x,
       dy = e.clientY - box.y
@@ -121,7 +140,12 @@ export function toolbox(
       dock.click()
       return
     }
-    if (!saved || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+    if (
+      restoreBox ||
+      !saved ||
+      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+    )
+      return
     e.preventDefault()
     const dx = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0,
       dy = e.key === 'ArrowUp' ? -16 : e.key === 'ArrowDown' ? 16 : 0
@@ -130,7 +154,7 @@ export function toolbox(
     save()
   }
   window.addEventListener('resize', () => {
-    if (active() && saved) place(saved)
+    if (active() && saved) place(restoreBox ? full() : saved)
   })
   new ResizeObserver(() => {
     if (!active() || !saved || !panel.offsetWidth || !panel.offsetHeight) return

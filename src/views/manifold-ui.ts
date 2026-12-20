@@ -4,7 +4,14 @@ import { geodesic, parallelLoop, type MetricField } from '../tensorscript/fields
 import { geometryExamples } from '../tensorscript/experiments.ts'
 import { geometrySheet } from '../schematic/typed.ts'
 import { lab, type Insert } from './lab-kit.ts'
-import { drawPath, numberText as fmt, type Path } from './manifold-plot.ts'
+import {
+  globeRadius,
+  homeCamera,
+  zoomAt,
+  drawPath,
+  numberText as fmt,
+  type Path,
+} from './manifold-plot.ts'
 
 const titles: Record<keyof typeof geometryExamples, string> = {
   'typed-slots': 'Typed slots · oblique projection',
@@ -25,7 +32,12 @@ const html = `<div class="controls"><select aria-label="Geometry examples" data-
 <div class="controls"><button class="send">Insert typed snapshot</button><button data-line>Show definition</button></div></div>
 </div><div data-lab>
 <div class="controls"><select aria-label="Metric" data-field></select><select data-mode aria-label="Path type"><option>Geodesic</option><option>Transport around loop</option></select><select data-view aria-label="Path projection"></select></div>
-<canvas width="1040" height="580" aria-label="Path and projected directions"></canvas>
+<div class="controls"><button data-focus aria-pressed="false">Plot only</button>
+<label class="geoSplit">Plot width <input type="range" data-width min="38" max="68" value="54"></label>
+<button data-pan aria-pressed="false">Pan</button>
+<button data-minus aria-label="Zoom out">−</button><span data-scale>100%</span><button data-plus aria-label="Zoom in">+</button>
+<button data-follow aria-pressed="false">Follow point</button><button data-fit>Reset view</button></div>
+<canvas tabindex="0" title="Drag to orbit the globe or pan a chart. Shift-drag to pan. Wheel or +/− to zoom. Home resets." width="1040" height="580" aria-label="Path and projected directions"></canvas>
 <div class="legend">● path &nbsp; <span>↗ velocity</span> &nbsp; <b>↗ parallel vector</b> &nbsp; · unit arrows in view</div>
 <div class="controls"><button data-play>Play</button><input type="range" class="grow" aria-label="Path sample" min="0" max="96" value="0"><button data-end>End</button></div>
 <pre data-point></pre>
@@ -52,7 +64,7 @@ export function manifoldUI(insert: Insert) {
     view = q<HTMLSelectElement>('[data-view]'),
     mode = q<HTMLSelectElement>('[data-mode]')
   const input = (key: string) => q<HTMLInputElement>('[' + key + ']')
-  const slider = q<HTMLInputElement>('[type=range]'),
+  const slider = q<HTMLInputElement>('[aria-label="Path sample"]'),
     canvas = q<HTMLCanvasElement>('canvas'),
     status = q<HTMLElement>('[role=status]')
   const v = input('data-v'),
@@ -62,6 +74,8 @@ export function manifoldUI(insert: Insert) {
     node: Result,
     field: MetricField,
     path: Path = [],
+    camera = homeCamera(),
+    pan = false,
     yaw = 0.65,
     tilt = 0.38,
     selected = '',
@@ -77,6 +91,7 @@ export function manifoldUI(insert: Insert) {
   }
   function clear() {
     pause()
+    focusPlot(false)
     path = []
     q('[data-inspect]').hidden = true
     q('[data-lab]').hidden = true
@@ -163,7 +178,7 @@ export function manifoldUI(insert: Insert) {
     try {
       const i = Number(slider.value),
         x = path[i]
-      drawPath(canvas, path, i, view.value, yaw, tilt)
+      refresh()
       graph = geometry(source, { metric: metric.value, point: x.point })
       q('[data-warning]').textContent = ''
       inspect()
@@ -213,6 +228,7 @@ export function manifoldUI(insert: Insert) {
     }
   }
   function setup() {
+    path = []
     field = graph.nodes.find((x) => x.name === metric.value)!.field!
     const coords = field.frame.coordinates,
       n = coords.length
@@ -227,6 +243,7 @@ export function manifoldUI(insert: Insert) {
         .slice(i + 1)
         .forEach((b, j) => view.add(new Option(a + ' × ' + b, i + ',' + (i + j + 1)))),
     )
+    reset()
     v.value = orbit
       ? '0,0,0.096225,1.41421356'
       : Array.from({ length: n }, (_, i) => (i === 1 ? 0.85 : 0)).join(',')
@@ -355,7 +372,7 @@ export function manifoldUI(insert: Insert) {
       q('[data-nodes]').replaceChildren()
       q('[data-inspect]').hidden = true
     }
-  view.onchange = paint
+  view.onchange = reset
   slider.oninput = () => {
     pause()
     paint()
@@ -382,21 +399,103 @@ export function manifoldUI(insert: Insert) {
   }
   let x = 0,
     y = 0
+  const cols = q<HTMLElement>('.geoCols')
+  const width = input('data-width')
+  width.oninput = () => cols.style.setProperty('--plot-width', width.value + '%')
+  function focusPlot(value: boolean) {
+    cols.classList.toggle('plotOnly', value)
+    q('[data-focus]').textContent = value ? 'Show editor' : 'Plot only'
+    q('[data-focus]').setAttribute('aria-pressed', String(value))
+  }
+  q('[data-focus]').onclick = () => focusPlot(!cols.classList.contains('plotOnly'))
+  function refresh() {
+    q('[data-scale]').textContent = Math.round(camera.zoom * 100) + '%'
+    q('[data-follow]').setAttribute('aria-pressed', String(camera.follow))
+    q('[data-pan]').hidden = view.value !== 'sphere'
+    q('[data-pan]').setAttribute('aria-pressed', String(pan))
+    if (path.length) drawPath(canvas, path, +slider.value, view.value, yaw, tilt, camera)
+  }
+  function reset() {
+    camera = homeCamera()
+    yaw = 0.65
+    tilt = 0.38
+    pan = false
+    refresh()
+  }
+  function zoom(factor: number, x = 0, y = 0) {
+    camera = zoomAt(camera, factor, x, y)
+    refresh()
+  }
+  q('[data-fit]').onclick = reset
+  q('[data-plus]').onclick = () => zoom(1.25)
+  q('[data-minus]').onclick = () => zoom(0.8)
+  q('[data-pan]').onclick = () => {
+    pan = !pan
+    refresh()
+  }
+  q('[data-follow]').onclick = () => {
+    camera = { ...camera, x: 0, y: 0, follow: !camera.follow }
+    refresh()
+  }
+  canvas.onkeydown = (e) => {
+    if (e.key === 'Home') reset()
+    else if (e.key === '+' || e.key === '=') zoom(1.25)
+    else if (e.key === '-') zoom(0.8)
+    else return
+    e.preventDefault()
+  }
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey || !path.length) return
+      e.preventDefault()
+      const r = canvas.getBoundingClientRect()
+      zoom(
+        Math.exp(-Math.sign(e.deltaY) * 0.12),
+        ((e.clientX - r.left) / r.width - 0.5) * 520,
+        ((e.clientY - r.top) / r.height - 0.5) * 290,
+      )
+    },
+    { passive: false },
+  )
   canvas.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
     x = e.clientX
     y = e.clientY
   }
   canvas.onpointermove = (e) => {
-    if (!canvas.hasPointerCapture(e.pointerId) || view.value !== 'sphere' || !path.length) return
-    yaw -= (e.clientX - x) / 110
-    tilt += (e.clientY - y) / 110
+    if (!canvas.hasPointerCapture(e.pointerId) || !path.length) return
+    const dx = ((e.clientX - x) * 520) / canvas.clientWidth,
+      dy = ((e.clientY - y) * 290) / canvas.clientHeight
     x = e.clientX
     y = e.clientY
-    drawPath(canvas, path, +slider.value, view.value, yaw, tilt)
+    if (view.value === 'sphere' && !pan && !e.shiftKey) {
+      if (camera.follow) {
+        const [theta, phi] = path[+slider.value].point
+        yaw = phi
+        tilt = Math.PI / 2 - theta
+        camera.follow = false
+      }
+      yaw -= dx / (globeRadius * camera.zoom)
+      tilt += dy / (globeRadius * camera.zoom)
+    } else {
+      camera.x += dx
+      camera.y += dy
+    }
+    refresh()
   }
+  new ResizeObserver(() => {
+    const scale = Math.min(6, Math.max(2, Math.ceil((canvas.clientWidth * devicePixelRatio) / 520)))
+    if (canvas.clientWidth && canvas.width !== 520 * scale) {
+      canvas.width = 520 * scale
+      canvas.height = 290 * scale
+      refresh()
+    }
+  }).observe(canvas)
   load('metric-round')
   return (raw?: string) => {
+    focusPlot(false)
     if (raw) load('custom', raw)
     open()
   }

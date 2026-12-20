@@ -1,8 +1,17 @@
 import type { geodesic } from '../tensorscript/fields/manifold.ts'
 
 export type Path = ReturnType<typeof geodesic>
+// Reserve room for the 44-unit transported vector at either pole.
+export const globeRadius = 98
 const tau = 2 * Math.PI
 export const numberText = (x: number) => String(+x.toPrecision(5))
+export const homeCamera = () => ({ zoom: 1, x: 0, y: 0, follow: false })
+export type Camera = ReturnType<typeof homeCamera>
+export function zoomAt(camera: Camera, factor: number, x = 0, y = 0) {
+  const zoom = Math.min(8, Math.max(0.4, camera.zoom * factor))
+  const ratio = zoom / camera.zoom
+  return { ...camera, zoom, x: x + (camera.x - x) * ratio, y: y + (camera.y - y) * ratio }
+}
 export function drawPath(
   canvas: HTMLCanvasElement,
   path: Path,
@@ -10,10 +19,18 @@ export function drawPath(
   view: string,
   yaw: number,
   tilt: number,
+  camera = homeCamera(),
 ) {
   const c = canvas.getContext('2d')!
-  c.setTransform(2, 0, 0, 2, 520, 290)
+  const pixel = (canvas.width || 1040) / 520
+  c.setTransform(pixel, 0, 0, pixel, 260 * pixel, 145 * pixel)
   c.clearRect(-260, -145, 520, 290)
+  const { zoom, follow } = camera
+  if (follow && view === 'sphere') {
+    const [theta, phi] = path[index].point
+    yaw = phi
+    tilt = Math.PI / 2 - theta
+  }
   const globe = view === 'sphere',
     orbit = view === 'orbit'
   const [i, j] = view.split(',').map(Number)
@@ -21,8 +38,8 @@ export function drawPath(
     const a = Math.cos(yaw) * x + Math.sin(yaw) * y,
       b = Math.cos(yaw) * y - Math.sin(yaw) * x
     return [
-      118 * b,
-      118 * (Math.sin(tilt) * a - Math.cos(tilt) * z),
+      globeRadius * b,
+      globeRadius * (Math.sin(tilt) * a - Math.cos(tilt) * z),
       Math.cos(tilt) * a + Math.sin(tilt) * z,
     ]
   }
@@ -53,13 +70,15 @@ export function drawPath(
     ox = 0,
     oy = 0
   if (globe) {
-    const glow = c.createRadialGradient(-44, -62, 6, 0, 0, 121)
+    c.translate(camera.x, camera.y)
+    c.scale(zoom, zoom)
+    const glow = c.createRadialGradient(-44, -62, 6, 0, 0, globeRadius + 3)
     glow.addColorStop(0, '#286e77')
     glow.addColorStop(0.84, '#103453')
     glow.addColorStop(1, '#236777')
     c.fillStyle = glow
     c.beginPath()
-    c.arc(0, 0, 118, 0, tau)
+    c.arc(0, 0, globeRadius, 0, tau)
     c.fill()
     for (let k = 0; k < 23; k++) {
       const f = (x: number) => (k < 12 ? ball(x, (k * tau) / 24) : ball(((k - 11) * tau) / 24, x))
@@ -78,17 +97,28 @@ export function drawPath(
     }
     const [a, b] = bounds(0),
       [d, e] = bounds(1)
-    scale = Math.min(420 / Math.max(1e-6, b - a), 195 / Math.max(1e-6, e - d))
-    ox = (a + b) / 2
-    oy = (d + e) / 2
-    for (let k = -6; k <= 6; k++) {
-      line([k * 40, -145], [k * 40, 145], '#59789f3d')
-      line([-260, k * 40], [260, k * 40], '#59789f3d')
+    scale = Math.min(420 / Math.max(1e-6, b - a), 192 / Math.max(1e-6, e - d))
+    scale *= zoom
+    ox = follow ? raw[index][0] : (a + b) / 2
+    oy = follow ? raw[index][1] : (d + e) / 2
+    ox -= camera.x / scale
+    oy -= camera.y / scale
+    for (let k = -7; k <= 7; k++) {
+      const gx = k * 40 - ((ox * scale) % 40),
+        gy = k * 40 - ((oy * scale) % 40)
+      line([gx, -145], [gx, 145], '#59789f3d')
+      line([-260, gy], [260, gy], '#59789f3d')
     }
     c.fillStyle = '#b4cce5'
     c.font = '12px system-ui'
     c.fillText('grid step ' + numberText(40 / scale), -247, 132)
     if (orbit) dot([-ox * scale, -oy * scale], 6, '#020712')
+  }
+  if (globe) {
+    c.setTransform(pixel, 0, 0, pixel, 260 * pixel, 145 * pixel)
+    scale = zoom
+    ox = -camera.x / zoom
+    oy = -camera.y / zoom
   }
   const points = raw.map(([x, y, z]) => [(x - ox) * scale, (y - oy) * scale, z ?? 1])
   for (let k = 1; k < points.length; k++) {

@@ -1,4 +1,11 @@
 # Manifold laboratory
+## Viewing controls
+
+Use **Maximize** in the title bar to fill the workspace and **Restore** to return. Drag the bottom-right corner to resize. With the title focused, Shift and arrow keys resize the window. **Plot width** changes the split. Narrow windows stack the plot above the editor. **Plot only** hides the editor until you choose **Show editor**.
+
+Drag the globe to orbit. Shift-drag or choose **Pan** to move it. Coordinate charts pan on drag. Use the wheel over the plot or the + and − buttons to zoom. **Reset view** or Home on the focused canvas restores the camera. These controls leave the numerical solution unchanged.
+
+Try **Follow point** and **Play** on the unit sphere. The camera faces the current point and follows the local meridian. The arrows show projected directions with fixed display lengths. Switch off following to compare the motion in a fixed view. Use the component readout for quantitative comparisons.
 
 [Open the lab](https://nemonesciat.github.io/Tensor-Space/#manifold) or choose **Workbench → Manifold**. Drag the title bar to move the window. The left side contains TensorScript geometry source and its evaluated nodes. The right side follows one metric along a path. Every result here is numerical.
 

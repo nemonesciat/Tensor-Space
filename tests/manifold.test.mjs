@@ -56,3 +56,49 @@ test('standalone application carries both geometry lessons and linked sample sou
   ])
     assert.ok(html.includes(text), text)
 })
+import { homeCamera, zoomAt } from '../src/views/manifold-plot.ts'
+test('zoom keeps the cursor fixed and clamps magnification', () => {
+  const camera = { ...homeCamera(), x: 10, y: -30 }
+  const a = zoomAt(camera, 2, 90, 20)
+  assert.equal((90 - a.x) / a.zoom, 80)
+  assert.equal((20 - a.y) / a.zoom, 50)
+  assert.equal(zoomAt(a, 100).zoom, 8)
+  assert.equal(zoomAt(a, 0.001).zoom, 0.4)
+})
+test('following a sample centers the point in all projections and leaves the trace untouched', () => {
+  for (const [id, view] of [
+    ['metric-round', 'sphere'],
+    ['metric-round', '0,1'],
+    ['metric-schwarzschild', 'orbit'],
+  ]) {
+    const field = geometry(geometryExamples[id]).nodes[0].field
+    const path = parallelLoop(
+      field,
+      field.point.map((_, i) => Number(!i)),
+      0.2,
+      96,
+    )
+    const before = structuredClone(path)
+    let center
+    const context = Object.create(ctx)
+    context.arc = (x, y) => {
+      center = [x, y]
+    }
+    for (const i of [0, 36, 96]) {
+      drawPath({ width: 2080, getContext: () => context }, path, i, view, 2, -1, {
+        ...homeCamera(),
+        zoom: 4,
+        follow: true,
+      })
+      assert.ok(Math.hypot(...center) < 1e-8)
+    }
+    assert.deepEqual(path, before)
+  }
+})
+test('floating experiment canvases participate in layout', () => {
+  const css = readFileSync('src/views/bench.css', 'utf8')
+  assert.match(css, /\.experiment canvas\s*\{[^}]*position:\s*static/)
+  const html = readFileSync('Tensor Space.html', 'utf8')
+  for (const text of ['Follow point', 'Plot only', 'Maximize', 'Show editor'])
+    assert.ok(html.includes(text))
+})
