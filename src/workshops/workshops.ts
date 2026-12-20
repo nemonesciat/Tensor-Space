@@ -1,0 +1,30 @@
+import { el, button, type Tool, type Session } from './ui.ts'
+import { sculpt } from './sculpt.ts'
+import { lemmas } from './lemmas.ts'
+import { debuggerView } from './debug.ts'
+const tools: Record<string, Tool> = { Debug: debuggerView, Lemmas: lemmas, Sculpt: sculpt }
+export function workshops(session: Session) {
+  const dialog = document.getElementById('workshops') as HTMLDialogElement
+  const body = el('div'),
+    tabs = el('div')
+  tabs.className = 'benchBar'
+  for (const [name, tool] of Object.entries(tools))
+    tabs.append(
+      button(name, () => {
+        Array.from(tabs.children).forEach((b) => b.classList.toggle('on', b.textContent === name))
+        body.replaceChildren()
+        try {
+          tool(body, session)
+        } catch (e) {
+          body.textContent = (e as Error).message
+        }
+      }),
+    )
+  tabs.append(
+    el('span'),
+    button('Close', () => dialog.close()),
+  )
+  dialog.replaceChildren(tabs, body)
+  dialog.showModal()
+  ;(tabs.firstChild as HTMLButtonElement).click()
+}

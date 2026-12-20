@@ -4,6 +4,8 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 **Windows, command line and catalogs** · [Run outside the browser and share a collection](CATALOG.md). The Windows build embeds the offline workbench. Node 24 can evaluate projects and check proofs without a rendering engine.
 
+[Code organization and extension guide](ARCHITECTURE.md)
+
 ## Start with a question
 
 Open **Workbench → Workshops** for [the new experiments and review guide](REVIEW.md). Try **Riemann to Weyl** in Examples.

@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { lessons } from './lessons.ts'
+import { lessons } from './src/library/lessons.ts'
 
 // Stage only public artifacts. The source index.html is a build template.
 const out = new URL('./site/', import.meta.url)

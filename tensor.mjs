@@ -1,9 +1,9 @@
 import { readFileSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
-import { project, runProgram } from './schematic.ts'
-import { importLibrary } from './compounds.ts'
-import { catalog, verdict } from './catalog.ts'
-import { readProof } from './timeline.ts'
+import { project, runProgram } from './src/schematic/schematic.ts'
+import { importLibrary } from './src/schematic/compounds.ts'
+import { catalog, verdict } from './src/library/catalog.ts'
+import { readProof } from './src/proofs/timeline.ts'
 
 const [cmd, file, ...args] = process.argv.slice(2)
 const help = `Tensor Space · offline tools

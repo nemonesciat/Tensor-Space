@@ -15,19 +15,19 @@ fs.writeFileSync(
   'Tensor Space.html',
   fs
     .readFileSync('index.html', 'utf8')
-    .replace('<!--lab-->', () => fs.readFileSync('lab.html', 'utf8'))
-    .replace('/*lab*/', () => fs.readFileSync('lab.css', 'utf8'))
-    .replace('<!--curve-->', () => fs.readFileSync('curve.html', 'utf8'))
-    .replace('/*curve*/', () => fs.readFileSync('curve.css', 'utf8'))
-    .replace('<!--model-->', () => fs.readFileSync('model.html', 'utf8'))
-    .replace('<!--walk-->', () => fs.readFileSync('walk.html', 'utf8'))
-    .replace('<!--bench-->', () => fs.readFileSync('bench.html', 'utf8'))
-    .replace('<!--probe-->', () => fs.readFileSync('probe.html', 'utf8'))
-    .replace('/*bench*/', () => fs.readFileSync('bench.css', 'utf8'))
-    .replace('<!--library-->', () => fs.readFileSync('library.html', 'utf8'))
-    .replace('/*library*/', () => fs.readFileSync('library.css', 'utf8'))
-    .replace('/*desk*/', () => fs.readFileSync('desk.css', 'utf8'))
-    .replace('<!--desk-->', () => fs.readFileSync('desk.html', 'utf8'))
+    .replace('<!--lab-->', () => fs.readFileSync('src/views/lab.html', 'utf8'))
+    .replace('/*lab*/', () => fs.readFileSync('src/views/lab.css', 'utf8'))
+    .replace('<!--curve-->', () => fs.readFileSync('src/views/curve.html', 'utf8'))
+    .replace('/*curve*/', () => fs.readFileSync('src/views/curve.css', 'utf8'))
+    .replace('<!--model-->', () => fs.readFileSync('src/views/model.html', 'utf8'))
+    .replace('<!--walk-->', () => fs.readFileSync('src/views/walk.html', 'utf8'))
+    .replace('<!--bench-->', () => fs.readFileSync('src/views/bench.html', 'utf8'))
+    .replace('<!--probe-->', () => fs.readFileSync('src/views/probe.html', 'utf8'))
+    .replace('/*bench*/', () => fs.readFileSync('src/views/bench.css', 'utf8'))
+    .replace('<!--library-->', () => fs.readFileSync('src/views/library.html', 'utf8'))
+    .replace('/*library*/', () => fs.readFileSync('src/views/library.css', 'utf8'))
+    .replace('/*desk*/', () => fs.readFileSync('src/views/desk.css', 'utf8'))
+    .replace('<!--desk-->', () => fs.readFileSync('src/views/desk.html', 'utf8'))
     .replace(
       '<script>/*app*/',
       () =>
