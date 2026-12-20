@@ -16,6 +16,7 @@ const files = [
   'fields/stokes.ts',
   'fields/surface.ts',
   'fields/feedback.ts',
+  'fields/dynamics.ts',
   'recurrent.ts',
   'fields/geometry.ts',
   'fields/slots.ts',

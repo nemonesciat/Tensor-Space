@@ -2479,3 +2479,21 @@ body.schematic #tabs #benchTab.on {
 @container(max-width: 760px){#diagramLab .liveStage{grid-template-columns:1fr}}
 
 #diagramLab [data-final]{display:block;color:#71efdc;margin-bottom:12px}
+
+#dynamicLab .experiment {container-type:inline-size}
+#dynamicLab .dgGrid {display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:12px;margin-top:10px}
+#dynamicLab .dgGrid>div {min-width:0}
+#dynamicLab canvas {position:static;display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#dynamicLab [data-view]{aspect-ratio:1020/540}
+#dynamicLab [data-strip]{aspect-ratio:1020/126;cursor:crosshair}
+#dynamicLab [data-time]{flex:1;min-width:110px}
+#dynamicLab .controls {margin:7px 0}
+#dynamicLab .dgPanel {display:grid;align-content:start;gap:8px;background:#102438;padding:12px;border-radius:9px}
+#dynamicLab .dgPanel label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+#dynamicLab .dgPanel input[type=number]{width:65px}
+#dynamicLab .dgPanel input[type=range]{width:115px}
+#dynamicLab .dgPanel pre {background:#071724;color:#d4edff;white-space:pre-wrap;padding:9px;margin:0;line-height:1.55}
+#dynamicLab b,#dynamicLab output {color:#76edda}
+#dynamicLab textarea {width:100%}
+#dynamicLab [data-warning]{color:#ffb980}
+@container(max-width:800px){#dynamicLab .dgGrid{grid-template-columns:1fr}}

@@ -922,3 +922,13 @@ add(
   'Transport follows the intrinsic metric. Folding a seam changes only the illustration.',
   { kind: 'livingAtlas' },
 )
+
+add(
+  'Workbench',
+  'dynamicGeometry',
+  'Dynamic geometry · Paper XIV',
+  'Can a tensor change its next journey?',
+  'Watch two arrivals, then set gain to zero. Compare the frozen and no-turn controls.',
+  'Paper XIV supplies the phase and memory. Each arriving tensor writes a metric stamp for the next leg in this numerical experiment.',
+  { kind: 'dynamicGeometry' },
+)

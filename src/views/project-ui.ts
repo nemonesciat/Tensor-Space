@@ -102,6 +102,7 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
       for (const [id, label] of [
         ['metricLab', 'Metric & curvature'],
         ['diagramLab', 'Diagram geometry'],
+        ['dynamicLab', 'Dynamic geometry'],
         ['sculptorLab', 'Geometric surface sculptor'],
         ['atlasLab', 'Manifold construction'],
         ['pathsLab', 'Path Laboratory'],

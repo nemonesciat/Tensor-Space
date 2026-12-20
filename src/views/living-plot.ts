@@ -11,20 +11,20 @@ const teal = '#6df6dc',
   white = '#edf9ff',
   violet = '#cfabff'
 type C = CanvasRenderingContext2D
-function line(c: C, pts: UV[], color: string, width: number) {
+export function line(c: C, pts: UV[], color: string, width: number) {
   c.beginPath()
   c.strokeStyle = color
   c.lineWidth = width
   pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
   c.stroke()
 }
-function dot(c: C, [x, y]: UV, r: number, color: string) {
+export function dot(c: C, [x, y]: UV, r: number, color: string) {
   c.fillStyle = color
   c.beginPath()
   c.arc(x, y, r, 0, Math.PI * 2)
   c.fill()
 }
-function label(c: C, [x, y]: UV, str: string, color: string, size = 14) {
+export function label(c: C, [x, y]: UV, str: string, color: string, size = 14) {
   c.font = 'bold ' + size + 'px monospace'
   c.textAlign = 'center'
   c.fillStyle = color
@@ -34,7 +34,13 @@ function label(c: C, [x, y]: UV, str: string, color: string, size = 14) {
   c.fillText(str, x, y)
 }
 export const camera = () => ({ yaw: -0.24, tilt: 0.88, zoom: 1, fold: 0.48 })
-export function mesh(a: Animation, angle: number) {
+export type SurfaceScene = {
+  p: Animation['p']
+  s: Pick<Animation['s'], 'left' | 'right' | 'points'>
+  side: Animation['side']
+  wires: { e: { id: string }; legs: { tile: number; from: UV; to: UV }[] }[]
+}
+export function mesh(a: SurfaceScene, angle: number) {
   const atlas = a.p.atlas,
     flat = a.s[a.side] === 8
   const model = fold(atlas, angle, flat),
@@ -59,7 +65,7 @@ export function mesh(a: Animation, angle: number) {
   return { model, tiles, center, radius }
 }
 export function scene(
-  a: Animation,
+  a: SurfaceScene,
   m: ReturnType<typeof mesh>,
   cam: ReturnType<typeof camera>,
   c: C,

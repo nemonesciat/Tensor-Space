@@ -5,7 +5,7 @@ import { camera, mesh, scene, overlay } from './living-plot.ts'
 
 export const livePanel = `<div data-live hidden>
 <div class="controls"><button data-back>← Edit patches</button><select data-surface aria-label="Animated metric"></select><button data-twist>Twisted sheet</button>
-<label>Fold <input type="range" data-fold min="-75" max="75" value="28"></label><button data-home>Fit view</button><button data-export>Probe .tsr</button></div>
+<label>Fold <input type="range" data-fold min="-75" max="75" value="28"></label><button data-home>Fit view</button><button data-drive>Drive metric</button><button data-export>Probe .tsr</button></div>
 <div class="liveStage"><canvas data-screen width="2040" height="1080" aria-label="Orbiting atlas and transported tensors"></canvas>
 <div><b data-title></b><pre data-sample></pre><output data-final></output><small data-note></small></div></div>
 <div class="controls"><button data-play>▶ Play</button><button data-start>Restart</button><label>Speed <select data-speed><option>0.5</option><option selected>1</option><option>2</option></select></label><label><input type="checkbox" data-loop checked> Loop</label><input aria-label="Network progress" data-clock type="range" min="0" max="10000" value="0"><output data-stage></output></div>
@@ -141,7 +141,7 @@ export function livingUI(
       a.wires.findIndex((w) => w.e.id === id),
     )
     menu('edge').selectedIndex = selected
-    for (const key of ['prev', 'next', 'export', 'play', 'start', 'clock', 'entry'])
+    for (const key of ['drive', 'prev', 'next', 'export', 'play', 'start', 'clock', 'entry'])
       el(key).disabled = !options.length
     reshape()
   }
@@ -234,6 +234,15 @@ export function livingUI(
       time = (w.stage + Math.min(n, Math.max(0, i + delta)) / n) / a.depth
       draw()
     }
+  el('drive').onclick = () => {
+    pause()
+    const t = wire().sample(time).value
+    if (!t.slots.length) {
+      el('issue').textContent = 'Choose a tensor wire with at least one slot.'
+      return
+    }
+    document.getElementById('bench')!.dispatchEvent(new CustomEvent('dynamic-seed', { detail: t }))
+  }
   el('export').onclick = () => {
     pause()
     try {
