@@ -1,8 +1,12 @@
 # Tensor Space
 
+**0.75 · [Geometric surgery and proof workspace](https://nemonesciat.github.io/Tensor-Space/surgery-075.html#surgeryProof)** · [TensorScript source](https://github.com/nemonesciat/TensorScript/blob/main/examples/surgery.tsr) · [Proof trace and Lean export](https://github.com/nemonesciat/TensorScript/wiki/Ricci-Flow)
+
+Play the left branch, select the right branch and inspect Reflection. Reconstruct lists the assumptions needed to reason about the parent. To start before the cut use Neck pinch, Go to cutoff, Cut & cap and Continue both. The diagram is a dedicated proof schematic, with a downloadable dependency trace. The two numerical runs cover 0.012 time units after the split. They do not establish extinction or the admissibility of surgery.
+
 **0.74 · [Ricci Flow Laboratory](https://nemonesciat.github.io/Tensor-Space/flow-074.html#ricciFlow)** · [Equations, solver and Lean import](https://github.com/nemonesciat/TensorScript/wiki/Ricci-Flow)
 
-Play to the numerical cutoff, zoom into the neck and choose Cut & cap. Compare the round control and grid sizes. Each ring represents a two-sphere. Cut and cap is illustrative, with no subsequent evolution. Expand Lean bridge to compare integer matrix data and export an equality for external checking.
+Play to the numerical cutoff, zoom into the neck and choose Cut & cap. Compare the round control and grid sizes. Each ring represents a two-sphere. The cut is illustrative. Continue both to advance each piece. Expand Lean bridge to compare integer matrix data and export an equality for external checking.
 
 **0.73 · [Solid 3D board](https://nemonesciat.github.io/Tensor-Space/solid-073.html#spatialBoard)** · [Zero tensor](https://nemonesciat.github.io/Tensor-Space/solid-073.html#zeroBoard) · [Start blank](https://nemonesciat.github.io/Tensor-Space/solid-073.html#blankBoard) · [Wiring and controls](SCHEMATIC-BOARD.md)
 

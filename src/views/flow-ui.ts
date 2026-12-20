@@ -1,3 +1,4 @@
+import { proofPanel, proofRoute } from './surgery-trace.ts'
 import { lab } from './lab-kit.ts'
 import { drawFlow } from './flow-plot.ts'
 import { flow, surgery } from '../tensorscript/fields/flow.ts'
@@ -10,9 +11,10 @@ const html = `<div class="controls"><button data-neck>Neck pinch</button><button
 <button data-focus>Zoom to neck</button><button data-fit>Fit</button>
 <label>Zoom <input type="range" min=".55" max="10" step=".05" data-zoom></label><button data-last>Go to cutoff</button></div>
 <div class="dgGrid"><div><canvas width="2040" height="1080" data-view aria-label="Meridian profile of spherical slices and radius over flow time"></canvas>
-<div class="controls"><button data-go>▶ Play</button><button data-prev>←</button><input data-time aria-label="Flow frame" type="range" min="0"><button data-next>→</button><button data-cut>Cut &amp; cap</button></div>
+<div class="controls"><button data-go>▶ Play</button><button data-prev>←</button><input data-time aria-label="Flow frame" type="range" min="0"><button data-next>→</button><button data-cut>Cut &amp; cap</button><button data-continue hidden>Continue both →</button></div>
 <small>Wheel to magnify · drag across the profile to probe · click the chart to seek. Dashed lines track a cylinder of the central radius.</small>
 <p data-note role="status"></p>
+${proofPanel}
 <details open><summary>TensorScript · flow program</summary>
 <textarea rows="3" spellcheck="false" aria-label="Flow program" data-code></textarea>
 <div class="controls"><button data-run>Run</button><button data-save>Save .tsr</button><button data-csv>Export history CSV</button></div>
@@ -24,10 +26,10 @@ const html = `<div class="controls"><button data-neck>Neck pinch</button><button
 <pre data-metrics></pre><b>02　Section probe</b>
 <label>Slice <input type="range" data-slice min="0"></label><button data-mid>Center probe</button>
 <pre data-curv></pre><b>03　Topology</b><pre data-history></pre>
-<small>Numerical model · schematic meridian view. A cap joins at a regular minimum. No certified singularity detection or post-surgery flow.</small></div></div>
+<small>Numerical model · schematic meridian view. A cap joins at a regular minimum. Numerical continuation stops at Δt = 0.012. No certified singularity detection.</small></div></div>
 <details><summary>Workshop · Why does a neck shrink?</summary>
 <p>Press Play. Compare the narrow center with the largest slice. The radial Ricci eigenvalue can be negative while the two spherical ones are positive. Watch how axial lengths expand locally as the sphere contracts. Zoom to the neck, then compare 128 and 256 intervals at cutoff.</p>
-<p>Cut at the reflection plane and close each remaining boundary with a hemisphere. Violet shows the new caps. Undo and try Round S³. There the whole radius shrinks together and the center is a maximum, so surgery stays disabled. A ring represents a two-sphere, and horizontal distance measures arclength before the pieces are separated for display.</p></details>
+<p>Cut at the reflection plane and close each remaining boundary with a cap matching the estimated neck curvature. Choose Continue both and select a branch to play it. Reflection checks finite samples. Reconstruct shows which geometric hypotheses are still needed. Violet shows the new caps. Undo and try Round S³. There the whole radius shrinks together and the center is a maximum, so surgery stays disabled. A ring represents a two-sphere, and horizontal distance measures arclength before the pieces are separated for display.</p></details>
 <details><summary>Lean bridge · compare cylinder components</summary>
 <p>At the unit product cylinder’s equator compare twice Ricci with the negative metric rate. Load literal square integer lists and closed equality claims. No Lean commands run here.</p>
 <input type="file" accept=".lean" data-file><textarea rows="4" aria-label="Lean matrix declarations" data-lean>def twiceRic : List (List Int) := [[2,0,0],[0,2,0],[0,0,0]]
@@ -44,7 +46,7 @@ function download(name: string, body: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
-const initial = () => ({ code: 'flow = neckpinch(0.8, 128)', at: 0, probe: 64, zoom: 1 })
+const initial = () => ({ code: 'flow = neckpinch(0.8, 128)', at: 0, probe: 64, zoom: 1, step: -1 })
 export function flowUI() {
   const { q, open, play, stop, panel } = lab(
     'flowLab',
@@ -58,8 +60,11 @@ export function flowUI() {
   c.scale(2, 2)
   let state = initial(),
     run: ReturnType<typeof flow>,
+    parent: ReturnType<typeof flow>,
     cut = false,
     playing = false
+  const route = proofRoute(el('proof'), select, download)
+  const child = () => state.step >= 3 && state.step <= 5
   const last = () => run.frames.length - 1
   const program = () =>
     'flow = neckpinch(' +
@@ -81,18 +86,35 @@ export function flowUI() {
     const k = f.radial[i],
       l = f.tangent[i],
       fmt = (n: number) => +n.toFixed(5)
-    drawFlow(c, frames, at, i, zoom, cut ? surgery(f) : undefined)
+    drawFlow(
+      c,
+      frames,
+      at,
+      i,
+      zoom,
+      cut ? surgery(f) : undefined,
+      child() ? (state.step !== 4 ? 'LEFT' : 'RIGHT') : '',
+      state.step === 5 ? parent.branches![1].at(-1) : undefined,
+    )
+    el('continue').hidden = !cut || state.step >= 0
+    el('last').textContent = child() ? 'End of branch' : 'Go to cutoff'
+    el('cut').hidden = state.step >= 0 && state.step !== 2
+    el('go').disabled = state.step === 2 || state.step >= 5
+    el('time').disabled = el('go').disabled
+    el('prev').disabled = el('next').disabled = el('last').disabled = el('go').disabled
     el('time').value = String(at)
     el('slice').value = String(i)
     el('zoom').value = String(zoom)
     el('metrics').textContent = [
-      't      ' + fmt(f.time),
+      (child() ? 'Δt     ' : 't      ') + fmt(f.time),
       'Center ' + fmt(r),
       'Peak   ' + fmt(Math.max(...f.r)),
       'Length ' + fmt(2 * f.s.at(-1)!),
-      depth
-        ? 'Center / initial  ' + ((100 * r) / (1 - depth)).toFixed(1) + '%'
-        : 'r² − (1−4t)  ' + fmt(r * r - 1 + 4 * f.time),
+      child()
+        ? 'Branch grid  ' + mid * 2
+        : depth
+          ? 'Center / initial  ' + ((100 * r) / (1 - depth)).toFixed(1) + '%'
+          : 'r² − (1−4t)  ' + fmt(r * r - 1 + 4 * f.time),
     ].join('\n')
     el('curv').textContent = [
       cut ? 'Before cut' : 'Slice ' + i,
@@ -103,41 +125,79 @@ export function flowUI() {
       'Ric sphere  ' + fmt(k + l) + ' × 2',
       'Scalar R    ' + fmt(4 * k + 2 * l),
     ].join('\n')
-    el('history').textContent = cut
-      ? 'S³ ──┬── S³  left cap\n     └── S³  right cap'
-      : 'S³   •   one component'
-    el('focus').disabled = cut || !depth
+    el('history').textContent = child()
+      ? state.step !== 4
+        ? 'S³ → left S³'
+        : 'S³ → right S³'
+      : cut
+        ? 'S³ ──┬── S³  left cap\n     └── S³  right cap'
+        : 'S³   •   one component'
+    el('focus').disabled = child() || cut || !depth
     el('cut').disabled = !depth || at !== last()
     el('cut').textContent = cut ? 'Undo surgery' : 'Cut & cap'
-    el('note').textContent = cut
-      ? 'Two capped components. Undo surgery or rewind to inspect the original metric.'
-      : at === last()
-        ? depth
-          ? 'Resolution cutoff reached at 24% or less of the initial neck radius. Inspect the neck or cut now.'
-          : 'Round control reached cutoff. There is no central neck.'
-        : 'Frame ' +
-          (at + 1) +
-          ' / ' +
-          frames.length +
-          ' · Playback slows as the radius falls. Cut becomes available at the neck cutoff.'
+    el('note').textContent =
+      state.step === 5
+        ? 'Gold dots show the reflected right profile at the final time. The probe reads the left component.'
+        : child()
+          ? (state.step !== 4 ? 'Left' : 'Right') +
+            ' component · Δt = ' +
+            fmt(f.time) +
+            ' · select either branch to replay from its cap.'
+          : state.step === 6
+            ? 'Original parent before splitting · reconstruction is conditional.'
+            : cut
+              ? 'Two capped components. Undo surgery or rewind to inspect the original metric.'
+              : at === last()
+                ? depth
+                  ? 'Resolution cutoff reached at 24% or less of the initial neck radius. Inspect the neck or cut now.'
+                  : 'Round control reached cutoff. There is no central neck.'
+                : 'Frame ' +
+                  (at + 1) +
+                  ' / ' +
+                  frames.length +
+                  ' · Playback slows as the radius falls. Cut becomes available at the neck cutoff.'
   }
   function load(s: ReturnType<typeof initial>, data = flow(s.code)) {
     pause()
     state = s
-    run = data
+    parent = run = data
     cut = !!data.caps
-    if (cut) state.at = last()
-    const select = q<HTMLSelectElement>('[data-depth]')
-    if (!Array.from(select.options).some((o) => o.value === String(run.depth)))
-      select.add(new Option(String(run.depth), String(run.depth)))
-    select.value = String(run.depth)
+    if (cut && !data.branches) state.at = last()
+    const depthMenu = q<HTMLSelectElement>('[data-depth]')
+    if (!Array.from(depthMenu.options).some((o) => o.value === String(run.depth)))
+      depthMenu.add(new Option(String(run.depth), String(run.depth)))
+    depthMenu.value = String(run.depth)
     el('grid').value = String(run.mid * 2)
     el('slice').max = String(run.mid * 2)
     el('time').max = String(last())
     el('warning').textContent = ''
-    el('code').value = state.code = program()
+    el('code').value = state.code =
+      program() + (data.branches ? '\nbranches = continueFlow(caps)' : '')
+    if (data.branches) {
+      select(s.step < 0 ? 3 : s.step, s.step >= 0)
+      return
+    }
+    state.step = -1
+    route(data, 0)
     render()
   }
+  function select(step: number, restore = false) {
+    pause()
+    state.step = step
+    cut = step === 2
+    const frames = child() ? parent.branches![step === 4 ? 1 : 0] : parent.frames
+    run = { ...parent, frames, mid: (frames[0].r.length - 1) / 2 }
+    if (!restore) {
+      state.at = step === 1 || step === 2 || step === 5 ? last() : 0
+      state.probe = run.mid
+      state.zoom = child() ? 1.5 : 1
+    }
+    el('slice').max = String(run.mid * 2)
+    el('time').max = String(last())
+    route(parent, step)
+    render()
+  }
+  el('continue').onclick = () => start(program() + '\nbranches = continueFlow(caps)')
   function start(code: string) {
     try {
       const data = flow(code)
@@ -148,6 +208,7 @@ export function flowUI() {
     }
   }
   function seek(n: number) {
+    if (state.step === 2 || state.step >= 5) return
     if (cut) {
       cut = false
       state.code = program()
@@ -220,6 +281,10 @@ export function flowUI() {
     }
   el('cut').onclick = () => {
     pause()
+    if (state.step === 2) {
+      load({ ...initial(), at: last(), probe: parent.mid, code: program().split('\n')[0] })
+      return
+    }
     cut = !cut
     state.code = program()
     el('code').value = state.code
@@ -317,19 +382,26 @@ export function flowUI() {
     () => ({ ...state }),
     (s) => {
       const d = flow(text(s.code, 512))
+      const step = s.step ?? -1
+      check(
+        Number.isInteger(step) && (d.branches ? step >= 0 && step <= 6 : step === -1),
+        'Invalid trace node',
+      )
+      const frames = step >= 3 && step <= 5 ? d.branches![step === 4 ? 1 : 0] : d.frames
       check(
         Number.isInteger(s.at) &&
           s.at >= 0 &&
-          s.at < d.frames.length &&
+          s.at < frames.length &&
+          ((step !== 2 && step !== 5) || s.at === frames.length - 1) &&
           Number.isInteger(s.probe) &&
           s.probe >= 0 &&
-          s.probe <= 2 * d.mid &&
+          s.probe < frames[0].r.length &&
           Number.isFinite(s.zoom) &&
           s.zoom >= 0.55 &&
           s.zoom <= 10,
         'Invalid flow view',
       )
-      return () => load({ ...s }, d)
+      return () => load({ ...s, step }, d)
     },
     initial,
   )
@@ -337,6 +409,10 @@ export function flowUI() {
     if (panel.hidden) pause()
     else if (!run) load(initial())
   }).observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+  document.getElementById('bench')!.addEventListener('surgery-workshop', () => {
+    open()
+    start(initial().code + '\ncaps = surgery(flow)\nbranches = continueFlow(caps)')
+  })
   document.getElementById('bench')!.addEventListener('flow-workshop', () => {
     open()
     load(initial())

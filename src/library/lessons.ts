@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'surgeryProof',
+  'Geometric surgery · Proof workspace',
+  'Can the two pieces recover the parent?',
+  'Play the left branch. Switch to Right S³, then inspect Reflection and Reconstruct.',
+  'The trace separates sampled agreement from the hypotheses needed to recover the original three-sphere.',
+  { kind: 'surgeryProof' },
+)
+
+add(
+  'Workbench',
   'ricciFlow',
   'Ricci Flow Laboratory',
   'What happens at a narrowing neck?',

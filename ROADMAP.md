@@ -1,7 +1,7 @@
 # Tensor Space development plan
 ## Mathematical studio roadmap
 
-**Ricci flow with surgery.** 0.74 includes rotational flow, a round control, local curvature probes and an illustrative split. Next steps include smooth caps with curvature checks, continuation on each component and reverse topology reconstruction. Keep numerical estimates separate from global proof obligations. Extend the literal Lean bridge with explicit shape, index variance and theorem provenance before accepting more general declarations.
+**Ricci flow with surgery.** 0.75 advances each capped component, matches estimated neck curvature at the join and traces finite Lean goals separately from the conditional reconstruction argument. Next steps include validated smooth surgery estimates, repeated cuts, formal gluing definitions and independently checked links from theorem declarations to the schematic.
 
 **Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to general chart overlaps, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.
 

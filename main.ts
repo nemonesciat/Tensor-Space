@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'surgeryProof') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('surgery-workshop'))
   } else if (l.kind === 'ricciFlow') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('flow-workshop'))

@@ -9,6 +9,8 @@ export function drawFlow(
   probe: number,
   zoom: number,
   caps?: number[][][],
+  branch = '',
+  reflected?: Profile,
 ) {
   const f = frames[at],
     mid = (f.r.length - 1) / 2,
@@ -115,11 +117,22 @@ export function drawFlow(
       )
     c.setLineDash([])
   }
+  if (reflected) {
+    c.fillStyle = gold
+    for (let j = 0; j <= 16; j++) {
+      const i = (j * (reflected.r.length - 1)) / 16
+      c.beginPath()
+      c.arc(X(-reflected.s[i]), Y - z * reflected.r[i], 4, 0, Math.PI * 2)
+      c.fill()
+    }
+  }
   c.restore()
   label(
     caps
       ? 'AFTER CUT    S³     +     S³     /     violet caps'
-      : 'MERIDIAN    •    each ring represents S²',
+      : branch
+        ? branch + ' COMPONENT   •   time since surgery'
+        : 'MERIDIAN    •    each ring represents S²',
     18,
     27,
     mint,
@@ -147,7 +160,7 @@ export function drawFlow(
     tx = (t: number) => 42 + (936 * t) / tmax
   label('Central radius', 38, 418, mint)
   label('Largest radius', 240, 418, '#ba9aff')
-  label('Flow time   →   ' + tmax.toFixed(5), 731, 418)
+  label((branch ? 'Elapsed Δt  →   ' : 'Flow time   →   ') + tmax.toFixed(5), 731, 418)
   const max = Math.max(...frames[0].r)
   for (const largest of [true, false])
     line(

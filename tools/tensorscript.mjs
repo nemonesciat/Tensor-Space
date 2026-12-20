@@ -20,6 +20,7 @@ const files = [
   'recurrent.ts',
   'fields/flow.ts',
   'proofs/lean-input.ts',
+  'proofs/surgery.ts',
   'fields/geometry.ts',
   'fields/slots.ts',
   'fields/jets.ts',
