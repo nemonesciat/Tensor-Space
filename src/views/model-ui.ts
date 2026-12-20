@@ -392,6 +392,7 @@ export function modelUI(
   $('volume3').onclick = () => changeView(true)
   $('surfaceView3').onclick = () => changeView(false)
   $('room3').onclick = () => {
+    input('factor3').value = input('steps3').value = '1'
     if (apply({ ...models.helicoid, t: 0.65 }, undefined, true)) {
       input('ride3').checked = true
       input('reference3').checked = false
@@ -520,6 +521,7 @@ export function modelUI(
     walk(id === 'walk', id === 'walk')
     if (id === 'walk') return
     if (computed) {
+      input('factor3').value = input('steps3').value = '1'
       if (apply({ ...models.mobius, tensor: computed.map(String) }, undefined, true)) {
         changeView(true)
         input('amount3').value = '1'

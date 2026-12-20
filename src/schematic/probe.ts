@@ -93,6 +93,7 @@ export function formula(n: NodeResult, graph: NodeResult[] = []) {
     )
   }
   const ops: Record<string, string> = {
+    iterate: '(' + b + '\\,' + a + ')^{' + c + '}',
     compose: a + '\\,' + b,
     plus: a + ' + ' + b,
     minus: a + ' - ' + b,

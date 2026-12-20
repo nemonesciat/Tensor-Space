@@ -1031,7 +1031,7 @@ test('function calls, nested scalar syntax and operator library', () => {
   const v = outputs(
     'g(u) = u^2+t\ne = 7\nr = g(max(1e-3,2))\nA = stretch(1,2,4)\nB = inverse(A)\nC = transpose(B)\nx = vector(r,0,0)\ny = scale(2,x)\nz = add(x,y)\na = norm(z)\nb = trace(C)\nc = scalar(a+b)',
   )
-  assert.equal(operations.size, 24)
+  assert.equal(operations.size, 25)
   assert.deepEqual(v.c, [15.25])
 })
 test('reject malformed schematics, unsafe expressions, singular maps and invalid files', () => {

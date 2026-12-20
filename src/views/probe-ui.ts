@@ -48,6 +48,8 @@ export function probeUI() {
     tip = [0, 0],
     yaw = 0.52,
     pitch = 0.38,
+    lockedSize = 0,
+    lastSize = 2,
     zoom = 1,
     scale = 1,
     chain = true
@@ -125,13 +127,15 @@ export function probeUI() {
       legend.append(tag)
       return { start, end: cursor, color }
     })
-    const size = Math.max(
+    const extent = Math.max(
       1.35,
       point.length(),
       total.length(),
       ...ends.map((p) => p.length()),
       ...terms.map((t) => Math.hypot(...t.matrix) * 0.59),
     )
+    lastSize = extent
+    const size = lockedSize || extent
     scale = drag?.probe ? drag.scale : (zoom * Math.min(w, h) * 0.375) / size
     const text = (p: V, label: string, color: string, dx = 8, dy = -8) => {
       const [x, y] = xy(p)
@@ -158,6 +162,15 @@ export function probeUI() {
       ctx.arc(x, y, r, 0, 2 * Math.PI)
       ctx.fillStyle = c
       ctx.fill()
+    }
+    if (lockedSize && scale < Math.hypot(w, h)) {
+      ctx.save()
+      ctx.setLineDash([3, 6])
+      ctx.strokeStyle = '#ecf5ff99'
+      ctx.beginPath()
+      ctx.arc(w * 0.5, h * 0.47, scale, 0, 2 * Math.PI)
+      ctx.stroke()
+      ctx.restore()
     }
     const limit = size * 1.02
     for (let j = -4; j <= 4; j++) {
@@ -254,6 +267,14 @@ export function probeUI() {
               : chosen.kind === 'vector'
                 ? 'Vector length ' + fmt(total.length())
                 : 'Scalar action on p'
+    if (['map', 'scalar'].includes(chosen.kind) && point.length())
+      result.textContent += ' · length ratio ' + fmt(total.length() / point.length()) + '×'
+    if (lockedSize)
+      result.textContent +=
+        ' · dashed unit circle · ' +
+        fmt(scale) +
+        ' px/unit' +
+        (extent * scale > Math.min(w, h) * 0.45 ? ' · zoom out for extent' : '')
   }
   function update() {
     sliders.forEach((s, i) => {
@@ -278,7 +299,18 @@ export function probeUI() {
   }
   $('sumView').onclick = () => sumMode(true)
   $('originView').onclick = () => sumMode(false)
+  function lock(v: boolean) {
+    lockedSize = v ? lastSize : 0
+    $('fixedProbe').classList.toggle('on', v)
+    $('fixedProbe').setAttribute('aria-pressed', String(v))
+    $('fixedProbe').textContent = v ? 'Scale locked' : 'Lock scale'
+  }
+  $('fixedProbe').onclick = () => {
+    lock(!lockedSize)
+    paint()
+  }
   $('probeFit').onclick = () => {
+    lock(false)
     yaw = 0.52
     pitch = 0.38
     zoom = 1
@@ -321,7 +353,7 @@ export function probeUI() {
   }
   canvas.onwheel = (e) => {
     e.preventDefault()
-    zoom = Math.max(0.3, Math.min(6, zoom * Math.exp(-e.deltaY * 0.001)))
+    zoom = Math.max(1e-12, Math.min(1000, zoom * Math.exp(-e.deltaY * 0.001)))
     paint()
   }
   new ResizeObserver(paint).observe(canvas)

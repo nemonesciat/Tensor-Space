@@ -1,3 +1,4 @@
+import { iterateMatrix } from '../geometry/iteration.ts'
 import { atlas } from '../library/atlas.ts'
 import { modify, modifiers } from '../geometry/sculpt.ts'
 import {
@@ -64,6 +65,12 @@ export const operations = new Map<string, Op>(
       z,
     ]),
     shear: op('map', numbers(1), 'Add a multiple of y to x.', ([s]) => [1, s, 0, 0, 1, 0, 0, 0, 1]),
+    iterate: op(
+      'map',
+      ['map', 'scalar', 'scalar'],
+      'Apply s times A per step. Zero steps gives identity. Use 0 to 12 steps.',
+      (a, [s], [n]) => iterateMatrix(a, s, n),
+    ),
     rotate: op('map', numbers(1), 'Rotate about z in radians.', ([a]) => [
       Math.cos(a),
       -Math.sin(a),
@@ -113,6 +120,7 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  growth: 'A = rotate(0.35)\nS = scalar(1+t/2)\nP = iterate(A,S,3)',
   ...Object.fromEntries(atlas.map((x) => [x.id, x.source])),
   sheets: [
     'K = scalar(t)',

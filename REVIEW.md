@@ -45,3 +45,7 @@ Check the paired identity and indexed contractions in PUBLICATION.md. Review evi
 ## 0.19 · Notation
 
 Test the agent handoff in NOTATION.md. Inspect free-leg ordering, mixed-index checks and sample component disclosure. The photo is a local reference for transcription.
+
+## 0.20 · Repeated scaling
+
+See SCALING.md. Check fixed framing with the growth example and compare the local determinant against uniform cubed length change. Ambient iterations reevaluate nonlinear fields and are view-only. The iterate operation is an executable project node.

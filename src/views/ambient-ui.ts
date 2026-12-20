@@ -1,3 +1,4 @@
+import { iterateField } from '../geometry/iteration.ts'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { ambientField, interpolate, lattice, localProbe, type Field } from '../geometry/ambient.ts'
@@ -120,7 +121,14 @@ export function ambientView() {
     try {
       const s = +input('amount3').value
       get('mix3').textContent = Math.round(s * 100) + '%'
-      field = interpolate(ambientField(current), s)
+      field = interpolate(
+        iterateField(
+          ambientField(current),
+          input('factor3').valueAsNumber,
+          input('steps3').valueAsNumber,
+        ),
+        s,
+      )
       const attr = geometry.getAttribute('position')
       grid.points.forEach((p, i) => {
         const [x, y, z] = field(p)
@@ -160,6 +168,12 @@ export function ambientView() {
   }
   input('ride3').onchange = observe
   input('reference3').onchange = observe
+  input('factor3').oninput = input('steps3').oninput = redraw
+  get('fitVolume').onclick = () => mode(true)
+  get('resetSteps').onclick = () => {
+    input('factor3').value = input('steps3').value = '1'
+    redraw()
+  }
   input('amount3').oninput = redraw
   function move(keys: Set<string>, distance: number) {
     const axis = (a: string, b: string) => Number(keys.has(a)) - Number(keys.has(b))

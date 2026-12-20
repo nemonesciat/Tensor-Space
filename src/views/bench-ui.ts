@@ -384,6 +384,20 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       }
       box.append(swap)
     }
+    if (n.kind === 'map' && !path.length) {
+      const repeat = el('button', 'Add repeated map')
+      repeat.onclick = () => {
+        if (!clean()) return
+        let i = 1
+        while (nodes.some((a) => a.name === 'Power' + i)) i++
+        const key = 'Power' + i
+        if (change(scene.source + '\n' + key + ' = iterate(' + n.name + ',1.25,2)')) {
+          select(key)
+          graph.scrollTo(graph.scrollWidth, 0)
+        }
+      }
+      box.append(repeat)
+    }
     $('enterMap').hidden = !send || n.kind !== 'map'
     $('enterMap').onclick = () => {
       if (clean()) send?.(n.value)
@@ -611,6 +625,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     $('bothPanes').click()
     $('probeFit').click()
     $('sumView').click()
+    if (key === 'growth') {
+      $('fixedProbe').click()
+      status('Drag t to change the radius by (1 + t/2)³. The dashed circle has unit radius.')
+    }
     graph.scrollTo(key === 'jacobi' ? graph.scrollWidth : 0, 0)
     if (key === 'jacobi')
       status(

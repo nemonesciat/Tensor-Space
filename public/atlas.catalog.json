@@ -2,6 +2,15 @@
   "format": "tensor-space.catalog/1",
   "entries": [
     {
+      "id": "growth.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "A = rotate(0.35)\nS = scalar(1+t/2)\nP = iterate(A,S,3)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
       "id": "atlas-boost.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

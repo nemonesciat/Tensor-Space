@@ -567,6 +567,13 @@ for (const [id, name, question, action, why] of [
     'The square of v ⊗ α is α(v) times the original operator.',
   ],
   [
+    'growth',
+    'Repeated scaling',
+    'What happens to length under three applications?',
+    'Lock the scale and move t. Compare the image with the dashed unit circle.',
+    'Rotation preserves length. Each step multiplies length by 1 + t/2 on this slider, so the final ratio is its cube.',
+  ],
+  [
     'pulse',
     'Volume wave',
     'Can stretching preserve volume?',

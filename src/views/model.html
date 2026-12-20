@@ -46,6 +46,25 @@
         <div class="tools3">
           <button id="room3">Try a twist</button><button id="chain3">Use network chain</button>
         </div>
+        <div class="tools3">
+          <label
+            >Per step ×
+            <input id="factor3" type="number" value="1" step="0.1" style="width: 78px" /></label
+          ><label
+            >Steps
+            <input
+              id="steps3"
+              type="number"
+              min="0"
+              max="12"
+              value="1"
+              style="width: 62px" /></label
+          ><button id="fitVolume">Fit outside</button><button id="resetSteps">Reset steps</button>
+        </div>
+        <p>
+          Each step evaluates the field at the new point and multiplies by the factor. Deformation
+          blends the final result with the input. These controls affect only this view.
+        </p>
         <div id="chainInfo3" hidden>
           <label for="stage3">Through map</label
           ><select id="stage3"></select>
@@ -55,7 +74,8 @@
           <summary>What moves with me?</summary>
           <p>
             The lattice samples the cube [−3, 3]³. Blue, violet and green lines follow the original
-            x, y and z axes. Gold rings mark depth. At full deformation each point p moves to T(p)p.
+            x, y and z axes. Gold rings mark depth. With one unscaled step at full deformation each
+            point p moves to T(p)p.
           </p>
           <p>
             Ride point carries the camera to the transformed probe. Turn it off to stay at the

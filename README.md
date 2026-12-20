@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Repeated scaling and fixed references](SCALING.md) · Compare map powers in the workbench and ambient space.
+
 [From a photo or equation to an editable diagram](NOTATION.md) · Workbench → Workshops → Notation.
 
 [Publication Studio](PUBLICATION.md) · Export diagrams and checked examples from Workbench → Figure or the command line.
@@ -80,6 +82,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.19 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.20 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
