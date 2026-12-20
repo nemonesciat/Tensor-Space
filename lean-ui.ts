@@ -1,4 +1,6 @@
 import sample from './gen_tensor.json'
+import exportsForMemory from './memory-statements.json'
+import { memoryDesk } from './memory-ui.ts'
 import { outline, statement, products, type Expr, type Statement } from './lean-reader.ts'
 const $ = (id: string) => document.getElementById(id)!
 function tag(name: string, text = '', cls = '') {
@@ -54,16 +56,18 @@ function demo() {
 export function leanReader() {
   const file = $('leanFile') as HTMLInputElement,
     root = $('leanResult')
-  function show(data: Statement, local: boolean) {
+  function show(data: Statement, local: boolean, research = false) {
     const d = statement(data)
     root.replaceChildren()
     const top = tag('article', '', 'across')
     top.append(
       tag(
         'label',
-        local
-          ? 'Bundled Lean export · ATG.Bias'
-          : 'Imported metadata · no kernel check in this viewer',
+        research
+          ? 'Bundled Lean export · Arithmetic memory'
+          : local
+            ? 'Bundled Lean export · ATG.Bias'
+            : 'Imported metadata · no kernel check in this viewer',
       ),
       tag('h2', d.name),
       tag(
@@ -169,12 +173,27 @@ export function leanReader() {
     }
     file.value = ''
   }
-  const switchMode = (lean: boolean) => {
+  const memory = tag('div'),
+    openMemory = tag('button', 'Arithmetic memory')
+  memory.id = 'memoryDesk'
+  openMemory.id = 'memoryMode'
+  memory.hidden = true
+  $('leanMode').before(openMemory)
+  $('leanDesk').before(memory)
+  const switchMode = (lean: boolean, study = false) => {
+    memory.hidden = !study
+    openMemory.classList.toggle('on', study)
     $('leanDesk').hidden = !lean
-    $('bilinearDesk').hidden = lean
+    $('bilinearDesk').hidden = lean || study
     $('leanMode').classList.toggle('on', lean)
-    $('bilinearMode').classList.toggle('on', !lean)
+    $('bilinearMode').classList.toggle('on', !lean && !study)
   }
+  openMemory.onclick = () => switchMode(false, true)
+  memoryDesk(memory, (i) => {
+    show(statement(exportsForMemory[i]), false, true)
+    switchMode(true)
+    $('studio').scrollIntoView()
+  })
   $('leanMode').onclick = () => switchMode(true)
   $('bilinearMode').onclick = () => switchMode(false)
   show(sample, true)

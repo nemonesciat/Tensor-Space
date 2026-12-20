@@ -1099,6 +1099,11 @@ library((l) => {
       indices: [0, 1, 0, 1],
       layers: [true, true, true],
     })
+  } else if (l.kind === 'memory') {
+    $('proofTab').click()
+    $('memoryMode').click()
+    $('memoryDesk').querySelectorAll<HTMLButtonElement>('[data-tab]')[l.preset ?? 0].click()
+    $('memoryDesk').querySelector<HTMLButtonElement>('[data-reset]')!.click()
   } else if (l.kind === 'pair' || l.kind === 'lean') {
     $('proofTab').click()
     if (l.kind === 'pair') {

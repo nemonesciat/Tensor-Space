@@ -396,6 +396,15 @@ add(
 )
 add(
   pr,
+  'memory',
+  'How many states does a tensor need?',
+  'Can the square conceal a difference between bilinear forms?',
+  'Choose test 3. Raise the cap from 2 to 3, then inspect the Lean statements.',
+  'At 2 the value 2 has valuation one. Its square costs two levels, so the first separating cap is three.',
+  { kind: 'memory', preset: 0 },
+)
+add(
+  pr,
   'lean',
   'Tensor products in Lean',
   'Why do generating functions multiply?',
