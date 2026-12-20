@@ -4,6 +4,19 @@ The 0.9 workbench connects diagrams, equations and a movable 3D probe. Its first
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.
 
+## Next priority · Adaptive observation workshop
+
+Build on [0.22 parameter playback and pinned measurements](TIMELINE.md) with a discrete, replayable observation history. Use the [ATG 17-call fixture](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/companions/visual-proofs/adaptive-17.json) and [workshop specification](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-workshop-on-adaptive-observation).
+
+- Display the 6 × 6 grid of projective residue cells at cap three. Label both axes with their ordered representatives and show the congruence from each observation. Allow the reader to hide components and coefficients.
+- Synchronize the network, expression, arithmetic output and set of compatible profiles from one transcript. Distinguish measured, inferred and undecided answers. Count paid questions separately from deductions and explain redundant questions.
+- Replay the nine initial observations and the eight binary splits from 256 compatible profiles to one. Rewinding must restore the previous set. Offer a separating question and two compatible witnesses at an undecided cell. Check the final grid against the independent replay. Keep a learner record separate from the verifier witness.
+- Compare the short path, the hard path and the known-parity variant. A successful transcript illustrates a strategy. Optimality needs a separate argument.
+
+### Publication and proof work
+
+Extend keyframe exports into multi-panel proof sequences. Give every panel explicit axes, separate vector and norm labels, exact fractions and valuation labels when justified by exact inputs, and provenance tied to the actual computation. Distinguish numerical examples, deductions, symbolic checks and named Lean declarations. Never transfer a proof label to other panels by association.
+
 ## Release plan
 
 Build the common mathematical data model in sequence. Develop independent views together once they can read the same record. Each release keeps the offline file usable and gives the reader a reproducible experiment. The proof studio milestones below describe one part of this plan.
@@ -22,6 +35,8 @@ Build the common mathematical data model in sequence. Develop independent views 
 | 0.15 · Fields | Parametric charts | Flow and exterior derivative | Compare Cartan’s formula numerically. |
 | 0.16 · Library | Catalog and dependency navigation | Reviewed GitHub collection | Search and replay the public records. |
 | 0.17 · Lean | Translation and offline reports | Ring lemmas and integer examples | Recheck the eight declarations. |
+| 0.18–0.21 · Publication and geometry | Reproducible figures, indexed input, iterated maps | SVG, PDF, TikZ and project exchange | Compare geometric Jacobi closure with a memory-price gap. |
+| 0.22 · Timeline | Parameter keys, sampled invariants and CSV | Playback, change markers and matched figure panels | Pause at rank collapse and compare the three Jacobi keyframes. |
 | 1.0 · Extensions and verification | Stable file formats, capability declarations and compatibility checks | Module kit, book editions, Lean correspondence and project exchange | Reopen an external lesson offline with version checks. Distinguish an absent dependency from a failed proof. |
 
 The [0.7 workbench](WORKBENCH.md) runs a typed diagram from named definitions. It supports scalar functions, real maps, covectors, bilinear tensors, a movable inspector, graph editing and project files. The first connection to the geometry editor copies a computed matrix into Ambient Space. Live cross-workspace dependencies, reusable subgraphs and migration of legacy projects remain open.
