@@ -70,3 +70,18 @@ test('lemma substitutions, scope and exact residuals', () => {
   ])
     assert.throws(() => prove(src))
 })
+import { execution, sweep, sumTrace } from './instruments.ts'
+test('execution trace, indexed component contributions and failed samples', () => {
+  const g = runProgram(programs.sheets, 0.5)
+  assert.equal(
+    sumTrace(g[2], g, 0).reduce((s, x) => s + x.value, 0),
+    1,
+  )
+  const nested = execution(runProgram(programs.jacobi, 0.5))
+  assert.ok(nested.findIndex((x) => x.path === 'bc.xy') < nested.findIndex((x) => x.path === 'bc'))
+  const r = sweep('A = stretch(t,1,2)\nB = inverse(A)', 'B', 0)
+  assert.ok(r[20].error)
+  assert.equal(r[30].det, 0.5)
+  const m = runProgram(programs.indexed, 0.5)
+  assert.ok(sumTrace(m[3], m, 0).length === 3)
+})

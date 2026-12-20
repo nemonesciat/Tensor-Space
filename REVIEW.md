@@ -11,3 +11,7 @@ For a general covariant 4-tensor in four dimensions the first alternating pair l
 ## 0.12 · Lemmas
 
 Open Workshops → Lemmas. Product of three applies the same rule twice with different arguments. In Commuting maps, remove the assumption and its use. Check should report an unmatched ordered word. Conditions remain local. A conditional lemma cannot be reused as unconditional. The free associative algebra checker handles addition, subtraction, composition, brackets and zero on a single endomorphism space. It has no implicit commutativity. Saved notebooks are plain text, paste them back into the editor. Please check capture, matching order and whether a failed derivation is clearly distinguished from a false claim.
+
+## 0.13 · Debug
+
+Load Curvature sheets, select Ric and open Debug. Follow component 1 back to its three summands. Compare this with composition in Einstein index notation. Debug navigates an evaluated dependency order, including nested scopes. Jump selects a recorded step. Sweep reruns the program at 41 samples, including failure points. Measurements include a component, coordinate norm and, for maps, trace and determinant. Sample agreement is experimental. Check instruments.ts for ambiguity between flat positions and multi-indices.
