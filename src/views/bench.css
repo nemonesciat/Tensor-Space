@@ -2635,3 +2635,26 @@ body.schematic #tabs #benchTab.on {
 @container (max-width: 875px) {
   #metricNotebook [data-balls] {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#bench #openDiscovery {color:#ffd28c}
+#discoveryLab .kit {container-type:inline-size}
+#discoveryLab [data-status] {color:#ffc675}
+#discoveryLab [data-result]:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#discoveryLab [data-plot] {overflow:auto;cursor:crosshair;background:#091627;border:1px solid #223c51;border-radius:9px}
+#discoveryLab [data-plot] svg {width:100%;min-width:630px;display:block;position:static;font-family:Consolas,monospace}
+#discoveryLab input[type="number"] {width:90px}
+#discoveryLab select {max-width:200px}
+#discoveryLab [data-index] {flex:1;min-width:90px;width:auto}
+#discoveryLab .discoveryGrid {display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:12px}
+#discoveryLab .discoveryGrid section {padding:10px;background:#0b1828;border:1px solid #243e54;border-radius:8px}
+#discoveryLab pre {font:13px/1.38 Consolas,monospace;color:#d9f2ff;margin:6px 0;max-height:185px}
+#discoveryLab [data-events] {display:grid;gap:5px;margin-top:6px;max-height:205px;overflow:auto}
+#discoveryLab [data-events] button {text-align:left;white-space:normal;overflow-wrap:anywhere}
+#discoveryLab summary {cursor:pointer;color:#a0c6e2}
+@container (max-width:650px) {
+  #discoveryLab .discoveryGrid {grid-template-columns:minmax(0,1fr)}
+}
+
+#discoveryLab .sampleParts {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#discoveryLab [data-cells]:not(:empty) {display:grid;gap:3px;flex:1;min-width:140px}
+#discoveryLab [data-cells] span {text-align:center;border-radius:4px;padding:7px 1px;overflow:hidden;text-overflow:ellipsis;font:12px Consolas,monospace}

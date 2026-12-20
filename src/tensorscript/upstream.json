@@ -1,5 +1,5 @@
 {
-  "commit": "ded3f822c45cede93fad9d64dd0e160b67a38351",
+  "commit": "972f7839e1ce82c579e3db51575e888a2d5479ab",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -14,10 +14,11 @@
     "fields/feedback.ts": "0405977575d36dbe4985700af5f6a7f4ce3f8382091f22e6c9fdbe018ff7e7e9",
     "fields/dynamics.ts": "25f80b01588580b9180cd11e28d6a0468f36f6fdfa572829e96b08bd8eae3e13",
     "recurrent.ts": "8b21228cba06912e6a0f64feda88727ff34c31887fd3a24d3f7ba74590e6244e",
+    "discovery.ts": "44bf8fc695546488170dc4a036753f3606305362e702d3d473d85c667b043e93",
     "notebook.ts": "fa8b7bdc28d147b94b1b18da28488e22d6052b2c4ca725ae2ba6ebc9e5361e68",
     "fields/delay.ts": "24801da4b3af9d919809e9940124bb65013da2afa74ae0b1bba6a3aa513d2382",
     "fields/live.ts": "7ea91df61deefb0cdc793b2225e2737ed9100e90a71cbf156cf1401ab5f4ab57",
-    "live.ts": "335f22a3891c0589fc64dd67a1269accc82ac057e233de176c027a510c813aa0",
+    "live.ts": "e58f2f3bc73fb99836fdd43b7f2bd835169305d9e6bd631f63a540858fcf9e09",
     "fields/flow.ts": "bb380ff7c4a8b60c791d8f60979998c7583f5ea97b794f5d42712cebd86953d5",
     "proofs/lean-input.ts": "2705ecf73d8db6f64d9bb2f3424c08b5e9bdd6ea3a10b236f56361c20135e3d6",
     "proofs/surgery.ts": "25ae1ec0a3924e65987a3585f4f9c9c27998b299b881cdc5695f61812787ce1a",

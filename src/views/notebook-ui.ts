@@ -38,7 +38,7 @@ const html = `<div class="controls">
 <div class="controls"><textarea rows="2" maxlength="500" data-draft aria-label="Observation" placeholder="What changed? Record a prediction or a question…"></textarea><button data-pin>Record observation</button></div>
 <div data-notes></div>
 <details><summary>TensorScript · send a run to Workbench</summary>
-<div class="controls"><label>Run <select data-run></select></label><button data-code>Save .live</button><small>Use To schematic above to insert the selected network. Workbench uses its own clock.</small></div>
+<div class="controls"><label>Run <select data-run></select></label><button data-code>Save .live</button><button data-discover>Sweep gain</button><small>Use To schematic above to insert the selected network. Workbench uses its own clock.</small></div>
 <pre data-source></pre></details>
 <details><summary>Model and conventions</summary>
 <p>Each run starts from the same seed. The state v induces G = I + λ vvᵀ/(1 + ‖v‖²). A Paper XIV update supplies covector coefficients α. Solve Gw = α for the next state. With delay enabled the solve uses the preceding metric, starting at identity. The wire surface always shows the current G.</p>
@@ -258,6 +258,17 @@ export function notebookUI() {
   }
   field('csv').onclick = () => {
     if (ready()) download('metric-runs.csv', metricCsv(runs), 'text/csv')
+  }
+  field('discover').onclick = () => {
+    if (!ready()) return
+    pause()
+    document
+      .getElementById('bench')!
+      .dispatchEvent(
+        new CustomEvent('discovery-metric', {
+          detail: { source: source(), clock: book.trial.tick / 6 - 2 },
+        }),
+      )
   }
   field('code').onclick = () => {
     if (ready()) download('metric-run.live', source() + '\n', 'text/plain')

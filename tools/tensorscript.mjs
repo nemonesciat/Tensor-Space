@@ -18,6 +18,7 @@ const files = [
   'fields/feedback.ts',
   'fields/dynamics.ts',
   'recurrent.ts',
+  'discovery.ts',
   'notebook.ts',
   'fields/delay.ts',
   'fields/live.ts',

@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'discovery') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('discovery-workshop'))
   } else if (l.kind === 'notebook') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('notebook-workshop'))

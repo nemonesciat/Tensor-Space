@@ -1,6 +1,8 @@
 # Tensor Space development plan
 ## Research and teaching priorities
 
+0.80 adds one-parameter discovery from Workbench and Notebook. Next compare two parameters in a phase diagram, attach scan results to observations, report conditioning and independently verify candidate events with exact arithmetic where available.
+
 0.79 adds the first comparison notebook for recurrent metric strengths. Next extend the notebook to arbitrary typed parameter sweeps, archived reference results, independent error checks and shared figure exports. One example should serve a beginner taking a first step and a reviewer checking a reported result.
 
 1. **Reproduce an experiment.** Save the source, parameter values, clock, initial state, frame conventions, solver version and expected outputs together. Compare runs side by side with locked cameras and axes. A colleague should be able to open a shared run, change one parameter, and see exactly what changed.

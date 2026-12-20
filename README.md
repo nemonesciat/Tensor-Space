@@ -1,5 +1,13 @@
 # Tensor Space
 
+**0.80 · [Parameter discovery](https://nemonesciat.github.io/Tensor-Space/discover-080.html#discovery)** · [Numerical conventions](https://github.com/nemonesciat/TensorScript/wiki/Discovery) · [Example scan](https://github.com/nemonesciat/TensorScript/blob/main/examples/rank-symmetry.json)
+
+Select **Rank 3 → 2** and **Symmetry gained** in the example. Its determinant is p, so it loses rank at zero. Its off-diagonal entries agree at one. Refine around either sample or select a sign change and refine the preceding interval.
+
+For your own project select an output, open **Workbench → Discover**, choose the clock or a numbered numeric input, and run the sweep. Inputs are numbered from one. Select a transition or drag the sample slider. Apply a valid sample to Workbench and Undo to return. In Notebook, expand TensorScript and use **Sweep gain** to compare the selected network at the current tick.
+
+Save the scan as JSON to replay it in Discovery or export the measurements as CSV. TensorScript's discover command accepts scans that use its live grammar. Workbench evaluates additional schematic operations. Numerical rank and symmetry depend on tolerance. A transition between valid samples is evidence to investigate, and an invalid sample interrupts comparisons. A sweep can miss isolated events.
+
 **0.79 · [Research notebook and comparison studio](https://nemonesciat.github.io/Tensor-Space/notebook-079.html#notebook)** · [Notebook reference](https://github.com/nemonesciat/TensorScript/wiki/Notebook) · [Example JSON](https://github.com/nemonesciat/TensorScript/blob/main/examples/metric-notebook.json)
 
 Open **Workbench → Notebook**. Compare two to four recurrent metric strengths at a common seed, feedback base and lag. Press Play or select a tick on the chart. The synchronized wire surfaces show xᵀGx = 1. The dashed circle gives a common Euclidean reference. Change the measured quantity to compare volume density, response norm or solve residual.

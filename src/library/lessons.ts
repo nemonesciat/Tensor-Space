@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'discovery',
+  'Discovery · Rank and symmetry',
+  'Does a rank drop coincide with symmetry?',
+  'Select Rank 3 → 2, then Symmetry gained. Refine around either sample or apply it to Workbench.',
+  'For this example det A = p. The first column vanishes at zero, but symmetry requires p = 1. The sweep gives numerical evidence. The formulas explain both events.',
+  { kind: 'discovery' },
+)
+
+add(
+  'Workbench',
   'notebook',
   'Research notebook · Metric strength',
   'How does changing the metric gain affect the same initial state?',

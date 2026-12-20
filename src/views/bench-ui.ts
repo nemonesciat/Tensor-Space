@@ -3,6 +3,7 @@ import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
+import { discoveryUI } from './discovery-ui.ts'
 import { notebookUI } from './notebook-ui.ts'
 import { flowUI } from './flow-ui.ts'
 import { sharedUI } from './shared-ui.ts'
@@ -81,8 +82,8 @@ const el = (tag: string, text = '', cls = '') => {
   e.className = cls
   return e
 }
-const seed = (source: string) =>
-  project({ format: 'tensor-space.schematic/1', source, t: 0.5, layout: {} })
+const seed = (source: string, t = 0.5) =>
+  project({ format: 'tensor-space.schematic/1', source, t, layout: {} })
 type Scene = ReturnType<typeof seed>
 export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   const root = $('bench'),
@@ -464,6 +465,32 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   )
   flowUI(proofUI())
   notebookUI()
+  discoveryUI(
+    () => {
+      motion.stop()
+      if (path.length) throw Error('Return to Project before sweeping.')
+      if (!clean()) throw Error('Run or revert the Workbench draft before sweeping.')
+      return { source: scene.source, t: scene.t, selected }
+    },
+    (source, t, target, original) => {
+      motion.stop()
+      if (path.length || !clean()) return 'Return to Project and run or revert the draft first.'
+      if (original !== undefined && original !== scene.source)
+        return 'The schematic changed. Use Workbench to scan the new graph.'
+      if (
+        original === undefined &&
+        !window.confirm(
+          'Load this sample in place of your current schematic? Undo restores the previous schematic.',
+        )
+      )
+        return 'Load cancelled.'
+      const next = original === undefined ? seed(source, t) : { ...scene, source, t }
+      if (!commit(next)) return $('benchStatus').textContent!
+      select(target)
+      status('Applied ' + target + ' from Discovery. Undo restores the previous schematic.')
+      return ''
+    },
+  )
   function addLive(key: string) {
     motion.stop()
     const message = insertLab(liveSnippet(key, nodes, selected))
