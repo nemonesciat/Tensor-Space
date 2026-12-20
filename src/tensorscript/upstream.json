@@ -1,5 +1,5 @@
 {
-  "commit": "d67d7c517a74742637014aa72cb7e733479cc99c",
+  "commit": "8404d62d325ec73a7f07e20426eb01147d4432cb",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -8,6 +8,8 @@
     "symbolic.ts": "88515d74a2520e8c247b6b8bd610d1cbd25bc956652cd4883e70ded24a37f120",
     "dissection.ts": "da6de7dcd37a478711f573c5053c50b20f12d746ca7c85b7738848f35aede2cc",
     "fields/calculus.ts": "e83d9adf3e50d2b04a31e1767d8698e47535198071634335f909cc854de857f2",
+    "fields/feedback.ts": "0405977575d36dbe4985700af5f6a7f4ce3f8382091f22e6c9fdbe018ff7e7e9",
+    "recurrent.ts": "8b21228cba06912e6a0f64feda88727ff34c31887fd3a24d3f7ba74590e6244e",
     "fields/geometry.ts": "6b51137b10dc4f8fb13dc7f1ff63c79845bcd9ffe1db398ae0a155cd16e4800a",
     "fields/slots.ts": "0260ae61e21ff700056ff835c12818f155b754d318338a85ba44b40ac3eeb58c",
     "fields/jets.ts": "0d5a3b3cd1a5abbf356923b8fe9f50b1648620575b8a7d8ae51afd0012bacbdd",
@@ -32,6 +34,6 @@
     "language/functions.ts": "86bc824d59ba61666ec845f547f2d6c9255683ecec1ec5505565080db63e4a39",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
     "language/runtime.ts": "ac0ef21794b8d898fdddc6f619b7960fe75f817dec2aff9a77c8c669a4cb29f6",
-    "experiments.ts": "52e94291a314ef3ecdd8cbd0627e3fb387b3aaca1e39e1c8824ada499fb8a16e"
+    "experiments.ts": "592aa58fa54791f6ae0922e48a14b90a29eed9a5b107fc755295d36e0d960f73"
   }
 }

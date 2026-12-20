@@ -1,3 +1,4 @@
+import { feedback } from './feedback.ts'
 import { notation } from './transcribe.ts'
 import { publication } from './publication.ts'
 import { lean } from './lean.ts'
@@ -14,6 +15,7 @@ const tools: Record<string, Tool> = {
   Lean: lean,
   Library: registry,
   Fields: fields,
+  Feedback: feedback,
   Arithmetic: arithmetic,
   Debug: debuggerView,
   Lemmas: lemmas,

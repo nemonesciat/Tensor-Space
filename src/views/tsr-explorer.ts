@@ -1,3 +1,4 @@
+import {recurrence} from './tsr-replay.ts'
 import { callLabel } from '../tensorscript/core.ts'
 import { jumpToLine } from './tsr-calls.ts'
 import { describe, literal, type Program, type Result } from '../tensorscript/core.ts'
@@ -51,6 +52,7 @@ export function explorer(
   downstream.className = 'controls'
   panel.append(heading, controls, tree, downstream)
   root.replaceChildren(panel)
+ recurrence(root,source,p,result)
 
   function action(parent: HTMLElement, label: string, fn: () => void) {
     const b = document.createElement('button')

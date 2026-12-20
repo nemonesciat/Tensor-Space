@@ -1,3 +1,4 @@
+import { launchJourney } from './src/workshops/feedback.ts'
 import { installToolboxes } from './src/views/toolboxes.ts'
 import { benchUI } from './src/views/bench-ui.ts'
 import { networkField } from './src/geometry/ambient.ts'
@@ -1087,7 +1088,10 @@ const loadBench = benchUI(
 installToolboxes()
 lab.preset(1)
 library((l) => {
-  if (l.kind === 'manifold') {
+  if (l.kind === 'feedback') {
+    $('benchTab').click()
+    launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'manifold') {
     $('benchTab').click()
     $('showManifold').click()
   } else if (l.kind === 'bench') {

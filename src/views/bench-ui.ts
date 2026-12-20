@@ -1,3 +1,4 @@
+import {feedbackUI} from './feedback-ui.ts'
 import { manifoldUI } from './manifold-ui.ts'
 import { signature } from '../schematic/typed.ts'
 import { spectrumPanel } from './spectrum-ui.ts'
@@ -380,6 +381,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   const openManifold = manifoldUI(insertExample)
   $('showManifold').onclick = () => openManifold()
   tsrUI(insertExample, openManifold)
+ feedbackUI(insertExample)
   boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)

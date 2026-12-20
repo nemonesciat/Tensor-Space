@@ -1,3 +1,4 @@
+import { journeys } from './journeys.ts'
 import { experiments } from '../motion/experiments.ts'
 import { atlas } from './atlas.ts'
 export type Lesson = {
@@ -694,3 +695,7 @@ for (const x of atlas)
 
 for (const [id, x] of Object.entries(experiments))
   add('Timeline', id, x.name, x.question, x.action, x.why, { kind: 'bench' })
+
+journeys.forEach(([id, name, question, task, why], preset) =>
+  add('Workbench', id, name, question, task, why, { kind: 'feedback', preset }),
+)

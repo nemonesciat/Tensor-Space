@@ -1,5 +1,10 @@
 import { experiments } from '../tensorscript/experiments.ts'
 export const lessons: Record<keyof typeof experiments, [string, string]> = {
+  recurrent: ['nextX', 'Open Recurrent system in the Definition explorer. Press Next twice.'],
+  'memory-angle': [
+    'nextZ',
+    'Inspect the first column of nextZ and nextY. The assertions are for this input only.',
+  ],
   dissect: [
     'Along',
     'Slot 2 along (1,2,−1). Divide Along and Across by d = 6. Compare Total with Scaled, then inspect Mixed.',

@@ -189,6 +189,8 @@ test('all pinned definitions open on a computed target and restore the original 
     assert.equal(visited.at(-1), lessons[id][0])
   }
   assert.deepEqual(visited, [
+    'nextX',
+    'nextZ',
     'J',
     'twoG',
     'ab',
