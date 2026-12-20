@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'connection',
+  'Covariant differentiation · From connection to Bianchi',
+  'How does a connection generate the cyclic cancellation?',
+  'Choose a contribution and follow its derivative stages. Compare exterior and full tangent derivatives. Remove a premise to expose the gap.',
+  'Torsion freedom gives the algebraic identity. The exterior differential identity uses commuting partials. The full tangent calculation also needs the two base slot corrections.',
+  { kind: 'connection' },
+)
+
+add(
+  'Workbench',
   'bianchi',
   'Bianchi · Curvature identities',
   'Which permutations close the cyclic sum?',

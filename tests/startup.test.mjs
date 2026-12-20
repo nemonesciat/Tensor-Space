@@ -454,6 +454,32 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(tsr.querySelector('.score').textContent, /Closed · exact zero/)
     tsr.querySelector('.json').click()
     assert.equal(JSON.parse(await saved.text()).mode, 'abstract')
+    el('bench').dispatchEvent(new w.Event('connection-workshop'))
+    assert.equal(bf('case').selectedIndex, 5)
+    for (const [i, n] of [12, 6, 24, 1].entries()) {
+      bf('case').selectedIndex = i + 4
+      bf('case').dispatchEvent(new w.Event('change'))
+      assert.match(bf('status').textContent, /Closed · exact zero/)
+      bf('steps').firstChild.click()
+      assert.equal(bf('path').children.length, [1, 4, 6, 3][i])
+      bf('advance').click()
+      if (i === 1 || i === 2) {
+        assert.match(bf('caption').textContent, /product rule/)
+        assert.equal(bf('products').children.length, 6)
+      }
+      bf('expanded').click()
+      assert.match(await saved.text(), /symbol A/)
+      bf('lean').click()
+      assert.match(await saved.text(), /theorem tensorCancellation/)
+      bf('drop').click()
+      assert.ok(bf('status').textContent.includes(n + ' residual products'))
+      assert.ok(bf('lean').disabled)
+      bf('reset').click()
+    }
+    tsr.querySelector('textarea').value = bf('source').value
+    tsr.querySelector('.prep').click()
+    tsr.querySelector('.lean').click()
+    assert.match(await saved.text(), /theorem tensorCancellation/)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

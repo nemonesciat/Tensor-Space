@@ -1,5 +1,7 @@
 # Tensor Space development plan
 
+[Covariant differentiation · 0.83](https://nemonesciat.github.io/Tensor-Space/connection-083.html#connection) · Inspect automatic curvature and derivative expansions, then export the conditional Lean cancellation. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Connections)
+
 [Bianchi workshop · 0.82](https://nemonesciat.github.io/Tensor-Space/bianchi-082.html#bianchi) · Inspect dimension-independent reductions, drop a premise and trace the exact residual. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Bianchi)
 
 [Component explorer · 0.81](https://nemonesciat.github.io/Tensor-Space/algebra-081.html#algebra) · Run editable signed contractions, inspect polynomial residuals and save mathematical IR. [Language roadmap](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md)

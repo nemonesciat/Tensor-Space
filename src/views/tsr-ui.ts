@@ -8,6 +8,7 @@ import {
 import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
+import { abstractLean } from '../tensorscript/abstract-lean.ts'
 import { renderAbstract } from './bianchi-ui.ts'
 import { usesAlgebra } from '../tensorscript/algebra.ts'
 import { renderAlgebra } from './algebra-ui.ts'
@@ -183,7 +184,8 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         return
       }
       if (isAbstract(source.value)) {
-        renderAbstract(q('.symbolReplay'), source.value, score)
+        const closed = renderAbstract(q('.symbolReplay'), source.value, score)
+        q('.lean').disabled = !closed
         for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
         q('.json').disabled = false
         return
@@ -290,6 +292,15 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     download('experiment.json', JSON.stringify(report, null, 2), 'application/json')
   }
   q('.lean').onclick = () => {
+    if (isAbstract(source.value)) {
+      try {
+        download('Cancellation.lean', abstractLean(source.value))
+        status.textContent = 'Conditional integer implication exported. Check in Lean separately.'
+      } catch (e) {
+        status.textContent = String(e)
+      }
+      return
+    }
     if (!ir) return
     try {
       download('experiment.lean', emitLean(ir))
