@@ -2,6 +2,8 @@ import { zeroPairs } from '../schematic/compounds.ts'
 import { Vector3 as V } from 'three'
 import katex from 'katex'
 import { measure, action, frame, formula } from '../schematic/probe.ts'
+import { aimAlong, captureProjection } from '../schematic/camera.ts'
+import { projectionMenu, type SplitView } from './camera-ui.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
 const $ = (id: string) => document.getElementById(id)!
 const palette = ['#55ddff', '#ffbd66', '#bc96ff', '#72efd0', '#ff95b6']
@@ -40,7 +42,7 @@ function shape(lattice: boolean) {
   return paths
 }
 const grids = [shape(false), shape(true)]
-export function probeUI() {
+export function probeUI(pause: () => void, split: SplitView) {
   const canvas = $('probeCanvas') as HTMLCanvasElement,
     ctx = canvas.getContext('2d')!
   const sliders = Array.from($('probeControls').querySelectorAll('input'))
@@ -49,6 +51,7 @@ export function probeUI() {
     tip = [0, 0],
     yaw = 0.52,
     pitch = 0.38,
+    time = 0,
     cancellations = 0,
     lockedSize = 0,
     lastSize = 2,
@@ -257,8 +260,10 @@ export function probeUI() {
       terms.length > 1
         ? 'Sum ' +
           vec(total) +
-          '   ·   gap ' +
+          '   ·   3D gap ' +
           fmt(total.length()) +
+          '   ·   projected gap ' +
+          fmt(Math.hypot(total.dot(right), total.dot(up))) +
           '   ·   ' +
           (total.length() < 1e-10 ? 'closed at this probe (10⁻¹⁰)' : 'open at this probe')
         : info.pairing !== undefined
@@ -327,6 +332,45 @@ export function probeUI() {
     point.set(1, 0.8, 0.5)
     update()
   }
+  const shapeSelect = $('probeShape') as HTMLSelectElement
+  projectionMenu(
+    split,
+    () => {
+      pause()
+      return captureProjection(
+        {
+          yaw,
+          pitch,
+          zoom,
+          lockedSize,
+          chain,
+          mode: shapeSelect.selectedIndex,
+          probe: point.toArray(),
+        },
+        { width: canvas.clientWidth, height: canvas.clientHeight, scale },
+        chosen,
+        time,
+        measure(graph, chosen.name, point),
+      )
+    },
+    (vector) => {
+      const direction = aimAlong(new V().fromArray(vector))
+      yaw = direction.yaw
+      pitch = direction.pitch
+      sumMode(true)
+    },
+    (view) => {
+      yaw = view.yaw
+      pitch = view.pitch
+      zoom = view.zoom
+      point.fromArray(view.probe)
+      shapeSelect.selectedIndex = view.mode
+      lock(Boolean(view.lockedSize))
+      lockedSize = view.lockedSize
+      sumMode(view.chain)
+      update()
+    },
+  )
   canvas.onpointerdown = (e) => {
     if (drag) return
     canvas.setPointerCapture(e.pointerId)
@@ -353,7 +397,7 @@ export function probeUI() {
       update()
     } else {
       yaw -= dx * 0.008
-      pitch = Math.max(-1.5, Math.min(1.5, pitch + dy * 0.008))
+      pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + dy * 0.008))
       paint()
     }
   }
@@ -375,6 +419,7 @@ export function probeUI() {
     }),
     draw: (nodes: NodeResult[], n: NodeResult, at: number) => {
       graph = nodes
+      time = at
       chosen = n
       cancellations = n.kind === 'map' ? zeroPairs(graph, n.name, at) : 0
       for (const id of ['probeTools', 'probeNote', 'probeControls'])

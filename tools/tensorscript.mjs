@@ -10,6 +10,8 @@ const files = [
   'language/generics.ts',
   'sweep.ts',
   'symbolic.ts',
+  'fields/calculus.ts',
+  'fields/polynomial.ts',
   'language/products.ts',
   'language/wire.ts',
   'language/domains.ts',
@@ -44,6 +46,7 @@ if (action === '--update' && root) {
     throw Error('Unexpected upstream.')
   mkdirSync(target + 'proofs', { recursive: true })
   mkdirSync(target + 'language', { recursive: true })
+  mkdirSync(target + 'fields', { recursive: true })
   const hashes = {}
   for (const file of files) {
     const source = normalize(git('show', commit + ':src/' + file))
@@ -61,6 +64,9 @@ if (action === '--update' && root) {
       'trace-free',
       'symbolic-jacobi',
       'symbolic-leibniz',
+      'field-flow',
+      'field-forms',
+      'field-metric',
     ].map((id) => [id, normalize(git('show', commit + ':examples/' + id + '.tsr'))]),
   )
   const bundled =

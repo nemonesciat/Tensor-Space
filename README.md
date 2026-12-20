@@ -2,6 +2,10 @@
 
 [Open Tensor Space](https://nemonesciat.github.io/Tensor-Space/) · [Browse lessons](https://nemonesciat.github.io/Tensor-Space/lessons.html) · [Try Jacobi](https://nemonesciat.github.io/Tensor-Space/#jacobi)
 
+**Workbench → 3D view → Projection…** · In Deformed Jacobi at t = 0.75, select J, choose Align with gap and reopen Projection. Compare projected length with 3D length. Try Insert split and turn the scene. AlongU and AlongV sum to Visible. Hidden adds the missing depth to recover the map in Rebuilt. Twist changes the two axes inside the plane. All three pieces follow the original map as t changes. Save JSON captures the camera and probe, and Restore view keeps the active graph and time. LaTeX and Workbench export a numerical snapshot before any in-plane twist. The split is for 3 × 3 maps in Euclidean coordinates. For a unit normal f, the visible projector is I − ffᵀ. Closure at a single projected probe does not establish a matrix identity.
+
+**Workbench → Labs → TensorScript → Definitions → Flow and Jacobian** · Drag the probe, pick D and select a component. Reduce h to see how centered slopes compare with symbolic derivatives. Try Exterior derivative or Metric and Hessian next. See the [chart syntax and limits](https://github.com/nemonesciat/TensorScript/blob/main/docs/FIELDS.md).
+
 **Workbench → Matrix editor** · Click the ↗ 3 × 3 preview on a top-level map, or choose Matrix editor in the Inspector. In a shear, try 2*t in row x, column y. Move Project t to change the live scene. The small cube and statistics preview draft edits. Apply commits the formula and updates the 3D scene. Reset drops the draft. For a computed map, Edit as snapshot followed by Replace with matrix deliberately replaces its formula and incoming dependencies. Use Undo to recover them.
 
 **Workbench → Labs → TensorScript → Definitions → Symbolic Jacobi** · Play the [ordered expansion](https://github.com/nemonesciat/TensorScript/blob/main/docs/SYMBOLIC.md) or cancel one pair at a time. Select a word and its source lines. Try Symbolic product rule next. The [independent Lean theorem](https://github.com/nemonesciat/TensorScript/blob/main/lean/jacobi.lean) covers the original Jacobi identity. Edited scripts use the symbolic checker only.
@@ -114,7 +118,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.41 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.42 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

@@ -1778,3 +1778,28 @@ body.schematic #tabs #benchTab.on {
   border-radius:8px;
   margin:10px 0;
 }
+
+#cameraDialog > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#cameraDialog strong {
+  color: #71e4d5;
+}
+#cameraDialog p {
+  margin: 4px 0 12px;
+}
+#cameraDialog pre,
+#cameraDialog textarea {
+  display: block;
+  width: 100%;
+  overflow: auto;
+  padding: 9px;
+  background: #091321;
+  color: #d3f0ff;
+  font:
+    13px/1.6 Consolas,
+    monospace;
+}

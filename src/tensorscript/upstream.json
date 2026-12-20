@@ -1,11 +1,13 @@
 {
-  "commit": "3249b4747eff264f337a1eae323076088f727d70",
+  "commit": "4bba3ae8f9d22a6cb044dccdb80ce8ceea735f1a",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
     "language/generics.ts": "7e33afe3d14cf0ffb4ce4b216f1b95bcdc0ffce25096db17a2ff5b72ff4bad4e",
     "sweep.ts": "fe25bad89a1b7ff68d258246e3fa32420c8ac4d357af6852cff3b4cae0f7cd4f",
     "symbolic.ts": "88515d74a2520e8c247b6b8bd610d1cbd25bc956652cd4883e70ded24a37f120",
+    "fields/calculus.ts": "e83d9adf3e50d2b04a31e1767d8698e47535198071634335f909cc854de857f2",
+    "fields/polynomial.ts": "79f77fff6f6438e059673924981fb782e2aefb1ffa32e2be47b4f565ff4cede2",
     "language/products.ts": "a635c483892bd62aa64eae626fbc5bc9f0f57b52ab9ddb4d1c73ecf8b946633d",
     "language/wire.ts": "0cf4ad31e582e3eaaa49c1f096d95982b53fbf10ab950b3776a81b74d41cba24",
     "language/domains.ts": "cc3df203cb3b5b20b042522bd62eb53a7345a56b9bcbc0a7ec3089fb190da24d",
@@ -24,6 +26,6 @@
     "language/functions.ts": "86bc824d59ba61666ec845f547f2d6c9255683ecec1ec5505565080db63e4a39",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
     "language/runtime.ts": "ac0ef21794b8d898fdddc6f619b7960fe75f817dec2aff9a77c8c669a4cb29f6",
-    "experiments.ts": "1792acc59013f2db9c7bdb9d3a9dbcbb166d3efbff2d7ab05a0d4936bf4f4e98"
+    "experiments.ts": "17d2e36cf25be0d59ca2b86bb37b0e50d3db5a16e08240a6e94b701557bda680"
   }
 }

@@ -1,3 +1,4 @@
+import { splitMap } from '../schematic/camera.ts'
 import { matrixEditor } from './matrix-editor.ts'
 import { boundsUI } from './bounds-ui.ts'
 import { tsrUI } from './tsr-ui.ts'
@@ -88,7 +89,23 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       },
     })
   }
-  const paintProbe = probeUI()
+  const paintProbe = probeUI(
+    () => motion.stop(),
+    (name, Q, f, twist) => {
+      motion.stop()
+      if (path.length || selected !== name) return 'Select the map at Project level first.'
+      if (!clean()) return $('benchStatus').textContent!
+      const parts = splitMap(scene.source, name, Q, f, twist)
+      if (!change(parts.source)) return $('benchStatus').textContent!
+      select(parts.visible)
+      const pos = positions.get(parts.visible)!
+      graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+      status(
+        'View axes frozen. Orbit to inspect Hidden, AlongU, AlongV and Rebuilt. Undo removes the split.',
+      )
+      return ''
+    },
+  )
   panelControls()
   let scene = seed(programs.order),
     nodes: NodeResult[] = [],

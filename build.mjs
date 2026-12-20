@@ -23,7 +23,11 @@ fs.writeFileSync(
     .replace('<!--walk-->', () => fs.readFileSync('src/views/walk.html', 'utf8'))
     .replace('<!--bench-->', () => fs.readFileSync('src/views/bench.html', 'utf8'))
     .replace('<!--probe-->', () => fs.readFileSync('src/views/probe.html', 'utf8'))
-    .replace('/*bench*/', () => fs.readFileSync('src/views/bench.css', 'utf8'))
+    .replace('/*bench*/', () =>
+      ['bench', 'tsr-fields']
+        .map((name) => fs.readFileSync('src/views/' + name + '.css', 'utf8'))
+        .join('\n'),
+    )
     .replace('<!--library-->', () => fs.readFileSync('src/views/library.html', 'utf8'))
     .replace('/*library*/', () => fs.readFileSync('src/views/library.css', 'utf8'))
     .replace('/*desk*/', () => fs.readFileSync('src/views/desk.css', 'utf8'))

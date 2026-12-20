@@ -1,3 +1,10 @@
+import {
+  compileFields,
+  fieldReport,
+  fieldSource,
+  isFieldSource,
+} from '../tensorscript/fields/calculus.ts'
+import { renderFields } from './tsr-fields.ts'
 import { symbolic } from '../tensorscript/symbolic.ts'
 import { renderDerivation } from './tsr-symbolic.ts'
 import { dimensionPanel } from './tsr-dimensions.ts'
@@ -42,12 +49,12 @@ export function tsrUI(insert: Insert) {
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
  <div class="controls"><strong>Definitions</strong>
  <select class="experiment" aria-label="Calculus of definitions experiment">
- <option value="">Choose an experiment…</option><option value="symbolic-jacobi">Symbolic Jacobi</option><option value="symbolic-leibniz">Symbolic product rule</option><option value="dimension">Dimension ladder</option><option value="dual-composition">Dual arrows</option><option value="trace-free">Trace-free maps</option><option value="nested-jacobi">Nested Jacobi</option>
+ <option value="">Choose an experiment…</option><option value="field-flow">Flow and Jacobian</option><option value="field-forms">Exterior derivative · d²</option><option value="field-metric">Metric and Hessian</option><option value="symbolic-jacobi">Symbolic Jacobi</option><option value="symbolic-leibniz">Symbolic product rule</option><option value="dimension">Dimension ladder</option><option value="dual-composition">Dual arrows</option><option value="trace-free">Trace-free maps</option><option value="nested-jacobi">Nested Jacobi</option>
  <option value="einstein">Einstein · 2G</option><option value="lattice-cost">Lattice costs</option>
  <option value="probe">Dual probe</option></select><button class="backDraft" disabled>Restore source</button></div>
  <div class="libraryPanel"></div><small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
- <div class="symbolReplay"></div><div class="controls numericSteps"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
+ <div class="fieldView"></div><div class="symbolReplay"></div><div class="controls numericSteps"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
  <div class="dimensionPanel"></div><div class="callNav"></div><div class="definitions"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
@@ -69,6 +76,7 @@ export function tsrUI(insert: Insert) {
   function clear(message: string) {
     stopReplay?.()
     stopReplay = undefined
+    q('.fieldView').replaceChildren()
     q('.symbolReplay').replaceChildren()
     for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = false
     q('.snapshot').hidden = true
@@ -162,6 +170,12 @@ export function tsrUI(insert: Insert) {
   function run() {
     clear('')
     try {
+      if (isFieldSource(source.value)) {
+        renderFields(q('.fieldView'), source, compileFields(source.value), score)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       const p = compile(source.value)
       if (symbolic(p)) {
         stopReplay = renderDerivation(q('.symbolReplay'), source, p, score)
@@ -241,7 +255,8 @@ export function tsrUI(insert: Insert) {
   q('.next').onclick = () => inspect(steps.selectedIndex + 1)
   q('.save').onclick = () => download('experiment.tsr', source.value)
   q('.json').onclick = () => {
-    if (ir) download('experiment.json', JSON.stringify(ir, null, 2), 'application/json')
+    const report = ir ?? fieldReport(source.value)
+    download('experiment.json', JSON.stringify(report, null, 2), 'application/json')
   }
   q('.lean').onclick = () => {
     if (!ir) return
@@ -268,13 +283,14 @@ export function tsrUI(insert: Insert) {
       if (f.size > 131072) throw Error('Maximum file size is 128 KiB.')
       const raw = await f.text()
       source.value =
-        /\.json$/i.test(f.name) || raw.trimStart().startsWith('{')
-          ? print(readProgram(JSON.parse(raw)))
-          : raw
+        /\.json$/i.test(f.name) || raw.trimStart().startsWith('{') ? openJSON(JSON.parse(raw)) : raw
       run()
     } catch (e) {
       status.textContent = 'Cannot open file · ' + (e as Error).message
     }
+  }
+  function openJSON(json: { format?: string }) {
+    return json?.format === 'tensorscript/fields/1' ? fieldSource(json) : print(readProgram(json))
   }
   q('.pullback').onclick = () => {
     source.value = pullbackExample
@@ -286,6 +302,7 @@ export function tsrUI(insert: Insert) {
     source,
     run,
     (key, hint) => {
+      if (!ir && isFieldSource(source.value)) q('.lesson').textContent = hint
       if (!ir) return
       if (symbolic(ir)) {
         q('.lesson').textContent = hint

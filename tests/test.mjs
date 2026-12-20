@@ -1473,3 +1473,96 @@ test('matrix preview maps the y edge by the shear and preserves the opposite cor
   assert.deepEqual(points[2], [2, 1, 0])
   assert.deepEqual(points[7], [3, 1, 1])
 })
+
+import { aimAlong, captureProjection, readCamera } from '../src/schematic/camera.ts'
+
+test('the projected Jacobi gap can vanish while the actual gap remains open', () => {
+  const graph = runProgram(programs.jacobi.replace('minus(xy,yx)', 'plus(xy,yx)'), 0.5)
+  const p = new TestPoint(1, 0.8, 0.5)
+  const info = measure(graph, 'J', p)
+  const camera = {
+    ...aimAlong(info.total),
+    zoom: 1,
+    lockedSize: 0,
+    mode: 0,
+    chain: true,
+    probe: p.toArray(),
+  }
+  const snap = captureProjection(
+    camera,
+    { width: 800, height: 600, scale: 40 },
+    graph.find((n) => n.name === 'J'),
+    0.5,
+    info,
+  )
+  assert.ok(snap.worldGap > 1 && snap.planeGap < 1e-12)
+  assert.ok(Math.abs(snap.sum.depth - snap.worldGap) < 1e-12)
+  assert.deepEqual(readCamera(JSON.stringify(snap)), camera)
+  assert.throws(() => readCamera(JSON.stringify({ ...snap, camera: { ...camera, zoom: -1 } })))
+  const values = outputs(snap.source)
+  assert.ok(Math.hypot(...values.screen) < 1e-12)
+  assert.deepEqual(values.visibleMap, snap.maps.visible.flat())
+  assert.deepEqual(values.hiddenMap, snap.maps.hidden.flat())
+  values.selected.forEach((x, i) =>
+    assert.ok(Math.abs(values.visibleMap[i] + values.hiddenMap[i] - x) < 1e-12),
+  )
+  assert.ok(Math.hypot(...values.visibleMap) > 1e-3)
+})
+
+test('camera handles vertical directions, vector-only replay and zero rejection', () => {
+  const graph = runProgram('v = vector(0,-1,0)', 0)
+  const info = measure(graph, 'v', new TestPoint())
+  const camera = {
+    ...aimAlong(info.total),
+    zoom: 1,
+    lockedSize: 0,
+    mode: 2,
+    chain: false,
+    probe: [0, 0, 0],
+  }
+  const snap = captureProjection(camera, { width: 800, height: 600, scale: 40 }, graph[0], 0, info)
+  assert.ok(Math.hypot(...outputs(snap.source).screen) < 1e-12)
+  assert.throws(() => aimAlong(new TestPoint()))
+})
+
+import { splitMap } from '../src/schematic/camera.ts'
+import { experiments as motionExamples } from '../src/motion/experiments.ts'
+
+test('freeze a Jacobi view, twist, move through t = 1 and split again', () => {
+  const source = motionExamples.deform.source
+  const p = new TestPoint(1, 0.8, 0.5)
+  const graph = runProgram(source, 0.75)
+  const info = measure(graph, 'J', p)
+  assert.ok(Math.abs(info.total.length() - 2.042) < 0.001)
+  const camera = {
+    ...aimAlong(info.total),
+    zoom: 1,
+    lockedSize: 0,
+    mode: 0,
+    chain: true,
+    probe: p.toArray(),
+  }
+  const { Q, f } = captureProjection(
+    camera,
+    { width: 800, height: 600, scale: 50 },
+    graph.at(-1),
+    0.75,
+    info,
+  )
+  const one = splitMap(source, 'J', Q, f, 0)
+  const two = splitMap(one.source, 'J', Q, f, 37)
+  assert.notEqual(one.visible, two.visible)
+  for (const t of [0.75, 1, 1.25]) {
+    const data = outputs(two.source, t)
+    data.J.forEach((v, i) => {
+      assert.ok(Math.abs(v - data[two.rebuilt][i]) < 1e-12)
+      assert.ok(Math.abs(data[one.visible][i] - data[two.visible][i]) < 1e-12)
+    })
+    if (t === 1) assert.ok(Math.hypot(...data[two.hidden]) < 1e-12)
+    else assert.notDeepEqual(data[one.a], data[two.a])
+  }
+  const nodes = runProgram(two.source, 0.75)
+  assert.ok(measure(nodes, two.visible, p).total.length() < 1e-12)
+  assert.ok(measure(nodes, two.hidden, p).total.distanceTo(info.total) < 1e-12)
+  assert.ok(measure(nodes, two.visible, new TestPoint(1, 0, 0)).total.length() > 0.01)
+})

@@ -1,3 +1,4 @@
+import { compileFields, isFieldSource } from '../src/tensorscript/fields/calculus.ts'
 import { definitionGraph } from '../src/views/tsr-explorer.ts'
 import { snapshot } from '../src/views/tsr-grid.ts'
 import { calls } from '../src/views/tsr-calls.ts'
@@ -161,6 +162,13 @@ test('all pinned definitions open on a computed target and restore the original 
     source,
     () => {},
     (key) => {
+      if (isFieldSource(source.value)) {
+        const fields = compileFields(source.value)
+        assert.ok(fields.nodes.some((n) => n.name === key))
+        assert.ok(fields.checks.length && fields.checks.every((c) => c.pass))
+        visited.push(key)
+        return
+      }
       const program = compile(source.value)
       if (symbolic(program)) {
         assert.ok(program.nodes.some((n) => n.name === key))
@@ -190,6 +198,9 @@ test('all pinned definitions open on a computed target and restore the original 
     'spacePart',
     'J',
     'left',
+    'F',
+    'omega',
+    'change',
   ])
   restore.onclick()
   assert.equal(source.value, 'unsaved')

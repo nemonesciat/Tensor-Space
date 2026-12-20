@@ -1,5 +1,17 @@
 import { experiments } from '../tensorscript/experiments.ts'
 export const lessons: Record<keyof typeof experiments, [string, string]> = {
+  'field-flow': [
+    'F',
+    'Drag the probe. Choose D and compare the x,x derivative with a centered slope as you reduce h.',
+  ],
+  'field-forms': [
+    'omega',
+    'Compare the three components of beta. Their signed derivatives give 2 − 3 + 1 = 0.',
+  ],
+  'field-metric': [
+    'change',
+    'Choose change to differentiate g along u. Compare the two off-diagonal entries of H.',
+  ],
   'symbolic-jacobi': [
     'J',
     'Follow the twelve signed words. Replace sub with add in bracket to watch the cancellation fail.',
