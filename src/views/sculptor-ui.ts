@@ -275,7 +275,7 @@ export function sculptorUI(
     () => {},
   )
   studioFile.register(
-    'sculptor',
+    'surfaceSculptor',
     () => structuredClone(s),
     (raw) => {
       inspectSurface(raw)
