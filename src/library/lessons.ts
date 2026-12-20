@@ -1,3 +1,4 @@
+import { experiments } from '../motion/experiments.ts'
 import { atlas } from './atlas.ts'
 export type Lesson = {
   id: string
@@ -632,3 +633,6 @@ add(
 
 for (const x of atlas)
   add(x.area + ' · Atlas', x.id, x.name, x.task, x.task, x.answer, { kind: 'bench' })
+
+for (const [id, x] of Object.entries(experiments))
+  add('Timeline', id, x.name, x.question, x.action, x.why, { kind: 'bench' })

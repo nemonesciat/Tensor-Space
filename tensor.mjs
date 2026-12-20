@@ -1,3 +1,4 @@
+import { frames, csv, sample } from './src/motion/track.ts'
 import { transcribe } from './src/schematic/notation.ts'
 import { exportFigure } from './tools/figure.mjs'
 import { readFileSync, statSync } from 'node:fs'
@@ -11,6 +12,7 @@ const [cmd, file, ...args] = process.argv.slice(2)
 const help = `Tensor Space · offline tools
   transcribe EQUATIONS.txt   create an editable project with sample inputs
   figure INPUT.json [--out PREFIX] [--format svg|pdf|tex|json] [--node NAME] [--style mono|color]
+  sweep PROJECT.json      evaluate timeline pins as CSV
   run PROJECT.json [t]   evaluate a schematic or proof
   check PROOF.json       check every recorded branch
   pack FILE...           write a portable catalog to stdout
@@ -24,7 +26,15 @@ function read(path) {
 const json = (path) => JSON.parse(read(path))
 const print = (data) => console.log(JSON.stringify(data, null, 2))
 try {
-  if (cmd === 'transcribe') {
+  if (cmd === 'sweep') {
+    const { timeline, source } = project(json(file))
+    if (!timeline) throw Error('Save a project with a timeline first.')
+    const rows = frames(timeline.keys).map((t) =>
+      sample(t, timeline.pins, (t) => runProgram(source, t)),
+    )
+    console.log(csv(rows, timeline.pins))
+    if (rows.some((r) => r.error)) process.exitCode = 2
+  } else if (cmd === 'transcribe') {
     const { scene, samples } = transcribe(read(file))
     console.error('Sample inputs: ' + samples.join(', '))
     print(scene)

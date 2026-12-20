@@ -1,0 +1,150 @@
+{
+  "format": "tensor-space.figure/1",
+  "mode": "keyframes",
+  "selected": "J",
+  "data": [
+    {
+      "t": 0.75,
+      "extent": 1.5,
+      "ends": [
+        {
+          "x": 1.491725095698675,
+          "y": 0.2634275602443351,
+          "z": 0.1362041523324043
+        },
+        {
+          "x": 1.4616804893386228,
+          "y": 1.7364696611500214,
+          "z": 0.6633186164791163
+        },
+        {
+          "x": 1.2692140614379066,
+          "y": 0.8593792216399514,
+          "z": 1.3491759095383187
+        }
+      ],
+      "matrix": [
+        0.5444609522787603,
+        0.08248363991654134,
+        1.3175323944518262,
+        0.42073549240394814,
+        0.15389861890076978,
+        0.6310496682307751,
+        0.8054760428359262,
+        0.3280623333779906,
+        0.5625
+      ],
+      "cancellations": 0,
+      "values": [
+        1.9263651038280105,
+        3
+      ],
+      "length": 2.0419874179868844
+    },
+    {
+      "t": 1,
+      "extent": 1.5,
+      "ends": [
+        {
+          "x": 1.1862442554067916,
+          "y": -0.33658839392315865,
+          "z": -0.7043465492286469
+        },
+        {
+          "x": 0.42073549240394814,
+          "y": 0.6311032386059223,
+          "z": -1.1780593787310552
+        },
+        {
+          "x": -1.1102230246251565e-16,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "matrix": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1.1102230246251565e-16,
+        0
+      ],
+      "cancellations": 6,
+      "values": [
+        1.1102230246251565e-16,
+        0
+      ],
+      "length": 1.1102230246251565e-16
+    },
+    {
+      "t": 1.25,
+      "extent": 1.6579766975328787,
+      "ends": [
+        {
+          "x": 1.026575025207178,
+          "y": -0.9228166951624566,
+          "z": -1.5378732936256243
+        },
+        {
+          "x": -0.3967594630891007,
+          "y": -0.48876142732218,
+          "z": -3.017346140959498
+        },
+        {
+          "x": -0.7931601700067687,
+          "y": -0.6424166530698012,
+          "z": -1.0095846765565906
+        }
+      ],
+      "matrix": [
+        -0.08664228632716203,
+        -0.47332742895444196,
+        -0.6557118810321063,
+        1.6653345369377348e-16,
+        0.15389861890076978,
+        -1.5310710963808343,
+        -0.4956926361038305,
+        -0.99392755056595,
+        0.5625
+      ],
+      "cancellations": 0,
+      "values": [
+        2.1399478297475505,
+        3
+      ],
+      "length": 1.435640425233438
+    }
+  ],
+  "title": "Deforming the Jacobi identity",
+  "caption": "One camera and scale across all frames. The wireframe shows the image of the unit sphere under the total map. Arrows add the signed contributions at p.",
+  "evidence": "Numerical sweep / 3 keyframes",
+  "width": 936,
+  "height": 555,
+  "options": {
+    "view": "keyframes",
+    "style": "color",
+    "number": 1,
+    "link": ""
+  },
+  "input": {
+    "format": "tensor-space.schematic/1",
+    "source": "def Deform(x:map, y:map) -> result\n  xy = compose(x,y)\n  yx = compose(y,x)\n  scaled = iterate(yx,t,1)\n  result = minus(xy,scaled)\nend\nA = shear(0.5)\nB = rotate(1)\nC = matrix(2,0,2,0,1,-3,2,-1,3)\nbc = Deform(B,C)\nca = Deform(C,A)\nab = Deform(A,B)\nfirst = Deform(A,bc)\nsecond = Deform(B,ca)\nthird = Deform(C,ab)\nboth = plus(first,second)\nJ = plus(both,third)",
+    "t": 0.75,
+    "layout": {},
+    "timeline": {
+      "keys": [
+        0.75,
+        1,
+        1.25
+      ],
+      "pins": [
+        "J.Norm",
+        "J.Rank"
+      ],
+      "focus": "J"
+    }
+  }
+}

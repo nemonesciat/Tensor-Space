@@ -273,7 +273,7 @@ export function probeUI() {
     if (cancellations)
       result.textContent =
         chosen.name +
-        ' = 0 exactly · ' +
+        ' = 0 exactly at this t · ' +
         cancellations +
         ' cancelling pairs · floating-point residual ' +
         fmt(total.length())
@@ -373,10 +373,10 @@ export function probeUI() {
       yaw: ((yaw * 180) / Math.PI) % 360,
       pitch: (pitch * 180) / Math.PI,
     }),
-    draw: (nodes: NodeResult[], n: NodeResult) => {
+    draw: (nodes: NodeResult[], n: NodeResult, at: number) => {
       graph = nodes
       chosen = n
-      cancellations = n.kind === 'map' ? zeroPairs(graph, n.name) : 0
+      cancellations = n.kind === 'map' ? zeroPairs(graph, n.name, at) : 0
       for (const id of ['probeTools', 'probeNote', 'probeControls'])
         $(id).style.display = n.axes ? 'none' : ''
       const eq = $('nodeFormula')

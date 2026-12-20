@@ -1,3 +1,5 @@
+import { motionPrograms } from '../motion/experiments.ts'
+import { track, type Track } from '../motion/track.ts'
 import { iterateMatrix } from '../geometry/iteration.ts'
 import { atlas } from '../library/atlas.ts'
 import { modify, modifiers } from '../geometry/sculpt.ts'
@@ -120,6 +122,7 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  ...motionPrograms,
   growth: 'A = rotate(0.35)\nS = scalar(1+t/2)\nP = iterate(A,S,3)',
   ...Object.fromEntries(atlas.map((x) => [x.id, x.source])),
   sheets: [
@@ -572,7 +575,7 @@ export function reconnect(
 }
 export type Layout = Record<string, [number, number]>
 export function project(raw: unknown) {
-  const a = raw as { format: string; source: string; t: number; layout: Layout }
+  const a = raw as { format: string; source: string; t: number; layout: Layout; timeline?: Track }
   if (
     !a ||
     a.format !== 'tensor-space.schematic/1' ||
@@ -594,5 +597,11 @@ export function project(raw: unknown) {
       throw Error('Invalid node position')
     layout[n.name] = p
   }
-  return { format: a.format, source: a.source, t: a.t, layout }
+  return {
+    format: a.format,
+    source: a.source,
+    t: a.t,
+    layout,
+    ...(a.timeline === undefined ? {} : { timeline: track(a.timeline) }),
+  }
 }

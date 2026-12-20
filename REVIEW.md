@@ -53,3 +53,7 @@ See SCALING.md. Check fixed framing with the growth example and compare the loca
 ## 0.21 · Geometric figures
 
 Review the geometric plates in PUBLICATION.md. The workbench and exports check exact cancellation separately from the numerical residual. Please assess label clarity at different angles and whether the diagrams adequately separate probe evidence from algebraic claims.
+
+## 0.22 · Timeline and invariant inspector
+
+Try TIMELINE.md and the four timeline lessons. Review numerical rank near singular maps, the meaning of sampled transitions, and equal-scale keyframe exports. In the deformed Jacobi lesson, specialisation of iterate(X,t,1) to X is available only at t = 1 for the pointwise check. The proof timeline still expands without any particular parameter value. Please review the interaction between playback, edits and undo.

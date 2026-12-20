@@ -3,6 +3,12 @@
     <strong>Schematic</strong>
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
+      <optgroup label="Timeline">
+        <option value="deform">Deformed Jacobi identity</option>
+        <option value="collapse">Rank collapse</option>
+        <option value="curvatureFlow">Curvature through zero</option>
+        <option value="memoryFlow">ATG · Memory price</option>
+      </optgroup>
       <option value="growth">Repeated scaling</option>
       <option value="sheets">Curvature sheets</option>
       <option value="derivation">Commutator product rule</option>
@@ -34,9 +40,10 @@
     <button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
     <button id="groupNodes">Group · Ctrl+G</button>
     <button id="expandMap">Expand</button>
-    <span class="grow"></span><button id="bothPanes" class="on">Split</button
-    ><button id="graphPane">Diagram</button><button id="plotPane">3D view</button
-    ><button id="toggleDock" class="on">Inspector</button
+    <span class="grow"></span
+    ><button id="motionToggle" aria-controls="motion" aria-expanded="false">Timeline</button
+    ><button id="bothPanes" class="on">Split</button><button id="graphPane">Diagram</button
+    ><button id="plotPane">3D view</button><button id="toggleDock" class="on">Inspector</button
     ><button id="myLibrary">My functions</button>
   </div>
   <div id="benchStatus" role="status"></div>
@@ -75,6 +82,14 @@
         <small>Ctrl + Enter to run</small><span class="grow"></span
         ><button id="discardBench">Revert draft</button>
       </div>
+      <details open id="invariants">
+        <summary>Invariants · click to pin</summary>
+        <div id="properties"></div>
+        <small
+          >Eigenvalues are estimates. Numerical tolerance 10⁻¹⁰ × max(1, largest absolute entry) for
+          rank and symmetry. Signature gives positive / negative / zero counts.</small
+        >
+      </details>
       <div id="nodeInfo"></div>
       <button id="enterMap">Explore in ambient space →</button>
       <details>
@@ -93,6 +108,55 @@
       </details>
     </div>
   </div>
+  <section id="motion" hidden aria-label="Parameter timeline">
+    <div class="benchBar">
+      <button id="motionPlay">▶ Play</button>
+      <button id="motionBack" aria-label="Previous sample">‹</button>
+      <button id="motionNext" aria-label="Next sample">›</button>
+      <output id="motionTime"></output>
+      <input
+        id="motionScrub"
+        class="grow"
+        aria-label="Timeline frame"
+        type="range"
+        min="0"
+        max="48"
+        step="1"
+      />
+      <select id="motionSpeed" aria-label="Playback speed">
+        <option value="4">0.5×</option>
+        <option value="8" selected>1×</option>
+        <option value="16">2×</option>
+      </select>
+      <label><input type="checkbox" id="motionLoop" /> Loop</label>
+      <label title="Pause at a sampled transition"
+        ><input type="checkbox" id="motionHold" /> Hold at change</label
+      ><button
+        id="motionEvent"
+        title="Jump to a sampled change in category, sign or near-zero status"
+      >
+        Next change →
+      </button>
+      <button id="motionCsv">CSV</button>
+    </div>
+    <div class="benchBar">
+      <label
+        >Keys
+        <input
+          id="motionKeys"
+          title="Comma-separated t values in playback order, between −2 and 2"
+          size="15"
+      /></label>
+      <button id="motionApply">Apply</button
+      ><button id="motionAdd" title="Append the current t value">＋ Key</button>
+      <span id="motionStops"></span
+      ><small
+        id="motionNotice"
+        title="Tracks have independent vertical scales. Gold marks category changes, sign changes or entry into and exit from the ±10⁻¹⁰ band. Hover to inspect samples."
+      ></small>
+    </div>
+    <div id="motionLanes"></div>
+  </section>
   <dialog id="makeGroup">
     <h2>Create a compound</h2>
     <p>

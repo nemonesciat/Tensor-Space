@@ -8,6 +8,8 @@ The public entry points are the standalone HTML, tensor.mjs for Node, and deskto
 | src/algebra | Matrix, residue and expression primitives |
 | src/geometry | Projection, curvature, transport and field calculations |
 | src/schematic | Language, evaluation, indexed sheets and measurements |
+| src/motion | Keyframes, sampled property changes, numerical invariants and parameter experiments |
+| src/publication | Shared vector diagrams, 3D projections and keyframe sequences |
 | src/proofs | Symbolic checks, arithmetic witnesses and proof replay |
 | src/library | Catalog data, lesson metadata and reusable examples |
 | src/views | Existing editors, DOM bindings, HTML and CSS fragments |

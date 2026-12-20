@@ -1,3 +1,6 @@
+import { motionUI } from './motion-ui.ts'
+import { experiments } from '../motion/experiments.ts'
+import { track } from '../motion/track.ts'
 import { workshops } from '../workshops/workshops.ts'
 import { atlas } from '../library/atlas.ts'
 import { sheetEditor } from './sheet-ui.ts'
@@ -51,6 +54,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     workshops({
       startPublication,
       camera: paintProbe.snapshot(),
+      timeline: scene.timeline,
       notebook,
       open: (raw) => {
         modal('workshops').close()
@@ -81,6 +85,17 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   const past: Scene[] = [],
     future: Scene[] = []
   let path: string[] = []
+  const motion = motionUI({
+    clean,
+    change: (timeline) => {
+      remember()
+      scene = { ...scene, timeline }
+      input('benchUndo').disabled = false
+      input('benchRedo').disabled = true
+      inspect()
+    },
+    seek: (t, record) => commit({ ...scene, t }, record),
+  })
   const marked = new Set<string>()
   const modal = (id: string) => $(id) as HTMLDialogElement
   for (const close of root.querySelectorAll<HTMLButtonElement>('[data-close]'))
@@ -301,7 +316,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function inspect() {
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
-    paintProbe.draw(nodes, n)
+    paintProbe.draw(nodes, n, scene.t)
+    motion.draw(scene.source, scene.t, n, scene.timeline, !!path.length)
     box.replaceChildren()
     const title = el('strong', n.name + ' · ' + n.kind)
     title.style.color = color[n.kind]
@@ -463,6 +479,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   function select(name: string) {
     selected = name
+    if (!path.length && scene.timeline)
+      scene = { ...scene, timeline: { ...scene.timeline, focus: name } }
     $('expandMap').textContent = 'Expand ' + name
     for (const card of $('benchCards').children) {
       card.classList.remove('traced')
@@ -603,7 +621,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       cards.append(card)
     }
     select(selected)
-    status()
+    const currentDemo = Object.values(experiments).find((d) => d.source === scene.source)
+    if (currentDemo === experiments.deform && scene.t === 1)
+      status(
+        'At t = 1 this is the ordinary commutator. Jacobi is exactly zero. The numerical norm may show roundoff. Open Jacobi identity to see all six cancellations.',
+      )
+    else status(currentDemo?.action)
   }
   function load(key: string) {
     if (!Object.hasOwn(programs, key)) return
@@ -622,15 +645,30 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
                 : key === 'commutator'
                   ? 'difference'
                   : 'M'
-    commit(seed(programs[key as keyof typeof programs]))
+    motion.stop()
+    const demo = Object.hasOwn(experiments, key)
+      ? experiments[key as keyof typeof experiments]
+      : undefined
+    if (demo) selected = demo.focus
+    const base = seed(programs[key as keyof typeof programs])
+    commit(demo ? { ...base, t: demo.keys[0], timeline: track(demo) } : base)
+    if (demo) {
+      motion.open(true)
+      inspect()
+    }
     $('bothPanes').click()
     $('probeFit').click()
     $('sumView').click()
+    if (demo) {
+      if (window.innerWidth <= 1650) $('plotPane').click()
+      $('fixedProbe').click()
+      status(demo.action)
+    }
     if (key === 'growth') {
       $('fixedProbe').click()
       status('Drag t to change the radius by (1 + t/2)³. The dashed circle has unit radius.')
     }
-    graph.scrollTo(key === 'jacobi' ? graph.scrollWidth : 0, 0)
+    graph.scrollTo(key === 'jacobi' || demo ? graph.scrollWidth : 0, 0)
     if (key === 'jacobi')
       status(
         'J is selected. Expand J to see its twelve terms. Double-click any compound title to step inside.',
@@ -683,6 +721,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     sliding = false
   }
   input('benchT').oninput = () => {
+    motion.stop()
     if (!clean() || !commit({ ...scene, t: +input('benchT').value }, !sliding))
       input('benchT').value = String(scene.t)
     else sliding = true
@@ -793,7 +832,16 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     } else {
       const parsed = project(raw)
       path = []
-      if (commit(parsed)) graph.scrollTo(0, 0)
+      if (parsed.timeline) selected = parsed.timeline.focus
+      if (commit(parsed)) {
+        graph.scrollTo(parsed.timeline ? graph.scrollWidth : 0, 0)
+        motion.open(!!parsed.timeline)
+        inspect()
+        if (parsed.timeline) {
+          $('probeFit').click()
+          $('fixedProbe').click()
+        }
+      }
     }
   }
   input('benchFile').onchange = async () => {
@@ -853,6 +901,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   function show(active: boolean) {
+    if (!active) motion.stop()
     root.hidden = !active
     document.body.classList.toggle('schematic', active)
     $('benchTab').classList.toggle('on', active)

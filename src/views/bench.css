@@ -953,3 +953,112 @@ body.schematic #tabs #benchTab.on {
   color: #ffda9d;
   border-color: #866946;
 }
+#motion {
+  background: #0c1826;
+  border-top: 1px solid #32546b;
+  max-height: 36vh;
+  overflow: auto;
+}
+#motion .benchBar {
+  padding: 5px 12px;
+  gap: 6px;
+}
+#motion :is(label, small),
+#invariants small {
+  font: 12px/1.45 system-ui;
+  color: #a7c1d8;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#motion input {
+  accent-color: var(--mint);
+}
+#motionKeys {
+  padding: 5px 8px;
+  background: #081320;
+  color: #def5fd;
+  border: 1px solid #2a465d;
+  border-radius: 5px;
+}
+#motionTime {
+  min-width: 96px;
+  color: #83ecdd;
+  font:
+    13px Consolas,
+    monospace;
+}
+#motionScrub {
+  min-width: 110px;
+}
+#motionStops {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#bench #motion :is(button, select),
+#bench #properties button {
+  font-size: 12px;
+  padding: 5px 8px;
+}
+#bench #motionPlay {
+  color: #07242d;
+  background: var(--mint);
+  min-width: 75px;
+}
+#motionNotice {
+  margin-left: auto;
+}
+#motionLanes {
+  padding: 0 14px 7px;
+}
+#motionLanes > div {
+  display: grid;
+  grid-template-columns: min(44%, 250px) 1fr;
+  gap: 10px;
+  margin-top: 3px;
+}
+#motionLanes > div > div {
+  position: relative;
+  background: #07121f;
+}
+#motionLanes > div > div:after {
+  content: '';
+  position: absolute;
+  left: var(--cursor);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  pointer-events: none;
+}
+#motionLanes canvas {
+  display: block;
+  width: 100%;
+  height: 26px;
+  cursor: crosshair;
+}
+#motionLanes button {
+  font-family: Consolas, monospace;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#motionLanes button.changed {
+  color: #ffdb90;
+  border-color: #db9c45;
+}
+#invariants {
+  padding: 10px 0;
+}
+#properties {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+#properties button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}

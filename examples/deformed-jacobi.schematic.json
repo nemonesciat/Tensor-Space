@@ -1,0 +1,18 @@
+{
+  "format": "tensor-space.schematic/1",
+  "source": "def Deform(x:map, y:map) -> result\n  xy = compose(x,y)\n  yx = compose(y,x)\n  scaled = iterate(yx,t,1)\n  result = minus(xy,scaled)\nend\nA = shear(0.5)\nB = rotate(1)\nC = matrix(2,0,2,0,1,-3,2,-1,3)\nbc = Deform(B,C)\nca = Deform(C,A)\nab = Deform(A,B)\nfirst = Deform(A,bc)\nsecond = Deform(B,ca)\nthird = Deform(C,ab)\nboth = plus(first,second)\nJ = plus(both,third)",
+  "t": 0.75,
+  "layout": {},
+  "timeline": {
+    "keys": [
+      0.75,
+      1,
+      1.25
+    ],
+    "pins": [
+      "J.Norm",
+      "J.Rank"
+    ],
+    "focus": "J"
+  }
+}

@@ -1,5 +1,5 @@
 import { zeroPairs } from '../schematic/compounds.ts'
-import { geometric, dynamics, components } from './geometry.ts'
+import { geometric, dynamics, components, keyframes } from './geometry.ts'
 import jacobi from '../../examples/jacobi.proof.json' with { type: 'json' }
 export { jacobi }
 import sample from '../../examples/aligned-crossed.proof.json' with { type: 'json' }
@@ -136,7 +136,16 @@ export function figure(input: unknown, options: Options = {}) {
   const { style = 'color', number = 1, view = 'auto', link = '' } = options
   if (
     !['color', 'mono'].includes(style) ||
-    !['auto', 'tree', 'indices', 'pairing', 'geometry', 'dynamics', 'components'].includes(view) ||
+    ![
+      'auto',
+      'tree',
+      'indices',
+      'pairing',
+      'geometry',
+      'dynamics',
+      'components',
+      'keyframes',
+    ].includes(view) ||
     !Number.isInteger(number) ||
     number < 1 ||
     number > 9999
@@ -186,7 +195,11 @@ export function figure(input: unknown, options: Options = {}) {
     const scene = proof?.scene ?? project(raw)
     let nodes = runProgram(scene.source, scene.t)
     for (const key of proof?.path ?? []) nodes = nodes.find((a) => a.name === key)!.inner!
-    selected = options.node ?? proof?.c.left ?? nodes.at(-1)!.name
+    selected =
+      options.node ??
+      proof?.c.left ??
+      (view === 'keyframes' ? scene.timeline?.focus : undefined) ??
+      nodes.at(-1)!.name
     const n = nodes.find((a) => a.name === selected)
     if (!n) throw Error('Unknown figure node ' + selected)
     const match =
@@ -202,10 +215,21 @@ export function figure(input: unknown, options: Options = {}) {
         ? 'Symbolic / ' + v.claim + ' / ' + route.cancellations + ' exact cancellations'
         : 'Unfinished proof / ' + v.claim
     }
-    if (['geometry', 'dynamics', 'components'].includes(mode)) {
+    if (mode === 'keyframes') {
+      if (!scene.timeline || proof?.path.length)
+        throw Error('Open Timeline and select a project map first.')
+      ;({ title, caption, equation, data } = keyframes(
+        p,
+        n.name,
+        scene.source,
+        scene.timeline,
+        options,
+      ))
+      evidence = 'Numerical sweep / ' + scene.timeline.keys.length + ' keyframes'
+    } else if (['geometry', 'dynamics', 'components'].includes(mode)) {
       const jac =
         !proof?.path.length && scene.source.trim() === jacobi.scene.source && selected === 'J'
-      const cancellations = mode === 'geometry' ? zeroPairs(nodes, n.name) : 0
+      const cancellations = mode === 'geometry' ? zeroPairs(nodes, n.name, scene.t) : 0
       const exactZero = cancellations > 0
       const result =
         mode === 'geometry'

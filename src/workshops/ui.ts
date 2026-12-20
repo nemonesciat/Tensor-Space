@@ -1,6 +1,7 @@
 import type { NodeResult } from '../schematic/schematic.ts'
 export type Session = {
   open: (record: { format: string; source?: string }) => void
+  timeline?: import('../motion/track.ts').Track
   camera?: { probe: number[]; yaw: number; pitch: number }
   startPublication?: boolean
   notebook?: string

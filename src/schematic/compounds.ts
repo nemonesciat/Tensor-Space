@@ -70,7 +70,7 @@ type Term = { sign: number; word: string[] }
 type Algebra = { text: string; terms: Term[] }
 // Preserve multiplication order. Only associative multiplication, addition
 // and subtraction are expanded. Everything else is an opaque map symbol.
-export function expand(graph: NodeResult[], name: string) {
+export function expand(graph: NodeResult[], name: string, at?: number) {
   let remaining = 1500
   function evaluate(
     nodes: NodeResult[],
@@ -88,6 +88,8 @@ export function expand(graph: NodeResult[], name: string) {
       n.inner.filter((v) => v.op === 'input').forEach((p, i) => scope.set(p.name, () => arg(i)))
       return evaluate(n.inner, n.output!, scope, prefix + key + '.')
     }
+    // Pointwise specialization only. Proof timelines omit at and stay universal.
+    if (at === 1 && n.op === 'iterate' && n.args[1] === 't' && n.args[2] === '1') return arg(0)
     if (!['compose', 'plus', 'minus'].includes(n.op)) {
       const atom = prefix + key
       return { text: atom, terms: [{ sign: 1, word: [atom] }] }
@@ -122,9 +124,9 @@ export function expand(graph: NodeResult[], name: string) {
 }
 
 // A small numerical result alone cannot certify a zero map.
-export function zeroPairs(graph: NodeResult[], name: string) {
+export function zeroPairs(graph: NodeResult[], name: string, at?: number) {
   try {
-    const { pairs, remaining } = expand(graph, name)
+    const { pairs, remaining } = expand(graph, name, at)
     return remaining.length ? 0 : pairs.length
   } catch {
     return 0

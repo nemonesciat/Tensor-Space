@@ -1,3 +1,7 @@
+import { zeroPairs } from '../schematic/compounds.ts'
+import { experiments } from '../motion/experiments.ts'
+import { runProgram } from '../schematic/schematic.ts'
+import { readings, type Track } from '../motion/track.ts'
 import { Vector3 as V } from 'three'
 import { measure, frame, action } from '../schematic/probe.ts'
 import { iterateMatrix } from '../geometry/iteration.ts'
@@ -429,5 +433,104 @@ export function components(p: Plate, n: NodeResult, nodes: NodeResult[]) {
         : 'Original entries above, weighted contributions below. Darker cells have larger magnitude. Read signs from the numbers. Values are rounded after evaluation.',
     equation: 452,
     data: { contributions: maps, output: n.value },
+  }
+}
+
+export function keyframes(p: Plate, name: string, source: string, tr: Track, options: Options) {
+  const point = options.probe ?? [1, 0.8, 0.5]
+  if (
+    !Array.isArray(point) ||
+    point.length !== 3 ||
+    !point.every((x) => Number.isFinite(x) && Math.abs(x) <= 1000)
+  )
+    throw Error('Use three finite probe coordinates in [-1000,1000].')
+  const cam = camera(options)
+  const frames = tr.keys.map((t) => {
+    const graph = runProgram(source, t)
+    const n = graph.find((a) => a.name === name)
+    if (n?.kind !== 'map') throw Error('Select a linear map to export a keyframe sequence.')
+    const { terms, total } = measure(graph, name, new V(...point))
+    const end = new V()
+    const ends = terms.map((a) => end.add(a.v).clone())
+    magnitude(n.value)
+    const axes = seq(3).map((i) => cam.project(action(n.value, new V().setComponent(i, 1))))
+    const extent = Math.max(
+      1.5,
+      ...[0, 1].map((i) => Math.hypot(...axes.map((a) => a[i]))),
+      ...ends.flatMap((v) => cam.project(v).map(Math.abs)),
+    )
+    return {
+      t,
+      extent,
+      ends,
+      matrix: n.value,
+      cancellations: zeroPairs(graph, name, t),
+      values: readings(graph, tr.pins),
+      length: total.length(),
+    }
+  })
+  const scale = 108 / Math.max(...frames.map((f) => f.extent))
+  const columns = frames.length < 5 ? frames.length : Math.ceil(frames.length / 2)
+  const rowHeight = 340 + tr.pins.length * 21
+  p.w = columns * 312
+  const colors = p.a === '191919' ? [p.ink, p.muted] : [p.a, p.b, '7545AE', '007557']
+  frames.forEach((f, i) => {
+    const left = (i % columns) * 312,
+      top = 58 + Math.floor(i / columns) * rowHeight,
+      x = left + 156
+    if (i % columns)
+      p.line(
+        'M ' + left + ' ' + top + ' L ' + left + ' ' + (top + rowHeight - 5),
+        tint(p.muted, 0.25),
+        0.8,
+      )
+    p.label(x, top + 25, 't = ' + f.t, 19, p.ink, 'italic', 280)
+    const project = cam.at(x, top + 153, scale)
+    basis(p, project)
+    mesh(p, f.matrix, project, p.a, true)
+    let prev = project(new V())
+    f.ends.forEach((v, j) => {
+      arrow(p, prev, project(v), colors[j % colors.length], 2.8)
+      prev = project(v)
+    })
+    disk(p, ...project(new V()), 3, p.ink)
+    p.label(
+      x,
+      top + 292,
+      f.cancellations ? name + ' = 0 exactly at this t' : '|' + name + ' p| = ' + fmt(f.length),
+      16,
+      p.a,
+      'roman',
+      278,
+    )
+    f.values.forEach((v, j) =>
+      p.label(
+        x,
+        top + 320 + j * 21,
+        (f.cancellations && tr.pins[j] === name + '.Norm' ? 'Norm roundoff' : tr.pins[j]) +
+          '   ' +
+          (v === undefined
+            ? 'unavailable'
+            : typeof v === 'number'
+              ? fmt(v)
+              : v.replaceAll('±', '+/-')),
+        14,
+        p.ink,
+        'sans',
+        280,
+      ),
+    )
+  })
+  const equation = 70 + Math.ceil(frames.length / columns) * rowHeight
+  p.label(p.w / 2, equation, 'p = (' + point.map(fmt).join(', ') + ')', 17, p.ink, 'roman')
+  return {
+    title:
+      source === experiments.deform.source && name === 'J'
+        ? 'Deforming the Jacobi identity'
+        : 'Parameter sweep of ' + name,
+    equation,
+    caption:
+      'One camera and scale across all frames. The wireframe shows the image of the unit sphere under the total map. Arrows add the signed contributions at p.',
+    data: frames,
   }
 }

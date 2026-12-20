@@ -1,3 +1,5 @@
+import { experiments } from '../motion/experiments.ts'
+import { track } from '../motion/track.ts'
 import { programs, runProgram } from '../schematic/schematic.ts'
 import { scripts, prove } from '../proofs/statements.ts'
 import { atlas } from './atlas.ts'
@@ -10,7 +12,18 @@ export function collection() {
   const entries = [
     ...Object.entries(programs).map(([id, source]) => ({
       id: id + '.schematic.json',
-      record: { format: 'tensor-space.schematic/1', source, t: 0.5, layout: {} },
+      record: {
+        format: 'tensor-space.schematic/1',
+        source,
+        t: 0.5,
+        layout: {},
+        ...(Object.hasOwn(experiments, id)
+          ? {
+              t: experiments[id as keyof typeof experiments].keys[0],
+              timeline: track(experiments[id as keyof typeof experiments]),
+            }
+          : {}),
+      },
     })),
     ...Object.entries(scripts).map(([name, source]) => ({
       id: name + '.lemmas.json',

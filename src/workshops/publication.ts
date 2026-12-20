@@ -11,7 +11,7 @@ export function preview(host: HTMLElement, svg: string) {
 export const publication: Tool = (box, s) => {
   const project = { format: 'tensor-space.schematic/1', source: s.source, t: s.t, layout: {} }
   const inputs: unknown[] = [
-    project,
+    { ...project, timeline: s.timeline },
     sample,
     { ...project, source: programs.indexed },
     jacobi,
@@ -36,7 +36,7 @@ export const publication: Tool = (box, s) => {
   const node = choose([], draw),
     style = choose(['color', 'mono'], draw),
     view = choose(
-      ['auto', 'geometry', 'dynamics', 'components', 'tree', 'indices', 'pairing'],
+      ['auto', 'keyframes', 'geometry', 'dynamics', 'components', 'tree', 'indices', 'pairing'],
       draw,
     )
   const controls = el('div')
@@ -91,15 +91,17 @@ export const publication: Tool = (box, s) => {
     node.hidden = !choices.length
     const idx = menu.selectedIndex
     view.value =
-      idx === 0 && s.node.kind === 'map'
-        ? 'geometry'
-        : idx === 3 || idx === 4
+      idx === 0 && s.timeline && s.node.kind === 'map'
+        ? 'keyframes'
+        : idx === 0 && s.node.kind === 'map'
           ? 'geometry'
-          : idx === 5
-            ? 'dynamics'
-            : idx === 6
-              ? 'components'
-              : 'auto'
+          : idx === 3 || idx === 4
+            ? 'geometry'
+            : idx === 5
+              ? 'dynamics'
+              : idx === 6
+                ? 'components'
+                : 'auto'
     if (idx === 6) {
       node.add(new Option('out', 'out'))
       node.value = 'out'
@@ -112,8 +114,8 @@ export const publication: Tool = (box, s) => {
     draw()
   }
   function draw() {
-    controls.hidden = !['geometry', 'dynamics'].includes(view.value)
-    probe.hidden = view.value !== 'geometry'
+    controls.hidden = !['keyframes', 'geometry', 'dynamics'].includes(view.value)
+    probe.hidden = !['geometry', 'keyframes'].includes(view.value)
     ;(probe.previousElementSibling as HTMLElement).hidden = probe.hidden
     sheet.replaceChildren()
     actions.replaceChildren()
