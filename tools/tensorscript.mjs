@@ -10,6 +10,7 @@ const files = [
   'language/generics.ts',
   'sweep.ts',
   'symbolic.ts',
+  'dissection.ts',
   'fields/calculus.ts',
   'fields/polynomial.ts',
   'language/products.ts',
@@ -67,6 +68,7 @@ if (action === '--update' && root) {
       'field-flow',
       'field-forms',
       'field-metric',
+      'dissect',
     ].map((id) => [id, normalize(git('show', commit + ':examples/' + id + '.tsr'))]),
   )
   const bundled =

@@ -1,3 +1,4 @@
+import { dissect } from './dissect-ui.ts'
 import { splitMap } from '../schematic/camera.ts'
 import { matrixEditor } from './matrix-editor.ts'
 import { boundsUI } from './bounds-ui.ts'
@@ -427,7 +428,22 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (n.axes && !path.length) {
       const open = el('button', n.sheet ? 'Edit sheets' : 'Inspect sheets', 'on')
       open.onclick = () => openSheet(n)
-      box.append(open)
+      const cut = el('button', 'Dissect…', 'on')
+      cut.onclick = () => {
+        motion.stop()
+        if (!clean()) return
+        const original = scene.source
+        dissect(n, original, scene.t, paintProbe.normal(), (code, key) => {
+          if (scene.source !== original || !clean()) return 'Project changed. Reopen Dissect.'
+          if (!change(code)) return $('benchStatus').textContent!
+          select(key)
+          const pos = positions.get(key)!
+          graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+          status('Remainder selected. Inspect Line and Sum, split again or Undo.')
+          return ''
+        })
+      }
+      box.append(open, cut)
     }
     for (const [i, kind] of n.inputs.entries()) {
       const row = el('label', 'Input ' + (i + 1) + ' · ' + kind),
@@ -720,7 +736,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     selected =
       key === 'riemann'
         ? 'T'
-        : key === 'sheets'
+        : key === 'sheets' || key === 'dissection'
           ? 'R'
           : key === 'derivation'
             ? 'lhs'
@@ -750,6 +766,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('fixedProbe').click()
       status(demo.action)
     }
+    if (key === 'dissection')
+      status(
+        'Choose Dissect… on R. Save the integer example or select a principal line to explore.',
+      )
+    if (key === 'observer')
+      status('Move t to boost along x. Select Weyl, RicciPart or M. The last coordinate is time.')
     if (key === 'growth') {
       $('fixedProbe').click()
       status('Drag t to change the radius by (1 + t/2)³. The dashed circle has unit radius.')

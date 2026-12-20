@@ -623,6 +623,26 @@ add(
 
 add(
   'Workbench',
+  'observer',
+  'Moving observer · curvature',
+  'How does a moving observer split a tidal map?',
+  'Choose Common origin. Move t to boost along x with speed tanh(t). Compare Full, Weyl and RicciPart. Check WeylTrace.',
+  'The electric part is R(eᵢ,u,eⱼ,u) in a boosted orthonormal frame with time last. The Weyl contribution is trace-free. Relative acceleration has the opposite sign. This is a local algebraic model.',
+  { kind: 'bench' },
+)
+
+add(
+  'Workbench',
+  'dissection',
+  'Dissect a tensor',
+  'What remains when we remove one direction from a single slot?',
+  'Select R and choose Dissect. Hover over a cell, try the leading principal line and insert the split. Dissect the remainder on a different slot.',
+  'Each column of the selected unfolding splits orthogonally. Along and remainder reconstruct the input. Save exact .tsr before turning the initial integer direction to check all components in TensorScript.',
+  { kind: 'bench' },
+)
+
+add(
+  'Workbench',
   'sheets',
   'Curvature sheets',
   'How do 81 components contract to nine?',

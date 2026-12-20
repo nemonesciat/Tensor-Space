@@ -412,6 +412,7 @@ export function probeUI(pause: () => void, split: SplitView) {
   }
   new ResizeObserver(paint).observe(canvas)
   return {
+    normal: () => frame(yaw,pitch).front.toArray(),
     snapshot: () => ({
       probe: point.toArray(),
       yaw: ((yaw * 180) / Math.PI) % 360,

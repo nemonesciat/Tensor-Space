@@ -1566,3 +1566,85 @@ test('freeze a Jacobi view, twist, move through t = 1 and split again', () => {
   assert.ok(measure(nodes, two.hidden, p).total.distanceTo(info.total) < 1e-12)
   assert.ok(measure(nodes, two.visible, new TestPoint(1, 0, 0)).total.length() > 0.01)
 })
+
+import { splitSlot, slotSource, modes, unfolding } from '../src/schematic/dissect.ts'
+import { dissectionSource } from '../src/tensorscript/dissection.ts'
+import { compile as compileSplit, evaluate as evaluateSplit } from '../src/tensorscript/core.ts'
+
+test('slot projection agrees with exact TensorScript numerators in a non-leading slot', () => {
+  const graph = runProgram(programs.dissection, 0.5)
+  const [r, a, b, sum] = graph
+  const script = dissectionSource(r.axes.sizes, r.value, 2, [1, 2, -1])
+  const result = evaluateSplit(compileSplit(script))
+  assert.ok(result.checks.every(Boolean))
+  for (const [i, x] of r.value.entries()) {
+    assert.ok(Math.abs(a.value[i] * 6 - Number(result.values.Along[i])) < 1e-12)
+    assert.ok(Math.abs(b.value[i] * 6 - Number(result.values.Across[i])) < 1e-12)
+    assert.ok(Math.abs(sum.value[i] - x) < 1e-12)
+  }
+})
+test('Euclidean slot projection commutes on distinct indices and annihilates its remainder', () => {
+  const shape = { labels: [...'ijklmnpq'], sizes: [2, 3, 1, 2, 4, 2, 1, 2] }
+  const v = Array.from({ length: 192 }, (_, i) => Math.sin(i))
+  const a = (x) => splitSlot(shape, x, 2, [1, 4, -1])
+  const b = (x) => splitSlot(shape, x, 8, [2, -1])
+  const left = a(b(v).along).along,
+    right = b(a(v).along).along
+  assert.ok(left.every((x, i) => Math.abs(x - right[i]) < 1e-12))
+  assert.ok(Math.hypot(...a(a(v).across).along) < 1e-12)
+  assert.ok(Math.abs(a(v).along.reduce((s, x, i) => s + x * a(v).across[i], 0)) < 1e-11)
+  for (let k = 1; k <= 8; k++) {
+    const { n, columns, at } = unfolding(shape, k)
+    assert.equal(new Set(v.map((_, i) => at(i % n, Math.floor(i / n)))).size, n * columns)
+    const lines = modes(shape, v, k)
+    assert.ok(Math.abs(lines.reduce((s, x) => s + x.share, 0) - 1) < 1e-10)
+    for (const { direction, share } of lines)
+      assert.ok(
+        Math.abs(
+          (Math.hypot(...splitSlot(shape, v, k, direction).along) / Math.hypot(...v)) ** 2 - share,
+        ) < 1e-10,
+      )
+  }
+})
+test('principal split stays live with a fixed direction and survives successive splits', () => {
+  const source = 'M = sheet(i:12,j:3; i*(j+t))'
+  const [m] = runProgram(source, 0.5)
+  const lines = modes(m.axes, m.value, 1)
+  assert.ok(lines[0].share > 0.999999)
+  const first = slotSource(source, 'M', 1, lines[0].direction)
+  const next = slotSource(first.source, first.rest, 2, [1, 1e-15, 1])
+  for (const t of [-1, 0, 1]) {
+    const values = outputs(next.source, t)
+    assert.ok(Math.hypot(...values[first.rest]) < 1e-10)
+    assert.ok(values.M.every((x, i) => Math.abs(x - values[first.sum][i]) < 1e-12))
+  }
+  for (const bad of [
+    'alongSlot(M,0,1)',
+    'alongSlot(M,2,0,0,0)',
+    'acrossSlot(M,2,1,1)',
+    'alongSlot(M,1.2,1)',
+  ])
+    assert.throws(() => outputs(source + '\nX = ' + bad))
+  assert.throws(() => outputs(source + '\nN = sheet(i:3,j:12; 1)\nX = joinSheets(M,N)'))
+})
+
+import { observerFrame } from '../src/geometry/observer.ts'
+test('the moving observer has a Lorentz orthonormal frame and trace-free Weyl tides', () => {
+  const dot = (a, b) => a.reduce((sum, x, i) => sum + (i === 3 ? -1 : 1) * x * b[i], 0)
+  const { space, time } = observerFrame([0.2, -0.6, 1])
+  const rows = [...space, time]
+  rows.forEach((a, i) =>
+    rows.forEach((b, j) =>
+      assert.ok(Math.abs(dot(a, b) - (i === j ? (i === 3 ? -1 : 1) : 0)) < 1e-12),
+    ),
+  )
+  for (const t of [-2, 0, 0.75, 2]) {
+    const { Full, WeylTrace, M } = outputs(programs.observer, t)
+    assert.ok(Math.abs(WeylTrace[0]) < 1e-10)
+    assert.ok(Math.abs(Full[0] - 2) < 1e-10)
+    assert.ok(Math.abs(Full[4] - Math.cosh(t) ** 2) < 1e-10)
+    assert.ok(Full.every((x, i) => Math.abs(M[i] - x) < 1e-10))
+  }
+  assert.throws(() => observerFrame([7, 0, 0]))
+  assert.throws(() => outputs(programs.observer.replace('tides(R', 'tides(Seed')))
+})

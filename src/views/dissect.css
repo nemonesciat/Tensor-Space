@@ -1,0 +1,84 @@
+#bench #dissection {
+  width: min(1020px, 96vw);
+  padding: 20px;
+  background: #101d2d;
+  color: #d9e8f8;
+  border: 1px solid #405973;
+  border-radius: 14px;
+}
+#dissection::backdrop {
+  background: #020711ac;
+}
+#dissection strong,
+#dissection output {
+  font:
+    600 15px Consolas,
+    monospace;
+  color: #75e7d3;
+}
+#dissection .controls,
+#dissection .modes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#dissection .controls {
+  margin: 12px 0;
+}
+#dissection .direction {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 8px;
+}
+#bench #dissection label {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: center;
+  padding: 8px;
+  background: #0a1421;
+}
+#bench #dissection input {
+  min-width: 0;
+  width: 100%;
+}
+#dissection input[type='range'] {
+  grid-column: span 2;
+}
+#dissection .panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+#dissection section {
+  background: #081321;
+  padding: 10px;
+  border-radius: 8px;
+}
+#dissection .tiles {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+#bench #dissection .tiles button {
+  border: 1px solid #7398ab35;
+  min-width: 0;
+  min-height: 14px;
+  aspect-ratio: 1;
+  max-height: 32px;
+  padding: 0;
+  width: 100%;
+  border-radius: 2px;
+}
+#dissection .chosen {
+  outline: 2px solid white;
+  z-index: 1;
+}
+#dissection [role='status'] {
+  color: #ffbc78;
+}
+#dissection small,
+#dissection .hint {
+  color: #a2bed4;
+}

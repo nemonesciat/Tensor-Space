@@ -250,6 +250,24 @@
       }
     },
     {
+      "id": "observer.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Seed = sheet(i:4,j:4,k:4,l:4; 0; 1,4,1,4=8; 2,4,2,4=4)\nA = skew12(Seed)\nB = skew34(A)\nC = exchange(B)\nR = bianchi(C)\nW = weylL(R)\nFull = tides(R,t,0,0)\nWeyl = tides(W,t,0,0)\nRicciPart = minus(Full,Weyl)\nM = plus(Weyl,RicciPart)\nWeylTrace = trace(Weyl)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
+      "id": "dissection.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "R = sheet(i:2,j:3,k:2; 6*(i-1)+2*(j-1)+k-6)\nLine = alongSlot(R,2,1,2,-1)\nRest = acrossSlot(R,2,1,2,-1)\nWhole = joinSheets(Line,Rest)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
       "id": "sheets.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

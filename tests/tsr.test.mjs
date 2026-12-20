@@ -201,6 +201,7 @@ test('all pinned definitions open on a computed target and restore the original 
     'F',
     'omega',
     'change',
+    'Along',
   ])
   restore.onclick()
   assert.equal(source.value, 'unsaved')

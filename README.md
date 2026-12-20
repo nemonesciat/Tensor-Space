@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.43 · [Dissect a tensor](https://nemonesciat.github.io/Tensor-Space/#dissection)** · Select R → Dissect… in the Inspector. Compare principal lines and split the remainder. Try [Moving observer](https://nemonesciat.github.io/Tensor-Space/#observer) next. [Guide](DISSECTION.md) · [Joint roadmap](ROADMAP.md)
+
 [Open Tensor Space](https://nemonesciat.github.io/Tensor-Space/) · [Browse lessons](https://nemonesciat.github.io/Tensor-Space/lessons.html) · [Try Jacobi](https://nemonesciat.github.io/Tensor-Space/#jacobi)
 
 **Workbench → 3D view → Projection…** · In Deformed Jacobi at t = 0.75, select J, choose Align with gap and reopen Projection. Compare projected length with 3D length. Try Insert split and turn the scene. AlongU and AlongV sum to Visible. Hidden adds the missing depth to recover the map in Rebuilt. Twist changes the two axes inside the plane. All three pieces follow the original map as t changes. Save JSON captures the camera and probe, and Restore view keeps the active graph and time. LaTeX and Workbench export a numerical snapshot before any in-plane twist. The split is for 3 × 3 maps in Euclidean coordinates. For a unit normal f, the visible projector is I − ffᵀ. Closure at a single projected probe does not establish a matrix identity.
@@ -118,7 +120,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.42 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.43 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

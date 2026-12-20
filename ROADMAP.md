@@ -1,5 +1,33 @@
 # Tensor Space development plan
 
+## Joint roadmap from 0.43
+
+The aim is a mathematical workbench where a reader can turn an observation into an executable question, trace the reasoning and share enough information for someone else to reproduce it. Tensor Space owns interaction, diagrams and experiments. [TensorScript](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) owns reusable mathematics, semantics and evidence. Each stage below has an experiment that should work before we move on. The order expresses dependencies, not release dates.
+
+**Available in 0.43** · [Slot dissection and moving observers](DISSECTION.md). A sheet split creates three live nodes. TensorScript 0.11.1 checks suitable integer snapshots. The curvature lesson separately measures an algebraic tensor in a boosted frame.
+
+| Order | Research question | What to build and how to test it |
+| --- | --- | --- |
+| 1 | What survives a sequence of projections? | A branching dissection history with named frames, bypass, reorder, residual plots and saved comparisons. Exchange distinct slots, then find two noncommuting cuts on one slot. |
+| 2 | How many directions matter? | Singular spectra, subspaces, truncated reconstructions and multilinear ranks. Compare discarded squared norm with measured error. Mark nonunique frames at degeneracy. |
+| 3 | Which transformations are legitimate? | Carry space, dual, variance, metric, units and orientation from TensorScript into sheets. Raise then lower a slot and reject a degenerate inverse or a null line without a complement. |
+| 4 | What changes when coordinates change? | TensorScript 0.12 charts, domains, Jacobians, pushforwards and pullbacks. Compare a field in Cartesian and polar coordinates on an overlap. Flag the singular origin. |
+| 5 | How does a field move? | Link integral curves, flows, Lie brackets, contractions, wedge products, exterior derivatives and Hodge duals. Replay Cartan’s formula and expose orientation assumptions. |
+| 6 | What does a curved space do to transport? | Metric connections, Christoffel coefficients, torsion, covariant derivatives, geodesics and holonomy. Compare a loop on a sphere with a flat chart. |
+| 7 | What does an observer miss? | Link boosted Weyl electric and magnetic parts, Ricci focusing, null screens and congruence evolution. Reconstruct Weyl from a paired measurement and compare observers. |
+| 8 | What belongs to a choice of frame? | Gauge connections, curvature, sections and transport. Compare two local gauges on an overlap and track invariant observables. |
+| 9 | Can two constructions be the same? | Typed morphisms, functors and naturality diagrams. Evaluate both paths, retain missing hypotheses, and display a counterexample when possible. |
+| 10 | What does observation cost? | ATG fixtures, exact fractions, valuations, adaptive profile elimination and memory examples. Distinguish measured answers, deductions and unresolved cells. Replay an independent checker. |
+| 11 | Can a picture carry a proof? | Branching rewrites, theorem assumptions, Lean declaration links and verified replay. Change one premise and invalidate only dependent panels. Distinguish examples, coefficient checks and quantified theorems. |
+| 12 | Can others extend the mathematics? | Versioned packages, offline registry, plugin interfaces and reproducible imports. Round-trip a shared theorem and reject a modified dependency. |
+| 13 | Can a reader reproduce a paper figure? | Multi-panel vector exports, cameras, explicit axes, vector and norm labels, exact values and per-panel provenance. Rebuild from the public data and a pinned revision. |
+| 14 | Can the environment scale? | Desktop workspaces, floating views, keyboard workflows, large sparse sheets, incremental execution and profiling. Compare acceleration against a reference evaluator and preserve old projects. |
+
+Alongside these stages, grow the example library with elasticity, stress and strain, Maxwell fields, Hamiltonian mechanics, quantum operators, continuum dynamics and arithmetic geometry. Support reviewed import of index notation, diagrams and photographs with explicit ambiguity markers. Publish a stable grammar, interchange schema, conformance suite and migration examples before 1.0.
+
+## Earlier design notes
+
+
 The 0.9 workbench connects diagrams, equations and a movable 3D probe. Its first nine indexed expressions compile to typed schematic operations. The 0.10 proof studio adds symbolic map comparisons, a timeline and replayable cancellation branches. Saving camera and probe state alongside a proof remains open.
 
 **Working example** · Open [Tensor Space.html](<Tensor Space.html>) offline, choose **Proofs** and select the amber pair. The [book companion](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/tree/main/companions/visual-proofs) includes a written proof and a separate replay checker.

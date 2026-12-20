@@ -80,17 +80,19 @@ export function torus(a: M, u: number, v: number) {
 }
 // Symmetric Jacobi rotations. Columns of frame are the principal directions.
 export function principal(g: M) {
+  const identity: M = g.map((row, i) => row.map((_, j) => Number(i === j)))
+  const pairs = g.flatMap((_, i) =>
+    Array.from({ length: g.length - i - 1 }, (_, k) => [i, i + k + 1]),
+  )
   let a = g,
-    frame = I
-  for (let n = 0; n < 40; n++) {
-    const [i, j] = [
-      [0, 1],
-      [0, 2],
-      [1, 2],
-    ].sort(([i, j], [k, l]) => Math.abs(a[k][l]) - Math.abs(a[i][j]))[0]
+    frame = identity
+  for (let n = 0; pairs.length && n < Math.max(40, 8 * g.length * g.length); n++) {
+    const [i, j] = pairs.reduce((best, p) =>
+      Math.abs(a[p[0]][p[1]]) > Math.abs(a[best[0]][best[1]]) ? p : best,
+    )
     if (Math.abs(a[i][j]) <= Math.max(...a.flat().map(Math.abs)) * 1e-13) break
     const t = 0.5 * Math.atan2(2 * a[i][j], a[i][i] - a[j][j])
-    const R = I.map((r) => r.slice())
+    const R = identity.map((r) => r.slice())
     R[i][i] = R[j][j] = Math.cos(t)
     R[i][j] = -Math.sin(t)
     R[j][i] = Math.sin(t)

@@ -1,3 +1,5 @@
+import { observerTides } from '../geometry/observer.ts'
+import { splitSlot } from './dissect.ts'
 import { motionPrograms } from '../motion/experiments.ts'
 import { track, type Track } from '../motion/track.ts'
 import { iterateMatrix } from '../geometry/iteration.ts'
@@ -13,7 +15,17 @@ import {
   plane,
   count,
 } from './sheets.ts'
-const sheetOps = [...Object.keys(modifiers), 'sheet', 'entry', 'plane', 'traceAxes']
+const sheetOps = [
+  'tides',
+  'alongSlot',
+  'acrossSlot',
+  'joinSheets',
+  ...Object.keys(modifiers),
+  'sheet',
+  'entry',
+  'plane',
+  'traceAxes',
+]
 import { indexForm, indexSource, type IndexForm } from './indices.ts'
 import { expression } from '../algebra/model.ts'
 import { apply, product, determinant, transpose, inverse } from '../algebra/spaces.ts'
@@ -134,6 +146,25 @@ export const programs = {
   ...motionPrograms,
   growth: 'A = rotate(0.35)\nS = scalar(1+t/2)\nP = iterate(A,S,3)',
   ...Object.fromEntries(atlas.map((x) => [x.id, x.source])),
+  observer: [
+    'Seed = sheet(i:4,j:4,k:4,l:4; 0; 1,4,1,4=8; 2,4,2,4=4)',
+    'A = skew12(Seed)',
+    'B = skew34(A)',
+    'C = exchange(B)',
+    'R = bianchi(C)',
+    'W = weylL(R)',
+    'Full = tides(R,t,0,0)',
+    'Weyl = tides(W,t,0,0)',
+    'RicciPart = minus(Full,Weyl)',
+    'M = plus(Weyl,RicciPart)',
+    'WeylTrace = trace(Weyl)',
+  ].join('\n'),
+  dissection: [
+    'R = sheet(i:2,j:3,k:2; 6*(i-1)+2*(j-1)+k-6)',
+    'Line = alongSlot(R,2,1,2,-1)',
+    'Rest = acrossSlot(R,2,1,2,-1)',
+    'Whole = joinSheets(Line,Rest)',
+  ].join('\n'),
   sheets: [
     'K = scalar(t)',
     'R = sheet(i:3,j:3,k:3,l:3; K*(max(0,1-abs(i-k))*max(0,1-abs(j-l))-max(0,1-abs(i-l))*max(0,1-abs(j-k))))',
@@ -420,10 +451,47 @@ export function runProgram(source: string, t: number): NodeResult[] {
           args = []
         } else if (call && sheetOps.includes(call[1])) {
           key = call[1]
-          if (Object.hasOwn(modifiers, key)) {
+          if (key === 'tides') {
+            args = split(call[2])
+            const shape = ref(args[0], 'tensor').axes!
+            spec = op(
+              'map',
+              ['tensor', ...numbers(3)],
+              'R(eᵢ,u,eⱼ,u) · +++− · last axis time. Inputs are rapidity components.',
+              (r, ...u) => observerTides(shape, r, u.flat()),
+            )
+          } else if (Object.hasOwn(modifiers, key)) {
             args = split(call[2])
             axes = ref(args[0], 'tensor').axes!
             spec = op('tensor', ['tensor'], modifiers[key], (v) => modify(axes!, v, key))
+          } else if (key === 'alongSlot' || key === 'acrossSlot' || key === 'joinSheets') {
+            args = split(call[2])
+            axes = ref(args[0], 'tensor').axes!
+            if ((sheetBudget -= count(axes)) < 0)
+              throw Error('Too many sheet components in this project.')
+            if (key === 'joinSheets') {
+              const other = ref(args[1], 'tensor').axes!
+              if (
+                String(axes.labels) !== String(other.labels) ||
+                String(axes.sizes) !== String(other.sizes)
+              )
+                throw Error('Match sheet labels, order and dimensions before adding.')
+              spec = op('tensor', ['tensor', 'tensor'], 'Add corresponding components.', (a, b) =>
+                a.map((x, i) => x + b[i]),
+              )
+            } else {
+              if (args.length < 3 || args.length > 14)
+                throw Error('Give a sheet, slot and direction.')
+              spec = op(
+                'tensor',
+                ['tensor', ...numbers(args.length - 1)],
+                'Euclidean projection along a line or onto its orthogonal complement.',
+                (a, [slot], ...u) => {
+                  const parts = splitSlot(axes!, a, slot, u.flat())
+                  return key === 'alongSlot' ? parts.along : parts.across
+                },
+              )
+            }
           } else if (key === 'sheet') {
             sheet = parseSheet(call[2])
             axes = sheet

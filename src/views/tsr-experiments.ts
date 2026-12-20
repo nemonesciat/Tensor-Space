@@ -1,5 +1,9 @@
 import { experiments } from '../tensorscript/experiments.ts'
 export const lessons: Record<keyof typeof experiments, [string, string]> = {
+  dissect: [
+    'Along',
+    'Slot 2 along (1,2,−1). Divide Along and Across by d = 6. Compare Total with Scaled, then inspect Mixed.',
+  ],
   'field-flow': [
     'F',
     'Drag the probe. Choose D and compare the x,x derivative with a centered slope as you reduce h.',
