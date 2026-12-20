@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.72 · [3D schematic](https://nemonesciat.github.io/Tensor-Space/board-072.html#spatialBoard)** · Edit a network while keeping its geometric preview open. [Board controls and shortcuts](SCHEMATIC-BOARD.md)
+
 **0.71 · [Self-organizing geometry](https://nemonesciat.github.io/Tensor-Space/shared-071.html#sharedGeometry)** · Follow two or three tensors through one evolving metric. [Workshop](DYNAMIC-GEOMETRY.md#shared-geometry) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Atlas#shared-metric-feedback)
 
 **0.70 · [Dynamic geometry](https://nemonesciat.github.io/Tensor-Space/dynamic-070.html#dynamicGeometry)** · Watch a travelling tensor change its next journey. [Workshop](DYNAMIC-GEOMETRY.md) · [TensorScript operations](https://github.com/nemonesciat/TensorScript/wiki/Atlas#dynamic-geometry)

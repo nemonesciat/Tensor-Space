@@ -771,6 +771,7 @@ export function project(raw: unknown) {
     source: string
     t: number
     layout: Layout
+    spatial?: Record<string, [number, number, number]>
     histories?: History[]
     timeline?: Track
   }
@@ -784,6 +785,22 @@ export function project(raw: unknown) {
     throw Error('Invalid schematic')
   const graph = runProgram(a.source, a.t)
   const layout: Layout = Object.create(null)
+  const spatial: Record<string, [number, number, number]> = Object.create(null)
+  if (a.spatial !== undefined) {
+    if (!a.spatial || typeof a.spatial !== 'object' || Array.isArray(a.spatial))
+      throw Error('Invalid spatial layout')
+    for (const n of graph)
+      if (Object.hasOwn(a.spatial, n.name)) {
+        const p = a.spatial[n.name]
+        if (
+          !Array.isArray(p) ||
+          p.length !== 3 ||
+          !p.every((x) => Number.isFinite(x) && Math.abs(x) <= 100000)
+        )
+          throw Error('Invalid 3D position')
+        spatial[n.name] = p
+      }
+  }
   for (const n of graph) {
     if (!Object.hasOwn(a.layout, n.name)) continue
     const p = a.layout[n.name]
@@ -800,6 +817,7 @@ export function project(raw: unknown) {
     source: a.source,
     t: a.t,
     layout,
+    ...(a.spatial ? { spatial } : {}),
     ...(a.histories === undefined ? {} : { histories: readHistories(a.histories, graph) }),
     ...(a.timeline === undefined ? {} : { timeline: track(a.timeline) }),
   }

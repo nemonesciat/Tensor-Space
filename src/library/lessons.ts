@@ -942,3 +942,13 @@ add(
   'All tensors move in the old field before writing their contributions together. The new directions steer the next round.',
   { kind: 'sharedGeometry' },
 )
+
+add(
+  'Workbench',
+  'spatialBoard',
+  '3D schematic · two contractions',
+  'How does the same tensor reach two outputs?',
+  'Select M and choose Trace. Orbit the board and compare out with check in the geometric preview.',
+  'Both routes contract T with a and b. Moving a card changes its position on the board. Rewiring its inputs changes the calculation.',
+  { kind: 'spatialBoard' },
+)

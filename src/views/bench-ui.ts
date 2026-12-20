@@ -8,7 +8,9 @@ import { loopsUI } from './loops-ui.ts'
 import { seamsUI } from './seams-ui.ts'
 import { filmUI } from './film-ui.ts'
 import { stokesUI } from './stokes-ui.ts'
-import { viewActions } from './view-actions.ts'
+import { edit, downstream, type Command } from '../schematic/edit.ts'
+import { spatialBoard } from './spatial-board.ts'
+import { viewActions, type Action } from './view-actions.ts'
 import { indices } from '../project/components.ts'
 import { objectView } from './object-view.ts'
 import { studioFile, check, text } from '../project/archive.ts'
@@ -321,7 +323,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   function status(
-    text = 'Click an output dot, then an input to rewire. Drag a node by its title.',
+    text = 'Output → input to wire · Shift-click titles to select several · Right-click for actions.',
     error = false,
   ) {
     $('benchStatus').textContent = text
@@ -450,6 +452,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function focusObject(name: string) {
     if (!nodes.some((n) => n.name === name)) return
     select(name)
+    if (board.active) {
+      board.center()
+      return
+    }
     const p = positions.get(name)!
     graph.scrollTo(Math.max(0, p[0] - graph.clientWidth / 2), Math.max(0, p[1] - 65))
   }
@@ -655,7 +661,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   const positions = new Map<string, [number, number]>()
+  graph.addEventListener('flat-wires', lines)
   function lines() {
+    if (board.active) {
+      board.draw()
+      return
+    }
     let paths = '',
       width = 0,
       height = 0
@@ -702,6 +713,58 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     sheet.style.width = width + 'px'
     sheet.style.height = height + 'px'
     $('cables').innerHTML = paths
+  }
+  function choose(name: string) {
+    if (!marked.has(name)) clearMarks()
+    select(name)
+  }
+  function clearMarks() {
+    marked.clear()
+    for (const card of $('benchCards').children) card.classList.remove('marked')
+  }
+  function perform(command: Command) {
+    if (!clean() || path.length || !nodes.length) return
+    motion.stop()
+    const chosen = marked.size ? [...marked] : [selected]
+    try {
+      let name = ''
+      if (command === 'Rename') {
+        if (chosen.length !== 1) throw Error('Select a single node to rename.')
+        const answer = window.prompt(
+          'Rename ' + chosen[0] + ' and update its references',
+          chosen[0],
+        )
+        if (answer === null || answer.trim() === chosen[0]) return
+        name = answer.trim()
+      }
+      const result = edit(scene, chosen, command, name)
+      const affected = downstream(nodes, chosen)
+      if (
+        (command === 'Delete branch' || (command === 'Delete' && chosen.length > 1)) &&
+        !window.confirm('Delete ' + affected.length + ' objects?\n' + affected.join(', '))
+      )
+        return
+      if (!commit(result.scene)) return
+      focusObject(result.first)
+      if (result.copies.length > 1) {
+        result.copies.forEach((k) => marked.add(k))
+        for (const card of $('benchCards').children)
+          card.classList.toggle('marked', marked.has((card as HTMLElement).dataset.name!))
+      }
+      status(command + ' complete · Undo to restore the previous schematic.')
+    } catch (e) {
+      fail(e)
+    }
+  }
+  function editing(): Action[] {
+    if (path.length) return []
+    const suffix = marked.size > 1 ? ' (' + marked.size + ')' : ''
+    return [
+      ['Duplicate' + suffix + ' · Ctrl+D', () => perform('Duplicate')],
+      ['Rename · F2', () => perform('Rename')],
+      ['Delete' + suffix + ' · Del', () => perform('Delete')],
+      ['Delete branch…', () => perform('Delete branch')],
+    ]
   }
   function select(name: string) {
     selected = name
@@ -781,8 +844,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           if (marked.has(n.name)) marked.delete(n.name)
           else marked.add(n.name)
           card.classList.toggle('marked', marked.has(n.name))
-          status(marked.size + ' selected · Ctrl+G to group')
-        } else select(n.name)
+          status(
+            marked.size + ' selected · Ctrl+D duplicate · Del delete · Ctrl+G group · Esc clear',
+          )
+        } else {
+          clearMarks()
+          select(n.name)
+        }
       }
       if (n.axes && !path.length) head.ondblclick = () => openSheet(n)
       if (n.inner) head.ondblclick = () => enter(n)
@@ -790,6 +858,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         if (e.button !== 0) return
         if (e.shiftKey || path.length) return
         select(n.name)
+        if (board.active) {
+          board.drag(e, n.name)
+          return
+        }
         const start = positions.get(n.name)!,
           x = e.clientX,
           y = e.clientY
@@ -818,6 +890,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       }
       out.onclick = () => {
         if (!clean()) return
+        clearMarks()
         wire = wire === n.name ? '' : n.name
         for (const dot of cards.querySelectorAll('.sendPort'))
           dot.classList.toggle('armed', dot === out && !!wire)
@@ -868,6 +941,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (n.inputs.length > 3) (card.lastChild as HTMLElement).onclick = () => select(n.name)
       cards.append(card)
     }
+    board.reset(nodes, path.length ? undefined : scene.spatial, !!path.length)
     select(selected)
     const currentDemo = Object.values(experiments).find((d) => d.source === scene.source)
     if (currentDemo === experiments.deform && scene.t === 1)
@@ -967,7 +1041,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   $('arrangeNodes').onclick = () => {
     if (clean()) {
-      commit({ ...scene, layout: {} })
+      commit(board.active ? { ...scene, spatial: undefined } : { ...scene, layout: {} })
+      if (board.active) board.fit()
       graph.scrollTo(0, 0)
     }
   }
@@ -1047,6 +1122,47 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('closeAdd').onclick = () => dialog.close()
   window.addEventListener('keydown', (e) => {
     if (root.hidden || path.length || document.querySelector('dialog[open]')) return
+    if (
+      e.defaultPrevented ||
+      e.repeat ||
+      e.altKey ||
+      (e.target instanceof Element &&
+        e.target.closest('input,textarea,select,[contenteditable],.experiment,.viewActions'))
+    )
+      return
+    if (
+      e.target instanceof Element &&
+      !graph.contains(e.target) &&
+      e.target !== document.body &&
+      !e.target.closest('#diagramWindow')
+    )
+      return
+    const ctrl = e.ctrlKey || e.metaKey
+    const command =
+      e.key === 'Delete'
+        ? 'Delete'
+        : e.key === 'F2'
+          ? 'Rename'
+          : ctrl && e.key.toLowerCase() === 'd'
+            ? 'Duplicate'
+            : undefined
+    if (command) {
+      e.preventDefault()
+      perform(command)
+      return
+    }
+    if (e.key === 'Escape') {
+      clearMarks()
+      wire = ''
+      graph.querySelector('.armed')?.classList.remove('armed')
+      status()
+      return
+    }
+    if (ctrl && e.key.toLowerCase() === 'z') {
+      e.preventDefault()
+      $(e.shiftKey ? 'benchRedo' : 'benchUndo').click()
+      return
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
       e.preventDefault()
       $('groupNodes').click()
@@ -1211,10 +1327,25 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     },
   )
   viewActions(
-    select,
+    choose,
     () => selected,
     () => focusObject(selected),
     paintProbe.camera,
+    editing,
+    () => (board.active ? board.fit() : graph.scrollTo(0, 0)),
+  )
+  const board = spatialBoard(
+    graph,
+    sheet,
+    positions,
+    () => selected,
+    (spatial) => {
+      remember()
+      scene = { ...scene, spatial }
+      input('benchUndo').disabled = false
+      input('benchRedo').disabled = true
+    },
+    clean,
   )
   viewport.register()
   return load

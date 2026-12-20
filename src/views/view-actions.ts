@@ -70,6 +70,8 @@ export function viewActions(
   selected: () => string,
   center: () => void,
   camera: (id: string) => void,
+  editing: () => Action[],
+  home: () => void,
 ) {
   const graph = get('benchGraph'),
     world = get('probeWorld')
@@ -94,7 +96,7 @@ export function viewActions(
   const directions: Action[] = ['XY', 'XZ', 'YZ', '−', '+'].map((key) => [key, () => camera(key)])
   const locate: Action = ['Find selection', center]
   action(sheet, locate)
-  action(sheet, ['Home', () => graph.scrollTo(0, 0)])
+  action(sheet, ['Home', home])
   action(sheet, ['Objects', byId('showObjects')])
   for (const a of directions) action(plot, a)
   function open(plotMode: boolean, background: boolean, x: number, y: number) {
@@ -117,6 +119,7 @@ export function viewActions(
         add(key)
       list.push(locate)
     } else {
+      if (!plotMode) list.push(...editing())
       if (plotMode) {
         list.push(
           ...directions.map(([key, fn]): Action => [

@@ -1124,6 +1124,10 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'spatialBoard') {
+    $('benchTab').click()
+    loadBench('contraction')
+    if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
   } else if (l.kind === 'sharedGeometry') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('shared-workshop'))
