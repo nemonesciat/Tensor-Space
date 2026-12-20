@@ -1,3 +1,4 @@
+import { callLabel } from '../tensorscript/core.ts'
 import { jumpToLine } from './tsr-calls.ts'
 import { describe, literal, type Program, type Result } from '../tensorscript/core.ts'
 
@@ -93,7 +94,7 @@ export function explorer(
     const a = p.checks[k]
     const value = n ? preview(result.values[n.name]) : result.checks[k] ? 'Pass' : 'Fail'
     const label = n
-      ? [n.name, ...(n.stack ?? []).map((f) => f.fn), n.op].join(' · ')
+      ? [n.name, ...(n.stack ?? []).map(callLabel), n.op].join(' · ')
       : [a.quantifier, a.left + ' = ' + a.right].filter(Boolean).join(' ')
     const pick = action(row, (shared ? '↗ ' : '') + label, () => {
       inspect(i)

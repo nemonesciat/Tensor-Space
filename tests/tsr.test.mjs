@@ -174,8 +174,27 @@ test('all pinned definitions open on a computed target and restore the original 
     assert.equal(source.value, experiments[id])
     assert.equal(visited.at(-1), lessons[id][0])
   }
-  assert.deepEqual(visited, ['J', 'twoG', 'ab', 'value'])
+  assert.deepEqual(visited, ['J', 'twoG', 'ab', 'value', 'actual', 'left', 'spacePart'])
   restore.onclick()
   assert.equal(source.value, 'unsaved')
   assert.ok(restore.disabled)
+})
+
+import { diagonalGrid } from '../src/views/tsr-dimensions.ts'
+import { sweep } from '../src/tensorscript/sweep.ts'
+test('diagonal tiles use the edited tensor and reproduce each selected trace', () => {
+  for (const sign of [-1, 1]) {
+    const src =
+      sign === 1 ? experiments.dimension.replace('sub(direct', 'add(direct') : experiments.dimension
+    for (const row of sweep(src, 'V', 'actual')) {
+      const values = evaluate(compile(row.script)).values
+      const grid = diagonalGrid(values.R, row.dimension)
+      assert.equal(
+        grid.reduce((s, v) => s + Number(v), 0),
+        row.dimension * (row.dimension + sign),
+      )
+      assert.equal(grid[0], String(1 + sign))
+      assert.equal(row.checks[0], sign === -1)
+    }
+  }
 })

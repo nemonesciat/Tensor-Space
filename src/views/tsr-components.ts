@@ -71,10 +71,11 @@ export function breakdown(p: Program, result: Result, n: Node, index: number) {
   return lines.join('\n')
 }
 
-export function components(root: HTMLElement, p: Program, result: Result, n?: Node) {
+export function components(root: HTMLElement, p: Program, result: Result, n?: Node, offset = 0) {
   root.replaceChildren()
   if (!n) return
-  if (n.kind === 'tensor') return grid(root, p, n, result, (i) => breakdown(p, result, n, i))
+  if (n.kind === 'tensor')
+    return grid(root, p, n, result, (i) => breakdown(p, result, n, i), offset)
   const bar = document.createElement('div'),
     detail = document.createElement('pre')
   bar.className = 'controls'

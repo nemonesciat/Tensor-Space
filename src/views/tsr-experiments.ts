@@ -1,5 +1,17 @@
 import { experiments } from '../tensorscript/experiments.ts'
 export const lessons: Record<keyof typeof experiments, [string, string]> = {
+  dimension: [
+    'actual',
+    'Each tile is Rⁱʲᵢⱼ for a fixed pair (i,j). Compare dimensions, then replace sub with add in alternating. What changes on the diagonal?',
+  ],
+  'dual-composition': [
+    'left',
+    'Pull f back along B, then A. Compare the direct route. Try changing f from W* to U* while keeping both dimensions equal.',
+  ],
+  'trace-free': [
+    'spacePart',
+    'Compare plane and spacePart. Both nA − tr(A)I matrices have trace zero. Expand the calls to compare their identities.',
+  ],
   'nested-jacobi': [
     'J',
     'Expand J and compare first, second and third. Change sub to add in bracket and run again.',

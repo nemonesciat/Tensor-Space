@@ -1,3 +1,4 @@
+import { dimensionPanel } from './tsr-dimensions.ts'
 import { mountExperiments } from './tsr-experiments.ts'
 import { evidence } from './tsr-evidence.ts'
 import { snapshot } from './tsr-grid.ts'
@@ -39,7 +40,7 @@ export function tsrUI(insert: Insert) {
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
  <div class="controls"><strong>Definitions</strong>
  <select class="experiment" aria-label="Calculus of definitions experiment">
- <option value="">Choose an experiment…</option><option value="nested-jacobi">Nested Jacobi</option>
+ <option value="">Choose an experiment…</option><option value="dimension">Dimension ladder</option><option value="dual-composition">Dual arrows</option><option value="trace-free">Trace-free maps</option><option value="nested-jacobi">Nested Jacobi</option>
  <option value="einstein">Einstein · 2G</option><option value="lattice-cost">Lattice costs</option>
  <option value="probe">Dual probe</option></select><button class="backDraft" disabled>Restore source</button></div>
  <div class="libraryPanel"></div><small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
@@ -47,7 +48,7 @@ export function tsrUI(insert: Insert) {
  <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
- <div class="callNav"></div><div class="definitions"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
+ <div class="dimensionPanel"></div><div class="callNav"></div><div class="definitions"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
  <button hidden class="snapshot">Insert selected values as a sheet</button><button class="send">＋ Insert calculations into Workbench</button>
  <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
  <details><summary>Quick start · exact integers</summary>In Jacobi, select a call, then an intermediate value. The Source buttons select the corresponding lines. Functions may call earlier functions. Give each argument a name and a type, then finish with return and end. The JSON export includes your source and comments. In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
@@ -69,6 +70,7 @@ export function tsrUI(insert: Insert) {
     steps.replaceChildren()
     q('.callNav').replaceChildren()
     q('.definitions').replaceChildren()
+    q('.dimensionPanel').replaceChildren()
     selectDefinition = undefined
     q('.lesson').textContent = ''
     q('.parents').replaceChildren()
@@ -79,7 +81,7 @@ export function tsrUI(insert: Insert) {
     for (const selector of ['.prev', '.next', '.send', '.json', '.lean'])
       q(selector).disabled = true
   }
-  function inspect(index: number) {
+  function inspect(index: number, offset = 0) {
     if (!ir) return
     steps.selectedIndex = index
     selectDefinition?.(index)
@@ -100,7 +102,7 @@ export function tsrUI(insert: Insert) {
       }
     }
     renderCalls(q('.callNav'), source, program, node, inspect)
-    components(q('.components'), program, result, node)
+    components(q('.components'), program, result, node, offset)
     const format = (name: string) => {
       const values = result.values[name]
       const n = program.nodes.find((n) => n.name === name)!
@@ -159,6 +161,7 @@ export function tsrUI(insert: Insert) {
         q('.lesson').textContent =
           'One bracket, six calls. Inspect first, second and third at entry [2,1]. Why do they sum to zero? Change sub to add on line 5 and run again.'
       ir = p
+      dimensionPanel(q('.dimensionPanel'), source, p, result, steps, run, inspect)
       selectDefinition = explorer(q('.definitions'), source, p, result, inspect)
       for (const node of p.nodes)
         steps.add(
@@ -274,6 +277,7 @@ export function tsrUI(insert: Insert) {
       if (i >= 0) inspect(i)
       q('.lesson').textContent = hint
       q<HTMLDetailsElement>('.definitions details').open = true
+      if (key === 'actual') q<HTMLButtonElement>('.sweepRun').click()
     },
   )
   q('.ricci').onclick = () => {

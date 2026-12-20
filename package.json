@@ -1,6 +1,6 @@
 {
   "name": "tensor-space",
-  "version": "0.39.0-dev.0",
+  "version": "0.40.0-dev.0",
   "description": "Offline tensor networks and synchronized mathematical projections",
   "scripts": {
     "lean":"node --experimental-strip-types tools/lean.mjs",

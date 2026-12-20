@@ -1,3 +1,4 @@
+import { callLabel } from '../tensorscript/core.ts'
 import { resolveImport } from '../tensorscript/language/imports.ts'
 import type { Program, Node } from '../tensorscript/core.ts'
 
@@ -6,7 +7,7 @@ import type { Program, Node } from '../tensorscript/core.ts'
 export function calls(p: Program) {
   return p.nodes.flatMap((node, index) => {
     if (!node.stack || node.name.includes('.')) return []
-    return [{ name: node.name, fn: node.stack[0].fn, index }]
+    return [{ name: node.name, fn: callLabel(node.stack[0]), index }]
   })
 }
 
@@ -44,7 +45,7 @@ export function renderCalls(
   trail.className = 'controls'
   trail.textContent = 'Source '
   for (const frame of node.stack)
-    button(trail, frame.fn + ' · ' + frame.line, () => jumpToLine(source, frame.line))
+    button(trail, callLabel(frame) + ' · ' + frame.line, () => jumpToLine(source, frame.line))
 
   if (node.origin && p.format === 'tensorscript/3') {
     const origin = node.origin

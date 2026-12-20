@@ -34,6 +34,7 @@ export function grid(
   n: Node,
   r: Result,
   inspect: (i: number) => string,
+  initial = 0,
 ) {
   const d = sizesOf(p, n),
     types = axesOf(n.slots!),
@@ -46,18 +47,20 @@ export function grid(
   table.className = 'tensorGrid'
   table.style.gridTemplateColumns = 'repeat(' + col + ',minmax(44px,1fr))'
   detail.setAttribute('aria-live', 'polite')
+  const position = coordinates(d, initial)
   const selectors = d.slice(0, -2).map((size, i) => {
     const label = document.createElement('label'),
       select = document.createElement('select')
     label.textContent = i + 1 + ' · ' + types[i] + ' '
     for (let j = 0; j < size; j++) select.add(new Option(String(j + 1), String(j)))
-    select.onchange = draw
+    select.selectedIndex = position[i]
+    select.onchange = () => draw(0)
     label.append(select)
     bar.append(label)
     return select
   })
   bar.append('Rows ' + types.at(-2) + ' · Columns ' + types.at(-1))
-  function draw() {
+  function draw(selected: number) {
     table.replaceChildren()
     const start = selectors.reduce((index, s, i) => index * d[i] + Number(s.value), 0) * row * col
     for (let i = start; i < start + row * col; i++) {
@@ -79,8 +82,8 @@ export function grid(
       }
       table.append(button)
     }
-    table.querySelector('button')!.click()
+    table.querySelectorAll('button')[selected].click()
   }
   root.append(bar, table, detail)
-  draw()
+  draw(initial % (row * col))
 }
