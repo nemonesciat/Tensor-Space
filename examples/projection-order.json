@@ -1,0 +1,125 @@
+{
+  "format": "tensor-space.schematic/1",
+  "source": "M = sheet(i:2,j:2; 0; 1,1=1; 2,2=1)",
+  "t": 0,
+  "layout": {},
+  "histories": [
+    {
+      "target": "M",
+      "shape": "i:2,j:2",
+      "active": 4,
+      "reference": 5,
+      "cursor": 2,
+      "routes": [
+        {
+          "name": "Original",
+          "steps": []
+        },
+        {
+          "name": "Experiment",
+          "steps": []
+        },
+        {
+          "name": "Distinct · A then B",
+          "steps": [
+            {
+              "label": "First axis",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                0
+              ]
+            },
+            {
+              "label": "Diagonal",
+              "enabled": true,
+              "slot": 2,
+              "part": "along",
+              "direction": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Distinct · B then A",
+          "steps": [
+            {
+              "label": "Diagonal",
+              "enabled": true,
+              "slot": 2,
+              "part": "along",
+              "direction": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "First axis",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Same · A then B",
+          "steps": [
+            {
+              "label": "First axis",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                0
+              ]
+            },
+            {
+              "label": "Diagonal",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Same · B then A",
+          "steps": [
+            {
+              "label": "Diagonal",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                1
+              ]
+            },
+            {
+              "label": "First axis",
+              "enabled": true,
+              "slot": 1,
+              "part": "along",
+              "direction": [
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

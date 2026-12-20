@@ -1,0 +1,87 @@
+#bench #cutHistory {
+  width: min(960px, 96vw);
+  border-radius: 14px;
+  padding: 20px;
+  background: #101d2d;
+  color: #dee9f5;
+  border: 1px solid #396078;
+}
+#cutHistory::backdrop {
+  background: #020711bb;
+}
+#cutHistory .controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#cutHistory .steps {
+  max-height: 230px;
+  overflow: auto;
+  background: #081422;
+  padding: 5px 12px;
+  border-radius: 8px;
+}
+#cutHistory strong,
+#cutHistory code,
+#cutHistory .result {
+  color: #76edde;
+}
+#cutHistory small {
+  color: #b6cbd9;
+}
+#cutHistory .steps small {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#cutHistory input[type='range'] {
+  flex: 1;
+}
+#cutHistory .bars {
+  display: flex;
+  gap: 5px;
+}
+#bench #cutHistory .bars button {
+  flex: 1;
+  height: 68px;
+  min-width: 0;
+  padding: 0;
+  font: 14px Consolas;
+  background: linear-gradient(to top, #207685 var(--height), #091423 var(--height));
+}
+#cutHistory .selected {
+  outline: 2px solid #ffdc9f;
+}
+#cutHistory .heat {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(202px, 100%), 1fr));
+  margin-bottom: 8px;
+}
+#cutHistory .heat > div {
+  background: #071320;
+  padding: 9px;
+  border-radius: 6px;
+}
+#cutHistory .heat > div > div {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+#bench #cutHistory .heat button {
+  min-width: 0;
+  padding: 2px;
+  border-radius: 2px;
+  min-height: 14px;
+  color: white;
+  text-shadow: 0 1px 3px black;
+  overflow: hidden;
+  font: 12px Consolas;
+}
+#cutHistory [role='status'] {
+  color: #ffd28f;
+}
+#cutHistory input[maxlength] {
+  max-width: 180px;
+}

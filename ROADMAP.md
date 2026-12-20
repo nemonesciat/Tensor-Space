@@ -1,6 +1,8 @@
 # Tensor Space development plan
 
-## Joint roadmap from 0.43
+**0.44 · [Projection order](https://nemonesciat.github.io/Tensor-Space/#projectionOrder)** · Choose M → History… to fork, reorder, bypass and replay projections. Compare outputs and export a TensorScript equality or counterexample. [History guide](PROJECTION-HISTORY.md) · [Saved comparison](examples/projection-order.json)
+
+## Joint roadmap from 0.44
 
 The aim is a mathematical workbench where a reader can turn an observation into an executable question, trace the reasoning and share enough information for someone else to reproduce it. Tensor Space owns interaction, diagrams and experiments. [TensorScript](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) owns reusable mathematics, semantics and evidence. Each stage below has an experiment that should work before we move on. The order expresses dependencies, not release dates.
 
@@ -8,7 +10,7 @@ The aim is a mathematical workbench where a reader can turn an observation into 
 
 | Order | Research question | What to build and how to test it |
 | --- | --- | --- |
-| 1 | What survives a sequence of projections? | A branching dissection history with named frames, bypass, reorder, residual plots and saved comparisons. Exchange distinct slots, then find two noncommuting cuts on one slot. |
+| 1 | What survives a sequence of projections? | Shipped in 0.44 with named directions, branches, bypass, reorder, residual plots and saved comparisons. Exchange distinct slots, then find two noncommuting cuts on one slot. |
 | 2 | How many directions matter? | Singular spectra, subspaces, truncated reconstructions and multilinear ranks. Compare discarded squared norm with measured error. Mark nonunique frames at degeneracy. |
 | 3 | Which transformations are legitimate? | Carry space, dual, variance, metric, units and orientation from TensorScript into sheets. Raise then lower a slot and reject a degenerate inverse or a null line without a complement. |
 | 4 | What changes when coordinates change? | TensorScript 0.12 charts, domains, Jacobians, pushforwards and pullbacks. Compare a field in Cartesian and polar coordinates on an overlap. Flag the singular origin. |

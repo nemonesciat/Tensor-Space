@@ -633,6 +633,16 @@ add(
 
 add(
   'Workbench',
+  'projectionOrder',
+  'Projection order',
+  'When can we exchange two projections?',
+  'Select M → History. Try Different slots and Check exact, then Same slot. Replay to compare the steps.',
+  'Projections on distinct slots commute. For this identity sheet the two orders on slot one differ by −1/2 at entry (1,2). An exact match on one input alone would not prove commutation.',
+  { kind: 'bench' },
+)
+
+add(
+  'Workbench',
   'dissection',
   'Dissect a tensor',
   'What remains when we remove one direction from a single slot?',

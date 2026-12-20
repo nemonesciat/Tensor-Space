@@ -1,3 +1,5 @@
+import { historyPanel } from './history-ui.ts'
+import { shape as sheetShape } from '../schematic/sheets.ts'
 import { dissect } from './dissect-ui.ts'
 import { splitMap } from '../schematic/camera.ts'
 import { matrixEditor } from './matrix-editor.ts'
@@ -320,11 +322,25 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   function commit(next: Scene, record = true) {
     try {
+      let invalidated = false
+      if (
+        next.histories?.length &&
+        next.histories === scene.histories &&
+        next.source !== scene.source
+      ) {
+        const graph = runProgram(next.source, next.t)
+        const keep = next.histories.filter((h) =>
+          graph.some((n) => n.name === h.target && n.axes && sheetShape(n.axes) === h.shape),
+        )
+        invalidated = keep.length !== next.histories.length
+        if (invalidated) next = { ...next, histories: keep }
+      }
       const checked = project(next)
       if (record) remember()
       scene = checked
       wire = ''
       render()
+      if (invalidated) status('Removed history for a missing or reshaped sheet. Undo restores it.')
       return true
     } catch (e) {
       fail(e)
@@ -443,7 +459,27 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           return ''
         })
       }
-      box.append(open, cut)
+      const saved = scene.histories?.find((h) => h.target === n.name)
+      const history = el(
+        'button',
+        saved ? 'History · ' + saved.routes.length + ' branches' : 'History…',
+        'on',
+      )
+      history.onclick = () => {
+        motion.stop()
+        if (!clean()) return
+        const original = scene.source
+        historyPanel(n, original, scene.t, paintProbe.normal(), saved, (h, code, target) => {
+          if (scene.source !== original || !clean()) return 'Project changed. Reopen History.'
+          const histories = (scene.histories ?? []).filter((x) => x.target !== n.name)
+          if (h) histories.push(h)
+          if (!commit({ ...scene, source: code, histories })) return $('benchStatus').textContent!
+          select(target)
+          status('History applied on ' + n.name + '. Save project to keep the branches.')
+          return ''
+        })
+      }
+      box.append(open, cut, history)
     }
     for (const [i, kind] of n.inputs.entries()) {
       const row = el('label', 'Input ' + (i + 1) + ' · ' + kind),
@@ -766,6 +802,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('fixedProbe').click()
       status(demo.action)
     }
+    if (key === 'projectionOrder')
+      status('Select M → History… and try Different slots, then Same slot.')
     if (key === 'dissection')
       status(
         'Choose Dissect… on R. Save the integer example or select a principal line to explore.',

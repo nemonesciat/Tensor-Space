@@ -1,3 +1,4 @@
+import { readHistories, type History } from './history.ts'
 import { observerTides } from '../geometry/observer.ts'
 import { splitSlot } from './dissect.ts'
 import { motionPrograms } from '../motion/experiments.ts'
@@ -159,6 +160,7 @@ export const programs = {
     'M = plus(Weyl,RicciPart)',
     'WeylTrace = trace(Weyl)',
   ].join('\n'),
+  projectionOrder: 'M = sheet(i:2,j:2; 0; 1,1=1; 2,2=1)',
   dissection: [
     'R = sheet(i:2,j:3,k:2; 6*(i-1)+2*(j-1)+k-6)',
     'Line = alongSlot(R,2,1,2,-1)',
@@ -652,7 +654,14 @@ export function reconnect(
 }
 export type Layout = Record<string, [number, number]>
 export function project(raw: unknown) {
-  const a = raw as { format: string; source: string; t: number; layout: Layout; timeline?: Track }
+  const a = raw as {
+    format: string
+    source: string
+    t: number
+    layout: Layout
+    histories?: History[]
+    timeline?: Track
+  }
   if (
     !a ||
     a.format !== 'tensor-space.schematic/1' ||
@@ -679,6 +688,7 @@ export function project(raw: unknown) {
     source: a.source,
     t: a.t,
     layout,
+    ...(a.histories === undefined ? {} : { histories: readHistories(a.histories, graph) }),
     ...(a.timeline === undefined ? {} : { timeline: track(a.timeline) }),
   }
 }

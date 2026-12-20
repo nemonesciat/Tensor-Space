@@ -1,3 +1,4 @@
+import type { Cut } from '../schematic/history.ts'
 import { unfolding, splitSlot, slotSource, modes } from '../schematic/dissect.ts'
 import { coords } from '../schematic/sheets.ts'
 import { programs, type NodeResult } from '../schematic/schematic.ts'
@@ -11,6 +12,7 @@ export function dissect(
   t: number,
   front: number[],
   insert: (source: string, key: string) => string,
+  picker?: { initial?: Cut; accept: (cut: Cut) => void },
 ) {
   const shape = node.axes!,
     v = node.value
@@ -212,8 +214,41 @@ export function dissect(
       status.textContent = (e as Error).message
     }
   }
-  if (source === programs.dissection && node.name === 'R') slot.value = '2'
+  if (!picker && source === programs.dissection && node.name === 'R') slot.value = '2'
   reset()
-  if (source === programs.dissection && node.name === 'R') setDirection([1, 2, -1])
+  if (!picker && source === programs.dissection && node.name === 'R') setDirection([1, 2, -1])
+  if (picker) {
+    const initial = picker.initial
+    const label = document.createElement('input')
+    label.placeholder = 'Name this direction'
+    label.maxLength = 40
+    label.value = initial?.label ?? 'Projection'
+    label.setAttribute('aria-label', 'Direction name')
+    const part = document.createElement('select')
+    part.setAttribute('aria-label', 'Keep')
+    part.add(new Option('Keep along', 'along'))
+    part.add(new Option('Keep remainder', 'across'))
+    part.value = initial?.part ?? 'along'
+    button('save').hidden = true
+    button('apply').before(label, part)
+    button('apply').textContent = 'Use step'
+    q('.hint').textContent =
+      'Choose which piece feeds the next step. The direction stays fixed during replay.'
+    if (initial) {
+      slot.value = String(initial.slot)
+      reset()
+      setDirection(initial.direction)
+    }
+    button('apply').onclick = () => {
+      picker.accept({
+        slot: +slot.value,
+        part: part.value as Cut['part'],
+        direction: u.slice(),
+        label: label.value.trim() || 'Projection',
+        enabled: initial?.enabled ?? true,
+      })
+      panel.close()
+    }
+  }
   panel.showModal()
 }

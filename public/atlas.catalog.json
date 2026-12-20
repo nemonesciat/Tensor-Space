@@ -259,6 +259,15 @@
       }
     },
     {
+      "id": "projectionOrder.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "M = sheet(i:2,j:2; 0; 1,1=1; 2,2=1)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
       "id": "dissection.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",
