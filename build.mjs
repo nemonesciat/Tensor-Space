@@ -32,7 +32,9 @@ fs.writeFileSync(
       '<script>/*app*/',
       () =>
         '<template id="notices"><pre>' +
-        fs.readFileSync('THIRD-PARTY.md', 'utf8').replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+        (fs.readFileSync('LICENSE', 'utf8') + '\n' + fs.readFileSync('THIRD-PARTY.md', 'utf8'))
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;') +
         '</pre></template><script>/*app*/',
     )
     .replace('/*fonts*/', () => css)

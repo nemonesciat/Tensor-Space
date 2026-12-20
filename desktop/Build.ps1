@@ -21,4 +21,5 @@ if ($LASTEXITCODE) {throw 'Windows build failed.'}
 node "$root\tensor.mjs" pack "$root\examples\jacobi.proof.json" "$root\examples\indexed.schematic.json" "$root\examples\curvature.schematic.json" "$root\examples\brackets.library.json" > "$out\Starter.catalog.json"
 if ($LASTEXITCODE) {throw 'Starter catalog failed.'}
 Copy-Item -LiteralPath "$root\public\atlas.catalog.json" -Destination $out
+Copy-Item -LiteralPath "$root\LICENSE" -Destination "$out\Tensor-Space-LICENSE.txt"
 Write-Output "$out\Tensor Space.exe"

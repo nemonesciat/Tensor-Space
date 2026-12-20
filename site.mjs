@@ -63,3 +63,5 @@ fs.copyFileSync(
   new URL('./public/atlas.catalog.json', import.meta.url),
   new URL('atlas.catalog.json', out),
 )
+
+fs.copyFileSync(new URL('./LICENSE', import.meta.url), new URL('LICENSE.txt', out))
