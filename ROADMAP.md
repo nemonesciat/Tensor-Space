@@ -1,9 +1,11 @@
 # Tensor Space development plan
-## Studio priorities after 0.60
+## Studio priorities after 0.61
 
 **Project structure.** [Project v1](PROJECTS.md) includes a searchable explorer, a shared file, switchable views, component links and five layout presets. Extend links to general contractions, give cross-module references persistent identities and add selective export with data redaction.
 
-**Stitched spaces.** The first discrete workshop couples 4×4 sheets by axis and joins opposite x faces. Next allow arbitrary patch sizes and face pairs, define transition maps for vectors and covectors, check consistency around loops, and store the evolution operator with the samples in TensorScript. Compare higher-order tensor components before and after transport.
+**Stitched spaces.** The [strip studio](SEAMS.md) supports continuous tangents, metric checks and typed component transformations across a chain. Next connect patch ends into loops and distinguish coordinate consistency from geometric holonomy.
+
+**Discrete sheets.** The first discrete workshop couples 4×4 sheets by axis and joins opposite x faces. Next allow arbitrary patch sizes and face pairs, define transition maps for vectors and covectors, check consistency around loops, and store the evolution operator with the samples in TensorScript. Compare higher-order tensor components before and after transport.
 
 1. **Exterior calculus.** The [Stokes lab](STOKES.md) now links oriented boundary and surface integration to Euclidean forms and Hodge duality. The [film studio](FILM.md) adds parametrized disks and squares, pullbacks and a surface one-form star with conformal ambient scaling. Next add arbitrary metric tensors and transitions between patches.
 2. **Area and volume.** Extend the two-vector Gram probe to tangent surfaces and volume elements. Color by measure density and integrate over a selected region.

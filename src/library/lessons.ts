@@ -823,3 +823,13 @@ add(
   'The induced area changes. For a fixed smooth one-form, Stokes ties the integrated exterior derivative to the same oriented wire.',
   { kind: 'film' },
 )
+
+add(
+  'Workbench',
+  'seams',
+  'Stitched manifolds · Crossing a seam',
+  'Can coordinates jump while the measured quantity stays fixed?',
+  'Press Travel. Compare the cyan and violet components across the gold seams. Edit the shear of B.',
+  'Each Jacobian changes upper slots and its inverse transpose changes lower slots. Pairings survive the coordinate change.',
+  { kind: 'seams' },
+)

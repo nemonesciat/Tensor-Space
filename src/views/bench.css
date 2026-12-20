@@ -2219,3 +2219,70 @@ body.schematic #tabs #benchTab.on {
 #filmLab textarea {
   width: 100%;
 }
+
+#seamsLab .experiment {
+  container-type: inline-size;
+}
+#seamsLab .seamGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
+  gap: 14px;
+  align-items: start;
+}
+@container (max-width:790px) {
+  #seamsLab .seamGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#seamsLab .seamSide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  background: #0a1625;
+  border: 1px solid #304660;
+  padding: 13px;
+  border-radius: 10px;
+}
+#seamsLab .seamSide b {
+  color: #67e6d3;
+}
+#seamsLab input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+}
+#seamsLab canvas {
+  aspect-ratio: 900/510;
+  cursor: grab;
+  margin: 0 0 10px;
+}
+#seamsLab small {
+  display: block;
+  color: #a7c2d9;
+  margin: 5px 0;
+}
+#seamsLab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #c9e5ff;
+  line-height: 1.5;
+}
+#seamsLab [data-warning] {
+  color: #ffba83;
+}
+#seamsLab textarea {
+  width: 100%;
+}
+#seamsLab textarea[hidden] {
+  display: none;
+}
+
+#seamsLab [data-math] {
+  overflow: auto;
+  background: #091621;
+  padding: 8px;
+  border-radius: 8px;
+}
+#seamsLab .katex-display {
+  width: max-content;
+  margin: 12px auto;
+}

@@ -100,6 +100,7 @@ if (action === '--update' && root) {
       'metric-hyperbolic',
       'metric-product',
       'metric-overlap',
+      'stitched',
       'metric-schwarzschild',
       'metric-isotropic',
       'metric-mixed',

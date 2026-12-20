@@ -1,3 +1,4 @@
+import { reframe } from '../tensorscript/fields/charts.ts'
 import { changeIndex } from '../tensorscript/fields/slots.ts'
 import { typedLiteral, matchAnnotations, type Annotation } from './typed.ts'
 import { analyze, reconstruct } from './spectrum.ts'
@@ -21,6 +22,8 @@ import {
 } from './sheets.ts'
 const sheetOps = [
   'typedSheet',
+  'reframe',
+  'unframe',
   'raiseSlot',
   'lowerSlot',
   'tides',
@@ -471,7 +474,30 @@ export function runProgram(source: string, t: number): NodeResult[] {
           args = []
         } else if (call && sheetOps.includes(call[1])) {
           key = call[1]
-          if (key === 'raiseSlot' || key === 'lowerSlot') {
+          if (key === 'reframe' || key === 'unframe') {
+            args = split(call[2])
+            const a = ref(args[0], 'tensor'),
+              j = ref(args[1], 'tensor')
+            if (!a.annotation || !j.annotation)
+              throw Error('Use typed sheets for the tensor and transition.')
+            axes = a.axes!
+            if ((sheetBudget -= count(axes)) < 0)
+              throw Error('Too many sheet components in this project.')
+            spec = op(
+              'tensor',
+              ['tensor', 'tensor'],
+              'Change coordinates in every tensor slot.',
+              (data, map) => {
+                const r = reframe(
+                  { ...a.annotation!, data },
+                  { ...j.annotation!, data: map },
+                  key === 'unframe',
+                )
+                annotation = { slots: r.slots, unit: r.unit }
+                return r.data
+              },
+            )
+          } else if (key === 'raiseSlot' || key === 'lowerSlot') {
             args = split(call[2])
             const a = ref(args[0], 'tensor'),
               g = ref(args[1], 'tensor')

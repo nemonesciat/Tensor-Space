@@ -16,7 +16,7 @@ const ctx = new Proxy(
   },
 )
 test('all geometry examples trace finite paths and transport vectors around closed loops', () => {
-  assert.equal(Object.keys(geometryExamples).length, 10)
+  assert.equal(Object.keys(geometryExamples).length, 11)
   for (const [id, source] of Object.entries(geometryExamples)) {
     const graph = geometry(source)
     const field = graph.nodes[0].field

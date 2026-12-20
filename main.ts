@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'seams') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('seams-workshop'))
   } else if (l.kind === 'film') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('film-workshop'))

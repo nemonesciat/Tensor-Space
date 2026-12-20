@@ -1,3 +1,4 @@
+import { seamsUI } from './seams-ui.ts'
 import { filmUI } from './film-ui.ts'
 import { stokesUI } from './stokes-ui.ts'
 import { viewActions } from './view-actions.ts'
@@ -394,6 +395,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   sheetsUI()
   stokesUI()
   filmUI()
+  seamsUI(insertExample, (source) => openManifold(source, true))
   boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)

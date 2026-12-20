@@ -23,6 +23,7 @@ const titles: Record<keyof typeof geometryExamples, string> = {
   'metric-polar': 'Flat plane · polar',
   'metric-hyperbolic': 'Hyperbolic half-plane',
   'metric-product': 'Sphere × line',
+  stitched: 'Stitched charts · seam',
   'metric-overlap': 'Polar ↔ Cartesian',
   'metric-mixed': 'Mixed tides · changing axes',
   'metric-isotropic': 'Ricci · isotropic expansion',
@@ -592,11 +593,16 @@ export function manifoldUI(insert: Insert) {
     open()
   })
   load('metric-round')
-  return (raw?: string) => {
+  let assemblies = 0
+  return (raw?: string, assembly = false) => {
     focusPlot(false)
     if (raw) {
       editorOnly(false)
-      load('custom', raw)
+      if (assembly) {
+        const id = 'assembly-' + ++assemblies
+        ex.add(new Option('Seam calculation ' + assemblies, id))
+        load(id, raw)
+      } else load('custom', raw)
     }
     open()
   }

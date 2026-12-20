@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.61 · [Stitched manifolds](https://nemonesciat.github.io/Tensor-Space/seams-061.html#seams)** · Join strips, edit their charts and watch tensor components change. Export executable schematics, TensorScript and indexed LaTeX. [Workshop](SEAMS.md) · [Mathematics](https://github.com/nemonesciat/TensorScript/wiki/Seams)
+
 **0.60 · [Geometric integration studio](https://nemonesciat.github.io/Tensor-Space/film-060.html#film)** · Sculpt a film on a fixed wire. Compare circulation, flux and induced area, move a metric lens and save the calculation. [Workshop](FILM.md) · [Derivation](https://github.com/nemonesciat/TensorScript/wiki/Film)
 
 **0.59 · [Exterior calculus laboratory](https://nemonesciat.github.io/Tensor-Space/stokes-059.html#stokes)** · Draw a boundary, bend the surface and trace how interior contributions cancel. [Stokes workshop](STOKES.md) · [TensorScript operations](https://github.com/nemonesciat/TensorScript/blob/main/EXTERIOR.md)
