@@ -77,3 +77,7 @@ Compare the 2π and 4π endpoints in the first experiment. Check the reference-a
 ## 0.27 · Explore entanglement and Bell correlations
 
 Review pure two-qubit states, controlled gates and the two partial traces. CHSH uses ideal expected values. The Bell animation varies the input rotation before CNOT.
+
+## 0.28 · Paint tensor fields and trace surface flows
+
+Review midpoint particle integration, the chart basis and the explicit stop at boundaries. The field is defined on the patch and does not assume periodic matching at seams.

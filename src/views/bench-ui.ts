@@ -1,3 +1,4 @@
+import { fieldUI } from './field-ui.ts'
 import { pairUI } from './pair-ui.ts'
 import { spinUI } from './spin-ui.ts'
 import { observationUI } from './observation-ui.ts'
@@ -318,6 +319,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
   pairUI(insertExample)
+  fieldUI(insertExample)
   spinUI(insertExample)
   const refreshPhysics = physicsUI(insertExample)
   function openSheet(node?: NodeResult) {
