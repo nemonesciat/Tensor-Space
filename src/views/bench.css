@@ -1360,6 +1360,7 @@ body.schematic #tabs #benchTab.on {
   resize: vertical;
 }
 
+#tsrLab .callNav button[aria-pressed='true'],
 #tsrLab .components button[aria-pressed='true'] {
   background: #77e6d3;
   color: #08131f;
@@ -1369,4 +1370,22 @@ body.schematic #tabs #benchTab.on {
   overflow-wrap: anywhere;
   border-left: 2px solid #77e6d3;
   padding-left: 1em;
+}
+
+#tsrLab .lesson:not(:empty) {
+  display: block;
+  line-height: 1.5;
+  padding: 8px 10px;
+  background: #163039;
+  color: #97efe1;
+}
+#tsrLab .callNav .controls {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+#tsrLab .callNav button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }

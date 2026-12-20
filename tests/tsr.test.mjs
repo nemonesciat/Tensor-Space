@@ -1,3 +1,5 @@
+import { calls } from '../src/views/tsr-calls.ts'
+import { functionExample } from '../src/tensorscript/bridge.ts'
 import { breakdown } from '../src/views/tsr-components.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -70,4 +72,25 @@ test('the dual route preserves the exact scalar and exposes the contracted colum
     ),
     'f[1] × A[1, 2] = 3 × 2 = 6\nf[2] × A[2, 2] = (-2) × 1 = -2\nf[3] × A[3, 2] = 1 × 3 = 3\ng[2] = 7',
   )
+})
+
+test('Jacobi call navigation leads to exact results and the projected schematic agrees', () => {
+  const p = compile(functionExample),
+    r = evaluate(p)
+  const entries = calls(p)
+  assert.deepEqual(
+    entries.map((c) => c.name),
+    ['first', 'second', 'third'],
+  )
+  assert.deepEqual(
+    entries.map((c) => r.values[p.nodes[c.index].name][2]),
+    ['0', '-4', '4'],
+  )
+  const projected = runProgram(workbench(p), 0)
+  assert.equal(projected.length, p.nodes.length)
+  for (const [i, n] of p.nodes.entries()) {
+    const a = projected[i].value
+    assert.deepEqual([a[0], a[1], a[3], a[4]].map(String), r.values[n.name])
+  }
+  assert.deepEqual(calls(compile(example)), [])
 })

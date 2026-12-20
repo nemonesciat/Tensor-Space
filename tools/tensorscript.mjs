@@ -12,6 +12,8 @@ const files = [
   'language/types.ts',
   'language/indices.ts',
   'language/parser.ts',
+  'language/functions.ts',
+  'language/syntax.ts',
   'language/runtime.ts',
 ]
 const normalize = (s) => s.replaceAll('\r\n', '\n')

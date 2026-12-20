@@ -101,3 +101,7 @@ Open Workbench → Labs → TensorScript. Change add to sub on the right and ins
 ## 0.33 · Pullback and component inspection
 
 Follow f(Ax) and (fA)x through distinct spaces. Check the exact terms in g[2], change x, then try contracting the wrong index. The numerical Workbench embeds smaller spaces by zero padding. The original script retains its types and assertions.
+
+## 0.34 · Reusable functions
+
+In TensorScript, select Jacobi. Inspect the three cyclic terms at [2,1], open inner.AB and follow its source lines. Replace sub with add and rerun. The check covers the current inputs. JSON for function programs retains the original source including comments.

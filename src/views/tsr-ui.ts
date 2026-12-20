@@ -1,3 +1,4 @@
+import { renderCalls } from './tsr-calls.ts'
 import { components } from './tsr-components.ts'
 import { emitLean } from '../tensorscript/lean.ts'
 import {
@@ -10,7 +11,7 @@ import {
   print,
   type Program,
 } from '../tensorscript/core.ts'
-import { workbench, example, pullbackExample } from '../tensorscript/bridge.ts'
+import { workbench, functionExample, example, pullbackExample } from '../tensorscript/bridge.ts'
 import { lab, type Insert } from './lab-kit.ts'
 
 function download(name: string, content: string, type = 'text/plain') {
@@ -27,19 +28,19 @@ export function tsrUI(insert: Insert) {
     'TensorScript',
     `<div class="controls">
  <button class="prep">Run · Ctrl Enter</button>
- <button class="pullback">Pullback</button><button class="example">Distribution</button>
+ <button class="jacobi">Jacobi</button><button class="pullback">Pullback</button><button class="example">Distribution</button>
  <button class="open">Open .tsr / JSON</button>
  <input hidden type="file" accept=".tsr,.json,.txt">
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
- <textarea spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
+ <small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
  <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
- <pre style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
+ <div class="callNav"></div><pre style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
  <button class="send">＋ Insert calculations into Workbench</button>
  <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
- <details><summary>Quick start · exact integers</summary>In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
+ <details><summary>Quick start · exact integers</summary>In Jacobi, select a call, then an intermediate value. The Source buttons select the corresponding lines. Functions may call earlier functions. Give each argument a name and a type, then finish with return and end. The JSON export includes your source and comments. In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
     730,
   )
   const source = q<HTMLTextAreaElement>('textarea'),
@@ -54,6 +55,8 @@ export function tsrUI(insert: Insert) {
     ir = undefined
     translation = ''
     steps.replaceChildren()
+    q('.callNav').replaceChildren()
+    q('.lesson').textContent = ''
     q('.parents').replaceChildren()
     q('.components').replaceChildren()
     q('pre').textContent = ''
@@ -72,6 +75,7 @@ export function tsrUI(insert: Insert) {
     const deps = q('.parents')
     deps.replaceChildren()
     const program = ir
+    renderCalls(q('.callNav'), source, program, node, inspect)
     components(q('.components'), program, result, node)
     const format = (name: string) => {
       const values = result.values[name]
@@ -113,10 +117,21 @@ export function tsrUI(insert: Insert) {
     try {
       const p = compile(source.value)
       result = evaluate(p)
+      if (source.value.trim() === functionExample)
+        q('.lesson').textContent =
+          'One bracket, six calls. Inspect first, second and third at entry [2,1]. Why do they sum to zero? Change sub to add on line 5 and run again.'
       ir = p
       for (const node of p.nodes)
         steps.add(
-          new Option(node.line + ' · ' + node.name + ' · ' + describe(p, node) + ' · ' + node.op),
+          new Option(
+            (node.stack?.[0].line ?? node.line) +
+              ' · ' +
+              node.name +
+              ' · ' +
+              describe(p, node) +
+              ' · ' +
+              node.op,
+          ),
         )
       p.checks.forEach(({ left, right, line }, i) =>
         steps.add(
@@ -196,6 +211,10 @@ export function tsrUI(insert: Insert) {
     source.value = pullbackExample
     run()
   }
-  source.value = pullbackExample
+  q('.jacobi').onclick = () => {
+    source.value = functionExample
+    run()
+  }
+  source.value = functionExample
   run()
 }
