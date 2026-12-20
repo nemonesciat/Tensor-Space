@@ -1,3 +1,4 @@
+import { definitionGraph } from '../src/views/tsr-explorer.ts'
 import { snapshot } from '../src/views/tsr-grid.ts'
 import { calls } from '../src/views/tsr-calls.ts'
 import { functionExample } from '../src/tensorscript/bridge.ts'
@@ -110,4 +111,71 @@ assert Ric = g`),
   const n = p.nodes.find((n) => n.name === 'R')
   assert.deepEqual(runProgram(snapshot(p, n, r), 0)[0].value.map(String), r.values.R)
   assert.match(breakdown(p, r, p.nodes.at(-1), 0), /R\[2, 1, 2, 1\] = 1/)
+})
+
+test('Definition explorer links nested local computations to checks and direct users', () => {
+  const p = compile(functionExample)
+  const { roots, users } = definitionGraph(p)
+  assert.equal(roots.length, 1)
+  const [check] = roots
+  assert.equal(check.index, p.nodes.length)
+  assert.deepEqual(
+    check.children.map((b) => p.nodes[b.index].name),
+    ['J', 'zero'],
+  )
+  const local = p.nodes.findIndex((n) => n.name === 'first.inner.AB')
+  assert.deepEqual(
+    [...users[local]].map((i) => p.nodes[i].name),
+    ['first.inner'],
+  )
+  assert.equal(p.nodes[local].stack.length, 2)
+})
+
+test('Definition explorer keeps repeated operand positions with linear expansion', () => {
+  const lines = ['a0 = matrix(1,0,0,0,1,0,0,0,1)']
+  for (let i = 1; i <= 30; i++) lines.push(`a${i} = add(a${i - 1},a${i - 1})`)
+  lines.push('unused = vector(1,2,3)')
+  const { roots, users } = definitionGraph(compile(lines.join('\n')))
+  assert.equal(roots.length, 2)
+  let branch = roots[1]
+  for (let i = 30; i > 0; i--) {
+    const [primary, shared] = branch.children
+    assert.deepEqual(shared, { index: i - 1, shared: true, children: [] })
+    assert.deepEqual([...users[i - 1]], [i])
+    branch = primary
+  }
+  assert.deepEqual(branch.children, [])
+})
+
+import { experiments } from '../src/tensorscript/experiments.ts'
+import { lessons, mountExperiments } from '../src/views/tsr-experiments.ts'
+
+test('all pinned definitions open on a computed target and restore the original draft', () => {
+  const choose = {},
+    restore = {},
+    source = { value: 'unsaved' }
+  const visited = []
+  mountExperiments(
+    choose,
+    restore,
+    source,
+    () => {},
+    (key) => {
+      const program = compile(source.value)
+      const result = evaluate(program)
+      assert.ok(result.values[key])
+      assert.ok(result.checks.length && result.checks.every(Boolean))
+      visited.push(key)
+    },
+  )
+  for (const id of Object.keys(experiments)) {
+    choose.value = id
+    choose.onchange()
+    assert.equal(source.value, experiments[id])
+    assert.equal(visited.at(-1), lessons[id][0])
+  }
+  assert.deepEqual(visited, ['J', 'twoG', 'ab', 'value'])
+  restore.onclick()
+  assert.equal(source.value, 'unsaved')
+  assert.ok(restore.disabled)
 })

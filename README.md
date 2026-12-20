@@ -4,7 +4,7 @@
 
 **Workbench → Labs → Proof maps** · [Test dependencies](https://github.com/nemonesciat/TensorScript/blob/main/docs/BOUNDS.md) in ATG replication, the BSD rank outline, tensor rank and linear algebra. Disable assumptions, inspect countermodels and export a conditional Lean theorem. Saving .bounds preserves the source. Disabled premises are temporary.
 
-**Workbench → Labs → TensorScript** · Choose **Ricci** to inspect a four-slot curvature tensor. Fix two indices, inspect a slice and send its full tensor to a numerical sheet. Open **Library** to [explore 25 mathematical functions](https://github.com/nemonesciat/TensorScript/blob/main/docs/DOMAINS.md), try an example, restore your draft, or insert an import or editable definition. Choose **Jacobi** to [trace six calls to one commutator](https://github.com/nemonesciat/TensorScript/blob/main/docs/FUNCTIONS.md). Try **Pullback** and select **g → g[2]** in Trace to inspect one contraction. Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
+**Workbench → Labs → TensorScript** · Under **Definitions**, choose Nested Jacobi, Einstein · 2G, Lattice costs or Dual probe. Expand dependencies, inspect a local value or jump to its source. Restore source returns to your draft. [Experiment guide](https://github.com/nemonesciat/TensorScript/blob/main/docs/CALCULUS.md). Choose **Ricci** to inspect a four-slot curvature tensor. Fix two indices, inspect a slice and send its full tensor to a numerical sheet. Open **Library** to [explore 25 mathematical functions](https://github.com/nemonesciat/TensorScript/blob/main/docs/DOMAINS.md), try an example, restore your draft, or insert an import or editable definition. Choose **Jacobi** to [trace six calls to one commutator](https://github.com/nemonesciat/TensorScript/blob/main/docs/FUNCTIONS.md). Try **Pullback** and select **g → g[2]** in Trace to inspect one contraction. Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
 
 **Workbench → Labs → Quantum programs** · Write and inspect executable two-qubit calculations. [Five-lab guide](LABS.md).
 
@@ -110,7 +110,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.38 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.39 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

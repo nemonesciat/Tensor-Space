@@ -43,26 +43,19 @@ export function renderCalls(
   const trail = document.createElement('div')
   trail.className = 'controls'
   trail.textContent = 'Source '
-  function jump(line: number) {
-    const lines = source.value.split('\n')
-    const start = lines.slice(0, line - 1).reduce((offset, s) => offset + s.length + 1, 0)
-    source.focus()
-    source.setSelectionRange(start, start + lines[line - 1].length)
-    source.scrollTop = Math.max(0, ((line - 3) * source.scrollHeight) / lines.length)
-  }
   for (const frame of node.stack)
-    button(trail, frame.fn + ' · ' + frame.line, () => jump(frame.line))
+    button(trail, frame.fn + ' · ' + frame.line, () => jumpToLine(source, frame.line))
 
   if (node.origin && p.format === 'tensorscript/3') {
     const origin = node.origin
     const statement = source.value.split('\n')[node.line - 1].split('#')[0].trim()
     const body = resolveImport(statement, p.spaces, node.line).source
-    button(trail, 'Import · ' + node.line, () => jump(node.line))
+    button(trail, 'Import · ' + node.line, () => jumpToLine(source, node.line))
     const code = document.createElement('code')
     code.textContent =
       origin.id + ' · ' + origin.step + ' · ' + body.split('\n')[origin.step - 1].trim()
     trail.append(code)
-  } else button(trail, 'Definition · ' + node.line, () => jump(node.line))
+  } else button(trail, 'Definition · ' + node.line, () => jumpToLine(source, node.line))
   root.append(trail)
   const local = document.createElement('div')
   local.className = 'controls'
@@ -74,4 +67,12 @@ export function renderCalls(
     }
   })
   if (local.childElementCount) root.append(local)
+}
+
+export function jumpToLine(source: HTMLTextAreaElement, line: number) {
+  const lines = source.value.split('\n')
+  const start = lines.slice(0, line - 1).reduce((offset, s) => offset + s.length + 1, 0)
+  source.focus()
+  source.setSelectionRange(start, start + lines[line - 1].length)
+  source.scrollTop = Math.max(0, ((line - 3) * source.scrollHeight) / lines.length)
 }

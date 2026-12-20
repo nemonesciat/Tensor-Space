@@ -1,6 +1,8 @@
+import { mountExperiments } from './tsr-experiments.ts'
 import { evidence } from './tsr-evidence.ts'
 import { snapshot } from './tsr-grid.ts'
 import { libraryPanel } from './tsr-library.ts'
+import { explorer } from './tsr-explorer.ts'
 import { renderCalls } from './tsr-calls.ts'
 import { components } from './tsr-components.ts'
 import { emitLean } from '../tensorscript/lean.ts'
@@ -35,12 +37,17 @@ export function tsrUI(insert: Insert) {
  <button class="open">Open .tsr / JSON</button>
  <input hidden type="file" accept=".tsr,.json,.txt">
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
+ <div class="controls"><strong>Definitions</strong>
+ <select class="experiment" aria-label="Calculus of definitions experiment">
+ <option value="">Choose an experiment…</option><option value="nested-jacobi">Nested Jacobi</option>
+ <option value="einstein">Einstein · 2G</option><option value="lattice-cost">Lattice costs</option>
+ <option value="probe">Dual probe</option></select><button class="backDraft" disabled>Restore source</button></div>
  <div class="libraryPanel"></div><small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
  <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
- <div class="callNav"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
+ <div class="callNav"></div><div class="definitions"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
  <button hidden class="snapshot">Insert selected values as a sheet</button><button class="send">＋ Insert calculations into Workbench</button>
  <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
  <details><summary>Quick start · exact integers</summary>In Jacobi, select a call, then an intermediate value. The Source buttons select the corresponding lines. Functions may call earlier functions. Give each argument a name and a type, then finish with return and end. The JSON export includes your source and comments. In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
@@ -51,6 +58,7 @@ export function tsrUI(insert: Insert) {
     file = q<HTMLInputElement>('input[type=file]'),
     status = q('[role=status]'),
     score = q('.score')
+  let selectDefinition: ReturnType<typeof explorer> | undefined
   let ir: Program | undefined,
     translation = '',
     result: ReturnType<typeof evaluate>
@@ -60,6 +68,8 @@ export function tsrUI(insert: Insert) {
     translation = ''
     steps.replaceChildren()
     q('.callNav').replaceChildren()
+    q('.definitions').replaceChildren()
+    selectDefinition = undefined
     q('.lesson').textContent = ''
     q('.parents').replaceChildren()
     q('.components').replaceChildren()
@@ -72,6 +82,7 @@ export function tsrUI(insert: Insert) {
   function inspect(index: number) {
     if (!ir) return
     steps.selectedIndex = index
+    selectDefinition?.(index)
     q('.prev').disabled = index === 0
     q('.next').disabled = index === steps.length - 1
     const node = ir.nodes[index],
@@ -148,6 +159,7 @@ export function tsrUI(insert: Insert) {
         q('.lesson').textContent =
           'One bracket, six calls. Inspect first, second and third at entry [2,1]. Why do they sum to zero? Change sub to add on line 5 and run again.'
       ir = p
+      selectDefinition = explorer(q('.definitions'), source, p, result, inspect)
       for (const node of p.nodes)
         steps.add(
           new Option(
@@ -251,6 +263,19 @@ export function tsrUI(insert: Insert) {
     source.value = pullbackExample
     run()
   }
+  mountExperiments(
+    q<HTMLSelectElement>('.experiment'),
+    q<HTMLButtonElement>('.backDraft'),
+    source,
+    run,
+    (key, hint) => {
+      if (!ir) return
+      const i = ir.nodes.findIndex((n) => n.name === key)
+      if (i >= 0) inspect(i)
+      q('.lesson').textContent = hint
+      q<HTMLDetailsElement>('.definitions details').open = true
+    },
+  )
   q('.ricci').onclick = () => {
     source.value =
       'space V = 2\n# R^i_jkl = delta^i_k delta_jl - delta^i_l delta_jk\nI : V -> V = matrix(1,0,0,1)\ng : [V* V*] = tensor(1,0,0,1)\nP = I[^i,_k] g[_j,_l] -> ^i,_j,_k,_l\nQ = I[^i,_l] g[_j,_k] -> ^i,_j,_k,_l\nR = sub(P,Q)\nRic = R[^i,_j,_i,_l] -> _j,_l\nassert Ric = g'

@@ -1,7 +1,9 @@
 {
-  "commit": "d7a73612a876dfd7b55203191cd49cb47379ab93",
+  "commit": "177bcc42693d4b55bf205adee8be8af8eaf2a4ae",
   "hashes": {
     "core.ts": "48432bde5a53b3418ab5ec3a286f6f6100b07e182c55ff194feae1508dd83b59",
+    "language/expressions.ts": "52f8ce8e3e2be7cc06a1f3afda95967eaada27e18229cb09ecce7b20dfe4dde6",
+    "language/products.ts": "6928d0ef3ccd5efc91a3abf784c1731b4cd44dba35464d4242971b70ebd385b2",
     "language/wire.ts": "d24dc8dff2d2d8f78cace498b88b633f25756b7c4e10ef59634b8ed7444fb58e",
     "language/domains.ts": "cc3df203cb3b5b20b042522bd62eb53a7345a56b9bcbc0a7ec3089fb190da24d",
     "language/local.ts": "70f4b1d26c980d5159c5e591551e7b76390189337d001e23ff122a8821932302",
@@ -13,11 +15,12 @@
     "lean-named.ts": "773eddaa9ede13764c80f6b0afd51e0f5e76f0854390ffa562c11d42cafe92e3",
     "language/types.ts": "3ab786730102b7a94a824c01abbdbf5d9b15d5d6c9daa89368c796c0a8fa47ad",
     "language/indices.ts": "f1820a68d2b382b95f023ed5e9a7d6921cbff881e53b4ad51029a715ee0244a8",
-    "language/parser.ts": "41a43148fabe97d8ed9e0d75eae2a33b3bf40e0c145e1b8e543fe02ecd1722ed",
+    "language/parser.ts": "9f6e2a63e432ea59051a0373580f3cef5727065b22197160252f032dddad6f0f",
     "language/catalog.ts": "062d18b0cb8fd3e03943738805e50d19d030486c6a2bf98364844e19b5eb568e",
     "language/imports.ts": "2ec93014ba260e4f49aea0210ba1a7e5a9ea2730966d8adba49e8ff97c1e6071",
-    "language/functions.ts": "14dddcc6dda9609fc0671e0f7b333c6174124b49b8c8d4c44b75e5983352f0ac",
+    "language/functions.ts": "332927a6b5497736b212aaa1f3b22592aa2907f6b7f71038cc2872407bc35129",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
-    "language/runtime.ts": "2a004eff39dec70163d771497c8bbc8e048e2f62e6263722a0f9dc9cb3d24bd5"
+    "language/runtime.ts": "2a004eff39dec70163d771497c8bbc8e048e2f62e6263722a0f9dc9cb3d24bd5",
+    "experiments.ts": "db258fe92d23e7e6b31b722fa3309a8121fd233f283abf512b82681eba9a5b20"
   }
 }

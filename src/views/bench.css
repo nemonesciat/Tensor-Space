@@ -1542,3 +1542,57 @@ body.schematic #tabs #benchTab.on {
   max-height: 210px;
   overflow: auto;
 }
+#tsrLab .definitions {
+  background: #0c1c29;
+  border-radius: 7px;
+  color: #aed1dc;
+  font-size: 12px;
+}
+#tsrLab .definitions details {
+  padding: 8px;
+  border: 1px solid #315660;
+  border-radius: inherit;
+}
+#tsrLab .definitions summary {
+  cursor: pointer;
+  color: #85e5d7;
+  font-size: 14px;
+}
+#tsrLab .definitions .controls {
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+#tsrLab .tsrTree {
+  overflow: auto;
+  max-height: 228px;
+  margin-top: 8px;
+}
+#tsrLab .tsrChildren {
+  margin-left: 13px;
+  padding-left: 6px;
+  border-left: 1px solid #417f84;
+}
+#tsrLab .tsrRow {
+  display: grid;
+  grid-template-columns: 26px minmax(120px, 1fr) minmax(80px, auto) 52px;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 0;
+}
+#tsrLab .tsrRow button {
+  padding: 4px;
+  font-size: 12px;
+}
+#tsrLab .tsrRow button:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#tsrLab .tsrRow code {
+  color: #fbd196;
+  overflow-wrap: anywhere;
+}
+#tsrLab .tsrRow button[aria-pressed='true'] {
+  background: #77e6d3;
+  color: #08131f;
+}
