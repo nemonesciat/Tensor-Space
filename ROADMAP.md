@@ -14,9 +14,9 @@
 **Arithmetic transport.** Compare displacement, orientation, distortion, arithmetic cost, retained information and history dependence on common paths. Require explicit definitions and composition laws before reporting ATG observables.
 
 
-## Studio priorities after 0.65
+## Studio priorities after 0.66
 
-**Geometry for diagrams.** The [sculptor](SCULPTOR.md) captures a single 3×3 map. Next define explicit tangent frames and base points for diagram ports, carry maps between fibers along named routes, distinguish ambient projection from chart changes and re-evaluate complete compatible schematics. Add user-defined positive definite metric fields, signature diagnostics and chart domains.
+**Geometry for diagrams.** The [comparison studio](DIAGRAM-GEOMETRY.md) compiles supported Workbench diagrams to TensorScript with located vertices, wire waypoints and slot-wise transport. Next add arbitrary typed sheets, cross-chart paths, non-metric connections and named comparison frames. Keep the map snapshot tool for ambient projections.
 
 **Surface construction.** Extend the single graph to regular parametric patches, seam-aware vertex diagnostics and joint 3D views when an embedding is supplied.
 

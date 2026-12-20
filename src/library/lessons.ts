@@ -882,3 +882,13 @@ add(
   'The induced metric is unchanged by height inversion. With the upward normal, both principal curvatures reverse sign.',
   { kind: 'sculptor' },
 )
+
+add(
+  'Workbench',
+  'diagramGeometry',
+  'Diagram geometry',
+  'Can opposite contributions fail to cancel?',
+  'Compare gap, then change one side to Plane. Drag north onto south.',
+  'Each wire transports its tensor to the next node. Different routes can produce different arrival directions.',
+  { kind: 'diagramGeometry' },
+)

@@ -301,10 +301,13 @@ export function sculptorUI(
   compare.panel.querySelector('button')!.addEventListener('click', () => paint())
   choose('pull')
   refresh()
-  return (map: number[]) => {
-    open()
-    compare.show(map)
-    paint()
-    compare.panel.scrollIntoView({ block: 'nearest' })
-  }
+  return Object.assign(
+    (map: number[]) => {
+      open()
+      compare.show(map)
+      paint()
+      compare.panel.scrollIntoView({ block: 'nearest' })
+    },
+    { shape: () => s.h.slice() },
+  )
 }

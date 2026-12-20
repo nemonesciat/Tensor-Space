@@ -337,14 +337,15 @@ export function manifoldUI(insert: Insert) {
           .join(' · ')
       inspect()
       const fixedPath = graph.nodes.some(
-        (x) => x.op === 'holonomy' || x.op === 'transport' || x.op === 'along',
+        (x) =>
+          x.op === 'holonomy' || x.op === 'transport' || x.op === 'along' || x.op === 'vertex3',
       )
       q('[data-editor]').disabled = fixedPath
       if (fixedPath) {
         editorOnly(true)
         q('[data-editor]').textContent = 'Path in source'
         q('.score').textContent +=
-          ' · Fixed path. Use the Path Laboratory or Holonomy for animation.'
+          ' · Fixed path. Use the originating laboratory for interactive edits.'
       } else if (metric.options.length) {
         q('[data-focus]').disabled = false
         q('[data-lab]').hidden = false

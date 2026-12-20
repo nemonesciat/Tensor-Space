@@ -1,3 +1,4 @@
+import { diagramUI } from './diagram-ui.ts'
 import { sculptorUI } from './sculptor-ui.ts'
 import { atlasUI } from './atlas-ui.ts'
 import { pathsUI } from './paths-ui.ts'
@@ -406,6 +407,19 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     atlasStudio,
     () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
   )
+  const openDiagrams = diagramUI(
+    () => {
+      motion.stop()
+      if (path.length) throw Error('Return to Project to capture the complete schematic.')
+      if (!clean()) throw Error('Run or revert your Workbench draft first.')
+      return { source: scene.source, t: scene.t, layout: Object.fromEntries(positions), selected }
+    },
+    placeMap.shape,
+    (code) => openManifold(code, true),
+  )
+  const compareButton = el('button', 'Compare geometries')
+  compareButton.onclick = openDiagrams
+  $('labMenu').before(compareButton)
   pathsUI(insertExample, (source) => openManifold(source, true))
   loopsUI(insertExample, (source) => openManifold(source, true))
   seamsUI(insertExample, (source) => openManifold(source, true))
