@@ -1,5 +1,7 @@
 # Tensor Space development plan
-## Studio priorities after 0.55
+## Studio priorities after 0.56
+
+**Project structure.** Move toward a common project manifest with named objects, linked module views, explicit snapshots and a save preview. Keep existing schematic and network files importable.
 
 **Stitched spaces.** The first discrete workshop couples 4×4 sheets by axis and joins opposite x faces. Next allow arbitrary patch sizes and face pairs, define transition maps for vectors and covectors, check consistency around loops, and store the evolution operator with the samples in TensorScript. Compare higher-order tensor components before and after transport.
 

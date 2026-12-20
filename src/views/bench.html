@@ -37,7 +37,7 @@
     ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
       id="benchNumber"
     ></output>
-    <button id="saveBench">Save project</button
+    <button id="saveBench">Save schematic</button
     ><button
       id="openBench"
       title="Open a project, proof or catalog. Select several files to create a catalog."
@@ -52,18 +52,22 @@
     <span class="grow"></span
     ><button id="motionToggle" aria-controls="motion" aria-expanded="false">Timeline</button
     ><button id="bothPanes" class="on">Split</button><button id="graphPane">Diagram</button
-    ><button id="plotPane">3D view</button><button id="toggleDock" class="on">Inspector</button
+    ><button id="plotPane">3D view</button><select id="workspaceLayout" aria-label="Floating view and workspace background">
+ <option value="">Windows…</option>
+ <option value="graph">3D background · Float diagram</option>
+ <option value="plot">Diagram background · Float 3D</option>
+ </select><button id="toggleDock" class="on">Inspector</button
     ><button id="myLibrary">My functions</button>
   </div>
   <div id="benchStatus" role="status"></div>
   <div id="benchPanels">
     <div id="benchSurface">
-      <div id="benchGraph">
+      <div id="diagramWindow"><div id="benchGraph">
         <div id="sheet">
           <svg id="cables" aria-hidden="true"></svg>
           <div id="benchCards"></div>
         </div>
-      </div>
+      </div></div>
       <div
         class="handle"
         id="plotHandle"

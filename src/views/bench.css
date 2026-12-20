@@ -468,7 +468,7 @@ body.schematic #tabs #benchTab.on {
 #benchPanels.noDock #benchDock,
 #benchPanels.noDock #dockHandle,
 #benchPanels.graphOnly #probePane,
-#benchPanels.plotOnly #benchGraph,
+#benchPanels.plotOnly #diagramWindow,
 #benchPanels.graphOnly #plotHandle,
 #benchPanels.plotOnly #plotHandle {
   display: none;
@@ -1804,4 +1804,19 @@ body.schematic #tabs #benchTab.on {
   font:
     13px/1.6 Consolas,
     monospace;
+}
+
+#diagramWindow {
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ min-height:0;
+ flex:1;
+}
+#benchSurface:has(#diagramWindow.floating) #plotHandle {display:none}
+#benchSurface:has(#diagramWindow.floating) #probePane {flex:1}
+#bench #diagramWindow.floating #benchGraph {min-height:0}
+#bench #workspaceLayout {max-width:min(245px,85vw);color:#93ead9}
+@media (min-width:801px) and (max-width:1650px) and (max-height:925px){
+ #diagramWindow:not(.floating){min-height:212px}
 }

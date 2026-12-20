@@ -12,6 +12,9 @@ export function constrain(b: Bounds, width: number, height: number) {
 }
 let z = 50
 const panels = new Map<HTMLElement, () => void>()
+export function dockPanel(panel: HTMLElement) {
+  panels.get(panel)?.()
+}
 export function toolbox(
   panel: HTMLElement,
   title: string,

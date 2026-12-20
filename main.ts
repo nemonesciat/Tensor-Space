@@ -1,3 +1,4 @@
+import { workstation } from './src/views/workstation.ts'
 import { launchJourney } from './src/workshops/feedback.ts'
 import { installToolboxes } from './src/views/toolboxes.ts'
 import { benchUI } from './src/views/bench-ui.ts'
@@ -1086,6 +1087,7 @@ const loadBench = benchUI(
     : undefined,
 )
 installToolboxes()
+workstation()
 lab.preset(1)
 library((l) => {
   if (l.kind === 'feedback') {

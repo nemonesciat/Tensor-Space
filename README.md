@@ -1,5 +1,9 @@
 # Tensor Space
 
+**0.56 · [Workbench windows](https://nemonesciat.github.io/Tensor-Space/studio-056.html)** · Choose Windows… to float the diagram over 3D or float 3D over the diagram. Split returns both to the workspace. Labs are grouped by subject.
+
+Workbench saves the schematic separately. Network, Spaces, Three legs and Curvature share the top Save file. Model has a plugin export. Use the individual lab and proof exports for their results. Switching tabs does not create a project.
+
 **0.55 · [Stitched sheets](https://nemonesciat.github.io/Tensor-Space/sheets-055.html#stitched)** · [Cloud zoom and adjustable brushes](https://nemonesciat.github.io/Tensor-Space/sheets-055.html#metricCalculus) · [Workshop notes](SCULPT.md)
 
 **0.54 · [Paint a scalar field](https://nemonesciat.github.io/Tensor-Space/calculus-054.html#metricCalculus)** · Compare gradients, inspect the covariant Hessian and export a probe. [Workshop](SCULPT.md)
@@ -144,7 +148,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.55 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.56 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

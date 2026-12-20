@@ -12,3 +12,11 @@ assert.deepEqual(constrain({ x: 0, y: 0, w: 500, h: 500 }, 250, 150), {
   w: 242,
   h: 142,
 })
+
+import { labGroup } from '../src/views/workstation.ts'
+import { readFileSync } from 'node:fs'
+assert.equal(labGroup('sheetLab'), labGroup('reliefLab'))
+assert.notEqual(labGroup('tsrLab'), labGroup('programLab'))
+const page = readFileSync('Tensor Space.html', 'utf8')
+for (const id of ['workspaceLayout', 'diagramWindow', 'benchGraph', 'probePane', 'plotHandle'])
+  assert.equal(page.split('id="' + id + '"').length, 2, id)

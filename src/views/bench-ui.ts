@@ -821,11 +821,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       motion.open(true)
       inspect()
     }
-    $('bothPanes').click()
+    const floating = $('benchSurface').querySelector('.floating')
+    if (!floating) $('bothPanes').click()
     $('probeFit').click()
     $('sumView').click()
     if (demo) {
-      if (window.innerWidth <= 1650) $('plotPane').click()
+      if (!floating && window.innerWidth <= 1650) $('plotPane').click()
       $('fixedProbe').click()
       status(demo.action)
     }
