@@ -3,6 +3,7 @@ import { toolbox, dockPanel } from './toolboxes.ts'
 export function labGroup(id: string) {
   if (
     [
+      'loopsLab',
       'seamsLab',
       'filmLab',
       'stokesLab',

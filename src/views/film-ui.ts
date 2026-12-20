@@ -1,3 +1,4 @@
+import { inlineEditor } from './inline-code.ts'
 import { lab } from './lab-kit.ts'
 import { studioFile } from '../project/archive.ts'
 import { drawFilm } from './film-plot.ts'
@@ -31,7 +32,7 @@ const html = `
 <p>1. Reset, flatten and pin. Raise the film into a dome, then pull it into a bowl. The gold wire stays put. On the round rim α = −y dx + x dy, so the positively oriented circulation is 2π. The film is a prescribed deformation, not a physical equilibrium.</p>
 <p>2. Set steps to 4 and double repeatedly. Each integral uses independent midpoint samples. The gap is numerical disagreement, not an error bound. The display mesh stays fixed. Reverse orientation to change both signs.</p>
 <p>3. Pin again. Add a lens at the violet probe. Compare area and flux per metric area. The one-form and its derivative are fixed. Choose the twisted ribbon to see the effect of a different boundary.</p></details>
-<details><summary>TensorScript · last applied calculation</summary><textarea rows="6" readonly aria-label="Film program"></textarea></details>`
+<details><summary>TensorScript · last applied calculation</summary><button data-inline>Edit here</button><textarea rows="6" readonly aria-label="Film program"></textarea></details>`
 export function filmUI() {
   const { q, root, open } = lab('filmLab', 'Geometric integration · Soap film', html, 1110)
   const canvas = q<HTMLCanvasElement>('canvas')
@@ -215,6 +216,12 @@ export function filmUI() {
     reset()
     open()
   })
+  inlineEditor(
+    root,
+    'film',
+    () => study.source,
+    () => {},
+  )
   studioFile.register(
     'film',
     () => ({ ...s }),

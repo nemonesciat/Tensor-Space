@@ -1,6 +1,6 @@
 # Stitched manifolds
 
-[Open the workshop](https://nemonesciat.github.io/Tensor-Space/seams-061.html#seams) or choose **Workbench → Labs → Geometry & fields → Stitched manifolds**. The laboratory joins two to five unit strips edge to edge.
+[Open the workshop](https://nemonesciat.github.io/Tensor-Space/loops-062.html#seams) or choose **Workbench → Labs → Geometry & fields → Stitched manifolds**. The laboratory joins two to five unit strips edge to edge.
 
 ## Try a crossing
 
@@ -10,6 +10,10 @@
 4. Change bend. The strip changes shape without changing its intrinsic metric. Drag to orbit, use the wheel to zoom, or choose Fit. Join an additional strip, then try your own inputs on A.
 
 Each patch is a unit-speed circular arc or straight segment swept in a fixed transverse direction. The transverse range is [−0.62,0.62]. Joined edges agree in position and tangent plane. A sign change reverses one coordinate. An apparent intersection in the picture creates no extra seam. The strips are intrinsically flat. They do not implement arbitrary mesh gluing or general curved parallel transport.
+
+## Edit the program
+
+Click **Edit here** to run TensorScript in this window. Use **Apply inputs to scene** for component edits on vA, aA and TA. [Draft and export behavior](HOLONOMY.md#edit-here)
 
 ## Export the calculation
 

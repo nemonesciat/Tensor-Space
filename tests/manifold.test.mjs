@@ -16,7 +16,7 @@ const ctx = new Proxy(
   },
 )
 test('all geometry examples trace finite paths and transport vectors around closed loops', () => {
-  assert.equal(Object.keys(geometryExamples).length, 11)
+  assert.equal(Object.keys(geometryExamples).length, 12)
   for (const [id, source] of Object.entries(geometryExamples)) {
     const graph = geometry(source)
     const field = graph.nodes[0].field
@@ -44,10 +44,11 @@ test('all geometry examples trace finite paths and transport vectors around clos
       if (sample === loop)
         assert.ok(Math.hypot(...end.point.map((x, i) => x - field.point[i])) < 1e-10)
       else assert.ok(Math.abs(end.speed2 - sample[0].speed2) < 1e-5, id)
-      assert.equal(
-        geometry(source, { metric: 'g', point: end.point }).nodes[0].field.point.length,
-        n,
-      )
+      // A reflected seam closes in one circuit only on the centerline.
+      if (id === 'mobius' && end.point[1] !== 0)
+        assert.throws(() => geometry(source, { metric: 'g', point: end.point }), /reflected seam/)
+      const point = id === 'mobius' ? [end.point[0], 0] : end.point
+      assert.equal(geometry(source, { metric: 'g', point }).nodes[0].field.point.length, n)
       drawPath({ getContext: () => ctx }, sample, 45, view, 0.65, 0.38)
     }
   }

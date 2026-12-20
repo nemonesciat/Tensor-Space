@@ -2220,21 +2220,21 @@ body.schematic #tabs #benchTab.on {
   width: 100%;
 }
 
-#seamsLab .experiment {
+:is(#seamsLab, #loopsLab) .experiment {
   container-type: inline-size;
 }
-#seamsLab .seamGrid {
+:is(#seamsLab, #loopsLab) .seamGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
   gap: 14px;
   align-items: start;
 }
 @container (max-width:790px) {
-  #seamsLab .seamGrid {
+  :is(#seamsLab, #loopsLab) .seamGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-#seamsLab .seamSide {
+:is(#seamsLab, #loopsLab) .seamSide {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -2243,46 +2243,80 @@ body.schematic #tabs #benchTab.on {
   padding: 13px;
   border-radius: 10px;
 }
-#seamsLab .seamSide b {
+:is(#seamsLab, #loopsLab) .seamSide b {
   color: #67e6d3;
 }
-#seamsLab input:not([type='checkbox']) {
+:is(#seamsLab, #loopsLab) input:not([type='checkbox']) {
   flex: 1;
   min-width: 0;
 }
-#seamsLab canvas {
+:is(#seamsLab, #loopsLab) canvas {
   aspect-ratio: 900/510;
   cursor: grab;
   margin: 0 0 10px;
 }
-#seamsLab small {
+:is(#seamsLab, #loopsLab) small {
   display: block;
   color: #a7c2d9;
   margin: 5px 0;
 }
-#seamsLab pre {
+:is(#seamsLab, #loopsLab) pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #c9e5ff;
   line-height: 1.5;
 }
-#seamsLab [data-warning] {
+:is(#seamsLab, #loopsLab) [data-warning] {
   color: #ffba83;
 }
-#seamsLab textarea {
+:is(#seamsLab, #loopsLab) textarea {
   width: 100%;
 }
-#seamsLab textarea[hidden] {
+:is(#seamsLab, #loopsLab) textarea[hidden] {
   display: none;
 }
 
-#seamsLab [data-math] {
+:is(#seamsLab, #loopsLab) [data-math] {
   overflow: auto;
   background: #091621;
   padding: 8px;
   border-radius: 8px;
 }
-#seamsLab .katex-display {
+:is(#seamsLab, #loopsLab) .katex-display {
   width: max-content;
   margin: 12px auto;
+}
+
+#bench .inlineCode {
+  background: #0a1726;
+  border: 1px solid #347b83;
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 0;
+}
+#bench .inlineCode textarea {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  resize: vertical;
+  font: 14px/1.5 monospace;
+  white-space: pre;
+  overflow: auto;
+}
+#bench .inlineCode pre {
+  max-height: 180px;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: #9be9da;
+}
+#bench .inlineCode[hidden] {
+  display: none;
+}
+
+#loopsLab canvas {
+  aspect-ratio: 740/518;
+}
+#loopsLab [data-error] {
+  color: #ffb083;
 }

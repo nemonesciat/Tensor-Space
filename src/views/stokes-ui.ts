@@ -1,3 +1,4 @@
+import { inlineEditor } from './inline-code.ts'
 import { contextActions, type Action } from './view-actions.ts'
 import { lab } from './lab-kit.ts'
 import { drawPatch, locate } from './stokes-plot.ts'
@@ -30,7 +31,7 @@ const html = `
 <p>2. Choose Cubic shear. Set subdivisions to 1, then 24. The edge midpoint and surface centroid rules sample independently. Their difference measures disagreement, not an error bound.</p>
 <p>3. Try Vertical field. Flatten the patch, then increase bend. The dz contribution appears on a curved graph. With Exact differential, F = ∇(x² + y² + z²), the true closed integral is zero.</p>
 <p>Use integer polynomials in x, y, z with explicit *. Stamps add polynomial vortices centered on the nearest half unit and affect the whole chart. Drawn loops close automatically. Overlap counts with signed multiplicity. Each fan sector also has two radial edges, so one gold edge alone need not balance one sector.</p></details>
-<details><summary>Executable TensorScript · current calculation</summary><textarea readonly rows="14" aria-label="Stokes source"></textarea></details>`
+<details><summary>Executable TensorScript · current calculation</summary><button data-inline>Edit here</button><textarea readonly rows="14" aria-label="Stokes source"></textarea></details>`
 export function stokesUI() {
   const { q, root, open, play, stop } = lab(
     'stokesLab',
@@ -343,6 +344,7 @@ export function stokesUI() {
     load(0)
     open()
   })
+  inlineEditor(root, 'stokes', () => chart.source, stop)
   studioFile.register(
     'stokes',
     () => s,

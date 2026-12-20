@@ -1,3 +1,4 @@
+import { inlineEditor, literalEdits } from './inline-code.ts'
 import katex from 'katex'
 import { lab, type Insert } from './lab-kit.ts'
 import { studioFile } from '../project/archive.ts'
@@ -5,7 +6,7 @@ import { startSeams, letters, notation, stitch, type Assembly } from '../geometr
 import { drawSeams } from './seams-plot.ts'
 const fmt = (x: number) => String(+x.toPrecision(5))
 const html = `
-<div class="controls"><button data-add>+ Join strip</button><button data-drop>Remove last</button><button data-home>Fit</button><button data-reset>Reset</button><button data-open>Open TensorScript</button><button data-insert>Insert schematic</button></div>
+<div class="controls"><button data-add>+ Join strip</button><button data-drop>Remove last</button><button data-home>Fit</button><button data-reset>Reset</button><button data-inline>Edit here</button><button data-open>Open TensorScript</button><button data-insert>Insert schematic</button></div>
 <div class="seamGrid"><div>
 <canvas width="1800" height="1020" aria-label="Joined strips and local vector and dual components"></canvas>
 <div class="controls"><button data-play>▶ Travel</button><button data-prev>← Seam</button><input aria-label="Path distance" type="range" min="0" step=".001" data-time><button data-next>Seam →</button></div>
@@ -24,7 +25,7 @@ const html = `
 <b>03　Compare across a seam</b><pre data-cross></pre>
 </div></div>
 <div data-warning role="alert"></div>
-<div class="controls"><select data-export aria-label="Output format"><option>TensorScript · whole chain</option><option>Schematic · mixed tensor</option><option>Schematic · vector and dual</option><option>LaTeX · Einstein notation</option></select><button data-save>Download</button><button data-source>Show source</button></div>
+<div class="controls"><select data-export aria-label="Output format"><option>TensorScript · whole chain</option><option>Schematic · mixed tensor</option><option>Schematic · vector and dual</option><option>LaTeX · Einstein notation</option></select><button data-save>Download</button><button data-inline>Edit here</button><button data-source>Show source</button></div>
 <small>Insert schematic uses the chosen schematic or defaults to the mixed tensor. The vector diagram uses the xy plane with an identity z axis. Save Project for the editable assembly.</small>
 <div data-math hidden></div><textarea hidden readonly aria-label="Export preview" rows="9"></textarea>
 <details><summary>Workshop · What actually changes?</summary>
@@ -33,7 +34,7 @@ const html = `
 <p>3. Join another strip. Each right edge meets the next left edge at equal transverse distance. These are intrinsically flat strips with a continuous tangent plane. A visual self-crossing creates no extra join. The metric gap and round-trip error are maximum absolute component differences.</p>
 <p>4. Insert the mixed schematic. Edit a typed Jacobian or the initial tensor. Follow the resulting components downstream. The schematic is an independent calculation after insertion.</p></details>`
 export function seamsUI(insert: Insert, openGeometry: (src: string) => void) {
-  const { q, open, play, stop } = lab(
+  const { q, root, open, play, stop } = lab(
     'seamsLab',
     'Stitched manifolds · Crossing a seam',
     html,
@@ -280,6 +281,18 @@ export function seamsUI(insert: Insert, openGeometry: (src: string) => void) {
       return () => restore(raw)
     },
     startSeams,
+  )
+  inlineEditor(
+    root,
+    'seams',
+    () => study.source,
+    pause,
+    (code) => {
+      const [v, a, T] = literalEdits(code, study.source, ['vA', 'aA', 'TA'])
+      const next = { ...s, v, a, T }
+      stitch(next)
+      restore(next)
+    },
   )
   restore(s)
 }

@@ -16,6 +16,7 @@ fs.copyFileSync(new URL('index.html', out), new URL('tools-058.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('stokes-059.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('film-060.html', out))
 fs.copyFileSync(new URL('index.html', out), new URL('seams-061.html', out))
+fs.copyFileSync(new URL('index.html', out), new URL('loops-062.html', out))
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const groups = [...new Set(lessons.map((l) => l.group))]
 if (

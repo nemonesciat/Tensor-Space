@@ -833,3 +833,13 @@ add(
   'Each Jacobian changes upper slots and its inverse transpose changes lower slots. Pairings survive the coordinate change.',
   { kind: 'seams' },
 )
+
+add(
+  'Workbench',
+  'holonomy',
+  'Holonomy · Around a Möbius band',
+  'What returns after one lap and after two?',
+  'Press Travel twice. Compare a diagonal tensor with the initial mixed tensor, then try the sphere.',
+  'The return map combines parallel transport with the closing identification. A reflected seam and a half-turn rotation have different determinants.',
+  { kind: 'holonomy' },
+)

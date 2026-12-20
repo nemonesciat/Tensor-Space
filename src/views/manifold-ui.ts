@@ -23,6 +23,7 @@ const titles: Record<keyof typeof geometryExamples, string> = {
   'metric-polar': 'Flat plane · polar',
   'metric-hyperbolic': 'Hyperbolic half-plane',
   'metric-product': 'Sphere × line',
+  mobius: 'Möbius · return map',
   stitched: 'Stitched charts · seam',
   'metric-overlap': 'Polar ↔ Cartesian',
   'metric-mixed': 'Mixed tides · changing axes',
@@ -102,6 +103,10 @@ export function manifoldUI(insert: Insert) {
   }
   function clear() {
     pause()
+    if (q('[data-editor]').disabled) {
+      q('[data-editor]').disabled = false
+      editorOnly(false)
+    }
     focusPlot(false)
     tides.clear()
     path = []
@@ -330,7 +335,13 @@ export function manifoldUI(insert: Insert) {
           )
           .join(' · ')
       inspect()
-      if (metric.options.length) {
+      const fixedPath = graph.nodes.some((x) => x.op === 'holonomy' || x.op === 'transport')
+      q('[data-editor]').disabled = fixedPath
+      if (fixedPath) {
+        editorOnly(true)
+        q('[data-editor]').textContent = 'Path in source'
+        q('.score').textContent += ' · Fixed path. Use the Holonomy lab for animated examples.'
+      } else if (metric.options.length) {
         q('[data-focus]').disabled = false
         q('[data-lab]').hidden = false
         setup()
@@ -600,7 +611,7 @@ export function manifoldUI(insert: Insert) {
       editorOnly(false)
       if (assembly) {
         const id = 'assembly-' + ++assemblies
-        ex.add(new Option('Seam calculation ' + assemblies, id))
+        ex.add(new Option('Lab calculation ' + assemblies, id))
         load(id, raw)
       } else load('custom', raw)
     }
