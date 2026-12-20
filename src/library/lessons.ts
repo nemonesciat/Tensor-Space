@@ -862,3 +862,13 @@ add(
   'The rotation per signed tangent area approaches Gaussian curvature for small simple loops.',
   { kind: 'paths', preset: 1 },
 )
+
+add(
+  'Workbench',
+  'atlas',
+  'Manifold construction',
+  'Which turns come from the metric?',
+  'Press Travel, compare both views, then clear paint and replay. Choose New square to build your own.',
+  'Each seam identifies tangent frames. The unfolded view removes those identifications from the display. The painted metric determines the Levi-Civita connection.',
+  { kind: 'atlas' },
+)

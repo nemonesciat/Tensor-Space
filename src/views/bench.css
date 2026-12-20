@@ -2220,21 +2220,21 @@ body.schematic #tabs #benchTab.on {
   width: 100%;
 }
 
-:is(#seamsLab, #loopsLab, #pathsLab) .experiment {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .experiment {
   container-type: inline-size;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) .seamGrid {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .seamGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
   gap: 14px;
   align-items: start;
 }
 @container (max-width:790px) {
-  :is(#seamsLab, #loopsLab, #pathsLab) .seamGrid {
+  :is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .seamGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-:is(#seamsLab, #loopsLab, #pathsLab) .seamSide {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .seamSide {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -2243,46 +2243,46 @@ body.schematic #tabs #benchTab.on {
   padding: 13px;
   border-radius: 10px;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) .seamSide b {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .seamSide b {
   color: #67e6d3;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) input:not([type='checkbox']) {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) input:not([type='checkbox']) {
   flex: 1;
   min-width: 0;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) canvas {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) canvas {
   aspect-ratio: 900/510;
   cursor: grab;
   margin: 0 0 10px;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) small {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) small {
   display: block;
   color: #a7c2d9;
   margin: 5px 0;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) pre {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #c9e5ff;
   line-height: 1.5;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) [data-warning] {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) [data-warning] {
   color: #ffba83;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) textarea {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) textarea {
   width: 100%;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) textarea[hidden] {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) textarea[hidden] {
   display: none;
 }
 
-:is(#seamsLab, #loopsLab, #pathsLab) [data-math] {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) [data-math] {
   overflow: auto;
   background: #091621;
   padding: 8px;
   border-radius: 8px;
 }
-:is(#seamsLab, #loopsLab, #pathsLab) .katex-display {
+:is(#seamsLab, #loopsLab, #pathsLab, #atlasLab) .katex-display {
   width: max-content;
   margin: 12px auto;
 }
@@ -2331,4 +2331,29 @@ body.schematic #tabs #benchTab.on {
 }
 #pathsLab [data-result] {
   font-size: 12px;
+}
+
+#atlasLab .experiment canvas {
+  aspect-ratio: auto;
+  width: 100%;
+  height: auto;
+  position: static;
+  cursor: crosshair;
+}
+#atlasLab .experiment canvas[data-strip] {
+  cursor: default;
+}
+#atlasLab .experiment .on {
+  background: #69ddcb;
+  color: #071321;
+}
+#atlasLab .seamSide pre {
+  margin: 0;
+  font-size: 12px;
+}
+#atlasLab [data-warning]:not(:empty) {
+  padding: 8px;
+}
+#atlasLab input[type='checkbox'] {
+  flex: none;
 }

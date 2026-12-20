@@ -1,3 +1,4 @@
+import { atlasUI } from './atlas-ui.ts'
 import { pathsUI } from './paths-ui.ts'
 import { loopsUI } from './loops-ui.ts'
 import { seamsUI } from './seams-ui.ts'
@@ -397,6 +398,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   sheetsUI()
   stokesUI()
   filmUI()
+  atlasUI(insertExample, (source) => openManifold(source, true))
   pathsUI(insertExample, (source) => openManifold(source, true))
   loopsUI(insertExample, (source) => openManifold(source, true))
   seamsUI(insertExample, (source) => openManifold(source, true))

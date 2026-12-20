@@ -24,6 +24,7 @@ const files = [
   'fields/manifold.ts',
   'fields/holonomy.ts',
   'fields/paths.ts',
+  'fields/atlas.ts',
   'fields/tides.ts',
   'fields/relief.ts',
   'fields/direction.ts',

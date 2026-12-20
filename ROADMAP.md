@@ -1,7 +1,7 @@
 # Tensor Space development plan
 ## Mathematical studio roadmap
 
-**Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to multiple charts, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.
+**Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to general chart overlaps, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.
 
 **Manifold construction.** Build patches and atlases, stitch edges and faces, extrude, introduce handles and twists, paint metrics and browse higher-dimensional slices. Keep embedding, topology and intrinsic geometry distinct.
 
@@ -14,7 +14,9 @@
 **Arithmetic transport.** Compare displacement, orientation, distortion, arithmetic cost, retained information and history dependence on common paths. Require explicit definitions and composition laws before reporting ATG observables.
 
 
-## Studio priorities after 0.63
+## Studio priorities after 0.64
+
+**Manifold construction.** The [atlas workshop](ATLAS.md) supports square edge pairs, conformal brushes and transport along a route of up to eight crossings. Next inspect total angles and boundary links at vertices, add a curvature probe spanning patches, then support general transitions and anisotropic painting subject to metric compatibility.
 
 **Project structure.** [Project v1](PROJECTS.md) includes a searchable explorer, a shared file, switchable views, component links and five layout presets. Extend links to general contractions, give cross-module references persistent identities and add selective export with data redaction.
 
