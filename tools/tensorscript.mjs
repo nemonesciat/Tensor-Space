@@ -23,6 +23,7 @@ const files = [
   'fields/differential.ts',
   'fields/manifold.ts',
   'fields/holonomy.ts',
+  'fields/paths.ts',
   'fields/tides.ts',
   'fields/relief.ts',
   'fields/direction.ts',

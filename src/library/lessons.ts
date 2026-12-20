@@ -843,3 +843,22 @@ add(
   'The return map combines parallel transport with the closing identification. A reflected seam and a half-turn rotation have different determinants.',
   { kind: 'holonomy' },
 )
+
+add(
+  'Workbench',
+  'paths',
+  'Path Laboratory',
+  'Can two routes disagree at the same destination?',
+  'Pin route, Mirror v, then press Travel. Try Plane and compare.',
+  'Parallel transport depends on the connection and can depend on the route. The pin uses the current surface and inputs.',
+  { kind: 'paths', preset: 0 },
+)
+add(
+  'Workbench',
+  'curvatureProbe',
+  'Measure curvature',
+  'Can a transported arrow detect curvature?',
+  'Choose End, compare the five loop sizes, then Reverse and switch to Saddle.',
+  'The rotation per signed tangent area approaches Gaussian curvature for small simple loops.',
+  { kind: 'paths', preset: 1 },
+)

@@ -1,9 +1,24 @@
 # Tensor Space development plan
-## Studio priorities after 0.62
+## Mathematical studio roadmap
+
+**Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to multiple charts, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.
+
+**Manifold construction.** Build patches and atlases, stitch edges and faces, extrude, introduce handles and twists, paint metrics and browse higher-dimensional slices. Keep embedding, topology and intrinsic geometry distinct.
+
+**Editable fields.** Add stress, strain, electromagnetism, flow, vorticity, Riemannian and Lorentzian metrics, gauge connections, diffusion and conductivity with compatible operators and units.
+
+**Bidirectional representations.** Synchronize geometry, schematic, TensorScript, indexed notation and evidence where translation is defined. Preserve noninvertible choices and source provenance. Every new object should support construction, inspection, execution, composition, editing, serialization, documentation and independent checks wherever applicable.
+
+**Experiment notebook.** Save scenes, conjectures, parameter sweeps, derivations, counterexamples and evidence in replayable, publication-ready sequences.
+
+**Arithmetic transport.** Compare displacement, orientation, distortion, arithmetic cost, retained information and history dependence on common paths. Require explicit definitions and composition laws before reporting ATG observables.
+
+
+## Studio priorities after 0.63
 
 **Project structure.** [Project v1](PROJECTS.md) includes a searchable explorer, a shared file, switchable views, component links and five layout presets. Extend links to general contractions, give cross-module references persistent identities and add selective export with data redaction.
 
-**Stitched spaces.** The [strip studio](SEAMS.md) supports continuous tangents, metric checks and typed component transformations across a chain. The [holonomy workshop](HOLONOMY.md) tracks parallel transport and seam identification on prescribed circuits. Next extend arbitrary assemblies with end-to-end gluing and user-defined paths.
+**Stitched spaces.** The [strip studio](SEAMS.md) supports continuous tangents, metric checks and typed component transformations across a chain. The [holonomy workshop](HOLONOMY.md) tracks parallel transport and seam identification on prescribed circuits. Next extend arbitrary assemblies with end-to-end gluing and [drawn paths](PATHS.md) across seams.
 
 **Discrete sheets.** The first discrete workshop couples 4×4 sheets by axis and joins opposite x faces. Next allow arbitrary patch sizes and face pairs, define transition maps for vectors and covectors, check consistency around loops, and store the evolution operator with the samples in TensorScript. Compare higher-order tensor components before and after transport.
 

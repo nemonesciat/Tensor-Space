@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'paths') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new CustomEvent('paths-workshop', { detail: l.preset }))
   } else if (l.kind === 'holonomy') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('loops-workshop'))

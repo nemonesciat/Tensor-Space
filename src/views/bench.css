@@ -2220,21 +2220,21 @@ body.schematic #tabs #benchTab.on {
   width: 100%;
 }
 
-:is(#seamsLab, #loopsLab) .experiment {
+:is(#seamsLab, #loopsLab, #pathsLab) .experiment {
   container-type: inline-size;
 }
-:is(#seamsLab, #loopsLab) .seamGrid {
+:is(#seamsLab, #loopsLab, #pathsLab) .seamGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
   gap: 14px;
   align-items: start;
 }
 @container (max-width:790px) {
-  :is(#seamsLab, #loopsLab) .seamGrid {
+  :is(#seamsLab, #loopsLab, #pathsLab) .seamGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-:is(#seamsLab, #loopsLab) .seamSide {
+:is(#seamsLab, #loopsLab, #pathsLab) .seamSide {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -2243,46 +2243,46 @@ body.schematic #tabs #benchTab.on {
   padding: 13px;
   border-radius: 10px;
 }
-:is(#seamsLab, #loopsLab) .seamSide b {
+:is(#seamsLab, #loopsLab, #pathsLab) .seamSide b {
   color: #67e6d3;
 }
-:is(#seamsLab, #loopsLab) input:not([type='checkbox']) {
+:is(#seamsLab, #loopsLab, #pathsLab) input:not([type='checkbox']) {
   flex: 1;
   min-width: 0;
 }
-:is(#seamsLab, #loopsLab) canvas {
+:is(#seamsLab, #loopsLab, #pathsLab) canvas {
   aspect-ratio: 900/510;
   cursor: grab;
   margin: 0 0 10px;
 }
-:is(#seamsLab, #loopsLab) small {
+:is(#seamsLab, #loopsLab, #pathsLab) small {
   display: block;
   color: #a7c2d9;
   margin: 5px 0;
 }
-:is(#seamsLab, #loopsLab) pre {
+:is(#seamsLab, #loopsLab, #pathsLab) pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #c9e5ff;
   line-height: 1.5;
 }
-:is(#seamsLab, #loopsLab) [data-warning] {
+:is(#seamsLab, #loopsLab, #pathsLab) [data-warning] {
   color: #ffba83;
 }
-:is(#seamsLab, #loopsLab) textarea {
+:is(#seamsLab, #loopsLab, #pathsLab) textarea {
   width: 100%;
 }
-:is(#seamsLab, #loopsLab) textarea[hidden] {
+:is(#seamsLab, #loopsLab, #pathsLab) textarea[hidden] {
   display: none;
 }
 
-:is(#seamsLab, #loopsLab) [data-math] {
+:is(#seamsLab, #loopsLab, #pathsLab) [data-math] {
   overflow: auto;
   background: #091621;
   padding: 8px;
   border-radius: 8px;
 }
-:is(#seamsLab, #loopsLab) .katex-display {
+:is(#seamsLab, #loopsLab, #pathsLab) .katex-display {
   width: max-content;
   margin: 12px auto;
 }
@@ -2319,4 +2319,16 @@ body.schematic #tabs #benchTab.on {
 }
 #loopsLab [data-error] {
   color: #ffb083;
+}
+
+#pathsLab .experiment canvas {
+  aspect-ratio: 760/540;
+  width: 100%;
+  height: auto;
+  position: static;
+  touch-action: none;
+  cursor: crosshair;
+}
+#pathsLab [data-result] {
+  font-size: 12px;
 }

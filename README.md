@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.63 · [Path Laboratory](https://nemonesciat.github.io/Tensor-Space/paths-063.html#paths)** · Draw and compare routes, transport tensors and [measure Gaussian curvature](https://nemonesciat.github.io/Tensor-Space/paths-063.html#curvatureProbe). [Workshop](PATHS.md) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Paths)
+
 **0.62 · [Holonomy](https://nemonesciat.github.io/Tensor-Space/loops-062.html#holonomy)** · Take a tensor around a Möbius band, cylinder, sphere or torus. [Workshop and inline editor](HOLONOMY.md) · [Edit a stitched assembly](https://nemonesciat.github.io/Tensor-Space/loops-062.html#seams) · [Mathematics](https://github.com/nemonesciat/TensorScript/wiki/Holonomy)
 
 **0.61 · [Stitched manifolds](https://nemonesciat.github.io/Tensor-Space/seams-061.html#seams)** · Join strips, edit their charts and watch tensor components change. Export executable schematics, TensorScript and indexed LaTeX. [Workshop](SEAMS.md) · [Mathematics](https://github.com/nemonesciat/TensorScript/wiki/Seams)
