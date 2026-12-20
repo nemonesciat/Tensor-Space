@@ -1,5 +1,7 @@
 # Tensor Space
 
+**Workbench → Labs → Entanglement** · Prepare a Bell pair or apply H A and CNOT to |00⟩. The arrows show reduced states, the grid shows Pauli correlations and the four XZ axes control ideal CHSH expectations.
+
 [Spin lab](SPIN.md) · Workbench → Spin lab. Compose Hamiltonian pulses, compare the Bloch sphere with a coherent reference and insert the current operators.
 
 [Adaptive observation](OBSERVATION.md) · Workbench → Observe. Replay 17 questions or choose your own branch.
@@ -94,6 +96,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.26 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.27 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

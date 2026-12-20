@@ -1303,3 +1303,59 @@ body.schematic #tabs #benchTab.on {
 #spinLab output {
   min-width: 60px;
 }
+
+.experiment canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #2a4863;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 40%, #152d46, #070f1b);
+  touch-action: none;
+}
+.experiment .controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.experiment .ranges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(242px, 100%), 1fr));
+  gap: 8px 20px;
+}
+.experiment label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.experiment label span {
+  min-width: 40px;
+  text-align: right;
+}
+.experiment input[type='range'] {
+  flex: 1;
+  min-width: 45px;
+  accent-color: #57dfcd;
+}
+#bench .experiment .send,
+#bench .experiment .prep {
+  background: #143e40;
+  color: #90f9e8;
+  border-color: #39867b;
+}
+.experiment .score {
+  color: #ffc080;
+  font:
+    14px/1.45 Consolas,
+    monospace;
+}
+.experiment textarea {
+  background: #081420;
+  color: #bee7ef;
+  font:
+    14px/1.45 Consolas,
+    monospace;
+  padding: 12px;
+  resize: vertical;
+}

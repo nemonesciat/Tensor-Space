@@ -1,3 +1,4 @@
+import { pairUI } from './pair-ui.ts'
 import { spinUI } from './spin-ui.ts'
 import { observationUI } from './observation-ui.ts'
 import { physicsUI } from './physics-ui.ts'
@@ -316,6 +317,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
+  pairUI(insertExample)
   spinUI(insertExample)
   const refreshPhysics = physicsUI(insertExample)
   function openSheet(node?: NodeResult) {
