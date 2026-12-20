@@ -68,6 +68,42 @@ export function probeUI() {
     const xy = (v: V) => [w * 0.5 + scale * v.dot(right), h * 0.47 - scale * v.dot(up)]
     const legend = $('probeLegend')
     legend.replaceChildren()
+    if (chosen.axes) {
+      const [rows, cols] = chosen.axes.sizes,
+        stride = chosen.value.length / (rows * cols)
+      const data = Array.from({ length: rows * cols }, (_, i) => chosen.value[i * stride])
+      const max = Math.max(1e-12, ...data.map(Math.abs))
+      const side = Math.min((w - 24) / cols, (h - 50) / rows, 96)
+      if (side < 3) return
+      ctx.save()
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.font = '14px Consolas'
+      data.forEach((v, i) => {
+        const x = w / 2 + ((i % cols) - cols / 2) * side,
+          y = h / 2 + (Math.floor(i / cols) - rows / 2) * side
+        ctx.fillStyle = v < 0 ? '#ffb668' : '#55ddff'
+        ctx.globalAlpha = 0.09 + (0.6 * Math.abs(v)) / max
+        ctx.fillRect(x, y, side - 2, side - 2)
+        ctx.fillStyle = white
+        ctx.globalAlpha = 1
+        if (side >= 30) ctx.fillText(fmt(v), x + side / 2, y + side / 2, side - 6)
+      })
+      ctx.restore()
+      legend.textContent =
+        'Rows ' +
+        chosen.axes.labels[0] +
+        ' · columns ' +
+        chosen.axes.labels[1] +
+        (stride > 1 ? ' · other indices fixed at 1' : '')
+      $('probeResult').textContent =
+        'Order ' +
+        chosen.axes.labels.length +
+        ' · ' +
+        chosen.value.length +
+        ' components · cyan positive · amber negative'
+      return
+    }
     let info: ReturnType<typeof measure>
     try {
       info = measure(graph, chosen.name, point)
@@ -292,6 +328,8 @@ export function probeUI() {
   return (nodes: NodeResult[], n: NodeResult) => {
     graph = nodes
     chosen = n
+    for (const id of ['probeTools', 'probeNote', 'probeControls'])
+      $(id).style.display = n.axes ? 'none' : ''
     const eq = $('nodeFormula')
     katex.render(formula(n, graph), eq, { throwOnError: false, trust: false, strict: false })
     const keys = $('indexKeys')

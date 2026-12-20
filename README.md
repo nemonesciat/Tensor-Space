@@ -6,12 +6,13 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 64 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 65 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
 | Can a square conceal an arithmetic distinction? | **Proofs → Arithmetic memory**. Raise the cap to 3, remove a cell, rotate the clock or build a biquadratic form from nine readings. |
 | How do crossed and aligned products differ? | **Workbench → Open** the [two-route replay](examples/aligned-crossed.proof.json). It verifies the distributive identity, not the growth limits. |
+| How do I edit a fourth-order tensor? | Try **Curvature sheets** (#sheets). Select R and **Edit sheets**, or use **＋ Tensor sheet** to create your own. |
 | Can two proofs follow different paths? | Choose **Workbench → Open** and load [Jacobi with two branches](examples/jacobi.proof.json). Switch branches and scrub the timeline. |
 | Does a bracket obey the product rule? | Choose **The commutator product rule** (#derivation), expand lhs and compare it to rhs. |
 | Why do three nonzero arrows add to zero? | In **The Jacobi identity** (#jacobi), drag the white point p, then expand J to prove what you see. |

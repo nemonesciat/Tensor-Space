@@ -3,6 +3,7 @@
     <strong>Schematic</strong>
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
+      <option value="sheets">Curvature sheets</option>
       <option value="derivation">Commutator product rule</option>
       <option value="indexed">Index notation</option>
       <option value="jacobi">Jacobi identity</option>
@@ -13,9 +14,9 @@
       <option value="contraction">Cross product</option>
       <option value="pulse">Volume wave</option>
     </select>
-    <button id="addNode">＋ Add</button><button id="arrangeNodes">Arrange</button>
-    <button id="benchUndo">Undo</button><button id="benchRedo">Redo</button>
-    <span class="grow"></span><label for="benchT">t</label
+    <button id="addNode">＋ Add</button><button id="newSheet">＋ Tensor sheet</button
+    ><button id="arrangeNodes">Arrange</button> <button id="benchUndo">Undo</button
+    ><button id="benchRedo">Redo</button> <span class="grow"></span><label for="benchT">t</label
     ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
       id="benchNumber"
     ></output>
@@ -115,6 +116,50 @@
     />
     <div id="catalogList"></div>
     <p id="catalogNotice" role="status"></p>
+  </dialog>
+  <dialog id="sheetEditor" aria-label="Tensor sheets">
+    <div class="benchBar">
+      <strong>Tensor sheets</strong><span class="grow"></span
+      ><button id="sheetDiscard" data-close>Cancel</button
+      ><button id="sheetCommit" class="on">Apply tensor</button>
+    </div>
+    <div class="sheetRow">
+      <label>Name<input id="sheetName" maxlength="32" /></label
+      ><label>Axes and sizes<input id="sheetAxes" placeholder="i:3,j:3,k:3,l:3" /></label
+      ><button id="sheetResize">Set axes</button
+      ><select id="sheetPreset" aria-label="New sheet preset">
+        <option value="">Templates…</option>
+        <option>Zero tensor</option>
+        <option>Identity matrix</option>
+        <option>Alternating symbol</option>
+        <option>Constant curvature</option>
+        <option>Six indices</option>
+      </select>
+    </div>
+    <div class="sheetRow">
+      <label>Default formula<input id="sheetBase" maxlength="256" /></label
+      ><button id="sheetRefresh">Recalculate</button><span id="sheetStats"></span>
+    </div>
+    <div class="sheetRow">
+      <label
+        >New scalar nodes (optional)<input
+          id="sheetParams"
+          placeholder="a=2; b=sin(t)"
+          maxlength="512"
+      /></label>
+    </div>
+    <div id="sheetNav" class="sheetRow"></div>
+    <div id="sheetGrid"></div>
+    <div id="sheetMessage" role="status"></div>
+    <div class="sheetRow">
+      <button id="sheetUndo">Undo edit</button><button id="sheetClear">Reset slice</button
+      ><button id="sheetPlane">Apply + create 3D map</button
+      ><button id="sheetTrace">Apply + trace axes</button>
+    </div>
+    <small id="sheetHint"
+      >Use axis letters, t and named scalars. Blank cells inherit the default. Paste a rectangular
+      selection from a spreadsheet. Index positions start at 1.</small
+    >
   </dialog>
   <dialog id="collection">
     <h2>My functions</h2>

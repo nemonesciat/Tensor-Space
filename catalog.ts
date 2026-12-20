@@ -31,7 +31,12 @@ function describe(record: RecordFile) {
     }
     case 'tensor-space.schematic/1': {
       const s = project(record)
-      return ['schematic', ...runProgram(s.source, s.t).map((n) => n.name + ':' + n.kind)]
+      return [
+        'schematic',
+        ...runProgram(s.source, s.t).map(
+          (n) => n.name + ':' + n.kind + (n.axes ? ' ' + n.axes.sizes.join('×') : ''),
+        ),
+      ]
     }
     case 'tensor-space.library/1': {
       importLibrary('CatalogProbe = shear(0)', 0, record)

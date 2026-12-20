@@ -148,3 +148,24 @@ The following ordered patterns use three-dimensional Euclidean coordinates. Each
 | h[i] = A[j,i] alpha[j] | pull(A,alpha) |
 | M[i,k] = T[i,j,k] v[j] | bind(T,v) |
 | z[i] = T[i,j,k] v[j] w[k] | contract(T,v,w) |
+
+## Tensor sheets
+
+Choose **Workbench → ＋ Tensor sheet**. Enter axes such as `i:3,j:4,k:2,l:3` and press **Set axes**. Each letter is a local, one-based index. Choose any two axes for rows and columns. The other selectors move through slices. Swapping the view keeps every override at its original coordinates.
+
+Try `a=2; b=sin(t)` under **New scalar nodes** and `a*i + b*j + k*l` as the default formula. Each cell displays the evaluated number beneath its formula. Type a number or expression to override a cell. Clear it to restore the default. You can paste a tab-separated rectangle starting at a focused cell. **Reset slice** clears overrides only on that slice. **Apply tensor** commits the changes as one workbench edit. The new parameters become scalar nodes and can be reused. Axis letters take precedence over scalar names within the sheet. The parameter t remains available throughout.
+
+Double-click a sheet node to reopen it. The workbench heatmap shows the first two axes with the remaining indices fixed at 1. Cyan means positive and amber means negative. **Apply + create 3D map** turns the displayed 3×3 slice into a linked linear map in the chosen row and column order. **Apply + trace axes** sums across equal values of the two displayed indices for every combination of the remaining indices. It requires two equal sizes and at least four indices. The resulting sheet can be inspected and traced again.
+
+Try [Curvature sheets](examples/curvature.schematic.json). The Euclidean example uses Rᵢⱼₖₗ = K(δᵢₖδⱼₗ − δᵢₗδⱼₖ). At K = 0.5 the contraction over i and k gives the identity and S = 3. Set k = 1 and l = 2. Enter `3*K` in row 1, column 2. After applying, Ric has diagonal (1, 2, 1) and S = 4. Independent edits can break the curvature symmetries.
+
+The same operations work in source.
+
+```
+T = sheet(i:3,j:3,k:3,l:3; t*(i-j); 1,2,1,2=7)
+v = entry(T,1,2,1,2)
+M = plane(T,1,2,1,2)
+D = traceAxes(T,1,3)
+```
+
+The two axis numbers in plane are followed by the fixed coordinates in original axis order. The trace uses Euclidean coordinates. Upper and lower index variance and general metric contractions are outside this editor. Tensor order means number of indices. Sheets allow 2–8 indices, sizes 1–12 and up to 16,384 components per sheet. Formula-based sheets use compact source. Explicit overrides count toward the existing 16,000-character program limit.

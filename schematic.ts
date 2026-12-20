@@ -1,7 +1,18 @@
+import {
+  type Axes,
+  type Sheet,
+  parseSheet,
+  evaluateSheet,
+  offset as componentOffset,
+  traceAxes,
+  plane,
+  count,
+} from './sheets.ts'
+const sheetOps = ['sheet', 'entry', 'plane', 'traceAxes']
 import { indexForm, indexSource, type IndexForm } from './indices.ts'
 import { expression } from './model.ts'
 import { apply, product, determinant, transpose, inverse } from './spaces.ts'
-export type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear'
+export type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear' | 'tensor'
 type Op = { out: Kind; inputs: Kind[]; help: string; run: (...args: number[][]) => number[] }
 const matrix = (v: number[]) => [v.slice(0, 3), v.slice(3, 6), v.slice(6)]
 const op = (out: Kind, inputs: Kind[], help: string, run: Op['run']): Op => ({
@@ -100,6 +111,14 @@ export const bracket = [
   'end',
 ].join('\n')
 export const programs = {
+  sheets: [
+    'K = scalar(t)',
+    'R = sheet(i:3,j:3,k:3,l:3; K*(max(0,1-abs(i-k))*max(0,1-abs(j-l))-max(0,1-abs(i-l))*max(0,1-abs(j-k))))',
+    'Ric = traceAxes(R,1,3)',
+    'M = plane(Ric,1,2)',
+    'S = trace(M)',
+    'sample = entry(R,1,2,1,2)',
+  ].join('\n'),
   derivation: [
     bracket,
     'A = shear(t)',
@@ -192,6 +211,8 @@ export const programs = {
   ].join('\n'),
 }
 export type NodeResult = {
+  axes?: Axes
+  sheet?: Sheet
   indices?: IndexForm
   name: string
   kind: Kind
@@ -226,7 +247,10 @@ function split(s: string) {
   return args
 }
 const id = /^[a-zA-Z]\w{0,31}$/
-const builtins = 'pi t sin cos tan sinh cosh tanh sqrt abs exp log atan atan2 min max'.split(' ')
+const builtins = [
+  ...sheetOps,
+  ...'pi t sin cos tan sinh cosh tanh sqrt abs exp log atan atan2 min max'.split(' '),
+]
 type Block = {
   name: string
   params: { name: string; kind: Kind }[]
@@ -260,7 +284,7 @@ export function blocks(source: string) {
               !id.test(name) ||
               builtins.includes(name) ||
               operations.has(name) ||
-              !['map', 'scalar', 'vector', 'covector', 'bilinear'].includes(kind)
+              !['map', 'scalar', 'vector', 'covector', 'bilinear', 'tensor'].includes(kind)
             )
               throw Error('Expected a typed input on line ' + (i + 1))
             return { name, kind: kind as Kind }
@@ -291,7 +315,8 @@ export function runProgram(source: string, t: number): NodeResult[] {
   if (typeof source !== 'string' || source.length > 16000 || !Number.isFinite(t) || Math.abs(t) > 2)
     throw Error('Use at most 16,000 characters and −2 ≤ t ≤ 2.')
   const { library, main } = blocks(source)
-  let budget = 1024
+  let budget = 1024,
+    sheetBudget = 131072
   function evaluateScope(
     rows: string[],
     offset: number,
@@ -316,7 +341,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         }
       }
       const m = row.match(/^([a-zA-Z]\w{0,31})(?:\(([a-zA-Z]\w{0,31})\))?\s*=\s*(.+)$/)
-      if (!m || row.length > 512)
+      if (!m || (row.length > 512 && !/^\w+\s*=\s*sheet\s*\(/.test(row)))
         throw Error('Line ' + (i + 1) + ' needs a short name = expression.')
       const [, name, formal, body] = m
       if (
@@ -357,6 +382,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
         }
         const call = d.body.match(/^([a-zA-Z]\w*(?:\.\w+)?)\s*\((.*)\)$/)
         const block = call && library.get(call[1].split('.')[0])
+        let axes: Axes | undefined, sheet: Sheet | undefined
         let inner: NodeResult[] | undefined, output: string | undefined
         let key = 'scalar',
           spec = operations.get(key)!,
@@ -369,6 +395,50 @@ export function runProgram(source: string, t: number): NodeResult[] {
             return Number.isFinite(preview) ? [preview] : []
           })
           args = []
+        } else if (call && sheetOps.includes(call[1])) {
+          key = call[1]
+          if (key === 'sheet') {
+            sheet = parseSheet(call[2])
+            axes = sheet
+            if ((sheetBudget -= count(sheet)) < 0)
+              throw Error('Too many sheet components in this project.')
+            args = []
+            spec = op(
+              'tensor',
+              [],
+              'Indexed components in row-major order. Double-click the node to edit sheets.',
+              () =>
+                evaluateSheet(sheet!, t, (k) =>
+                  defs.has(k) || results.has(k) ? ref(k, 'scalar').value[0] : undefined,
+                ),
+            )
+          } else {
+            args = split(call[2])
+            const src = ref(args[0], 'tensor'),
+              s = src.axes!
+            const expected = key === 'traceAxes' ? 2 : s.sizes.length
+            if (args.length !== expected + 1)
+              throw Error(
+                key + ' expects ' + expected + ' coordinates or axis arguments after the tensor.',
+              )
+            spec = op(
+              key === 'entry' ? 'scalar' : key === 'plane' ? 'map' : 'tensor',
+              ['tensor', ...numbers(expected)],
+              key === 'entry'
+                ? 'Read one component.'
+                : key === 'plane'
+                  ? 'Row and column axes, then fixed coordinates in original order.'
+                  : 'Euclidean trace across two axes.',
+              (value, ...raw) => {
+                const x = raw.flat()
+                if (key === 'entry') return [value[componentOffset(s, x)]]
+                if (key === 'plane') return plane(s, value, x[0] - 1, x[1] - 1, x.slice(2))
+                const result = traceAxes(s, value, x[0] - 1, x[1] - 1)
+                axes = result.axes
+                return result.data
+              },
+            )
+          }
         } else if (call && block) {
           if (stack.includes(block.name) || stack.length >= 10)
             throw Error('Recursive or overly deep compound ' + block.name)
@@ -383,6 +453,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
             (...values) => {
               const bindings = block.params.map((p, i): NodeResult => ({
                 ...p,
+                axes: p.kind === 'tensor' ? visit(args[i]).axes : undefined,
                 line: block.start,
                 body: p.name,
                 op: 'input',
@@ -400,6 +471,7 @@ export function runProgram(source: string, t: number): NodeResult[] {
                   throw Error('Expected result ' + label + ' in ' + block.name)
               }
               const n = inner.find((r) => r.name === output)!
+              axes = n.axes
               spec.out = n.kind
               return n.value
             },
@@ -431,6 +503,8 @@ export function runProgram(source: string, t: number): NodeResult[] {
         const depth = Math.max(0, ...Array.from(deps, (k) => results.get(k)!.depth + 1))
         const result = {
           ...d,
+          axes,
+          sheet,
           inner,
           output,
           op: key,

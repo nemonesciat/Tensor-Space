@@ -67,6 +67,15 @@ export function formula(n: NodeResult, graph: NodeResult[] = []) {
   const L = symbols(n.name),
     args = n.args.map(symbols),
     [a, b, c] = args
+  if (n.axes)
+    return (
+      L +
+      '_{' +
+      n.axes.labels.join(',') +
+      '}\\in\\mathbb{R}^{' +
+      n.axes.sizes.join('\\times ') +
+      '}'
+    )
   if (n.indices) {
     const { free, sum, slots } = n.indices
     const sub = (x: string[]) =>

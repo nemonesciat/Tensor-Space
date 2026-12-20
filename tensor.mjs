@@ -24,7 +24,14 @@ try {
     const data = json(file)
     const scene = data.format === 'tensor-space.proof/1' ? readProof(data).scene : project(data)
     const t = args.length ? Number(args[0]) : scene.t
-    print(runProgram(scene.source, t).map(({ name, kind, value }) => ({ name, kind, value })))
+    print(
+      runProgram(scene.source, t).map(({ name, kind, value, axes }) => ({
+        name,
+        kind,
+        value,
+        axes,
+      })),
+    )
   } else if (cmd === 'check') {
     const result = verdict(json(file))
     print(result)

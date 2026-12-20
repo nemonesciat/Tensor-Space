@@ -1,3 +1,4 @@
+import { sheetEditor } from './sheet-ui.ts'
 import { catalog as readCatalog } from './catalog.ts'
 import { probeUI, panelControls } from './probe-ui.ts'
 import { blocks } from './schematic.ts'
@@ -22,6 +23,7 @@ const color = {
   scalar: '#ffc482',
   function: '#ff9aaf',
   bilinear: '#e4da80',
+  tensor: '#7cd8f2',
 }
 const el = (tag: string, text = '', cls = '') => {
   const e = document.createElement(tag)
@@ -253,6 +255,17 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   const change = (text: string) => commit({ ...scene, source: text })
+  function openSheet(node?: NodeResult) {
+    if (path.length || !clean()) return
+    sheetEditor(scene.source, scene.t, nodes, node, (code, key) => {
+      if (change(code)) {
+        select(key)
+        const pos = positions.get(key)!
+        graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+      }
+    })
+  }
+  $('newSheet').onclick = () => openSheet()
   function inspect() {
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
@@ -262,16 +275,18 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     title.style.color = color[n.kind]
     const values = el(
       'pre',
-      n.kind === 'map'
-        ? [0, 3, 6]
-            .map((i) =>
-              n.value
-                .slice(i, i + 3)
-                .map(fmt)
-                .join('   '),
-            )
-            .join('\n')
-        : n.value.map(fmt).join('   '),
+      n.axes
+        ? n.axes.labels.map((k, i) => k + ' = 1…' + n.axes!.sizes[i]).join('   ')
+        : n.kind === 'map'
+          ? [0, 3, 6]
+              .map((i) =>
+                n.value
+                  .slice(i, i + 3)
+                  .map(fmt)
+                  .join('   '),
+              )
+              .join('\n')
+          : n.value.map(fmt).join('   '),
     )
     if (n.kind === 'function' && !n.value.length) values.textContent = 'Undefined at t'
     if (n.kind === 'bilinear')
@@ -292,6 +307,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         )
         .join('\n\n')
     box.append(title, el('p', n.help), values)
+    if (n.axes && !path.length) {
+      const open = el('button', n.sheet ? 'Edit sheets' : 'Inspect sheets', 'on')
+      open.onclick = () => openSheet(n)
+      box.append(open)
+    }
     for (const [i, kind] of n.inputs.entries()) {
       const row = el('label', 'Input ' + (i + 1) + ' · ' + kind),
         s = document.createElement('select')
@@ -418,7 +438,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
     $('upGroup').hidden = !path.length
     $('scopeName').textContent = ['Project', ...path].join(' / ')
-    $('groupNodes').hidden = $('addNode').hidden = $('arrangeNodes').hidden = !!path.length
+    $('newSheet').hidden =
+      $('groupNodes').hidden =
+      $('addNode').hidden =
+      $('arrangeNodes').hidden =
+        !!path.length
     if (!nodes.some((n) => n.name === selected)) selected = nodes.at(-1)!.name
     source.value = scene.source
     input('benchT').value = String(scene.t)
@@ -460,6 +484,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           status(marked.size + ' selected · Ctrl+G to group')
         } else select(n.name)
       }
+      if (n.axes && !path.length) head.ondblclick = () => openSheet(n)
       if (n.inner) head.ondblclick = () => enter(n)
       head.onpointerdown = (e) => {
         if (e.button !== 0) return
@@ -503,14 +528,16 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       }
       const result = el(
         'div',
-        n.kind === 'bilinear'
-          ? '3 × 3 × 3 · 3 slices'
-          : n.kind === 'map'
-            ? '3 × 3   ·   ' + n.value.slice(0, 3).map(fmt).join(' ') + ' …'
-            : n.value.map(fmt).join('  ') || 'Undefined at t',
+        n.axes
+          ? n.axes.sizes.join(' × ')
+          : n.kind === 'bilinear'
+            ? '3 × 3 × 3 · 3 slices'
+            : n.kind === 'map'
+              ? '3 × 3   ·   ' + n.value.slice(0, 3).map(fmt).join(' ') + ' …'
+              : n.value.map(fmt).join('  ') || 'Undefined at t',
         'nodeValue',
       )
-      result.title = n.value.map(String).join(', ')
+      result.title = n.axes ? n.value.length + ' components' : n.value.map(String).join(', ')
       card.append(head, out, result)
       if (n.inputs.length <= 3)
         n.inputs.forEach((kind, i) => {
@@ -534,15 +561,17 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (!Object.hasOwn(programs, key)) return
     path = []
     selected =
-      key === 'derivation'
-        ? 'lhs'
-        : key === 'indexed'
-          ? 'C'
-          : key === 'jacobi'
-            ? 'J'
-            : key === 'commutator'
-              ? 'difference'
-              : 'M'
+      key === 'sheets'
+        ? 'R'
+        : key === 'derivation'
+          ? 'lhs'
+          : key === 'indexed'
+            ? 'C'
+            : key === 'jacobi'
+              ? 'J'
+              : key === 'commutator'
+                ? 'difference'
+                : 'M'
     commit(seed(programs[key as keyof typeof programs]))
     $('bothPanes').click()
     $('probeFit').click()

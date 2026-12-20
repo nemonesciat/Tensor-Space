@@ -691,6 +691,7 @@ test('standalone file contains all static workbench controls', () => {
     'ambient-ui.ts',
     'bench-ui.ts',
     'studio.ts',
+    'sheet-ui.ts',
     'probe-ui.ts',
     'walk-ui.ts',
     'library.ts',
@@ -1357,4 +1358,69 @@ test('offline catalog packs, finds, extracts and checks a proof alongside defini
   assert.throws(() => readCatalog({ ...packed, entries: [packed.entries[0], packed.entries[0]] }))
   proof.history.routes[0].moves[0] = [1, 1]
   assert.throws(() => readCatalog(packed))
+})
+import {
+  coords as sheetCoords,
+  offset as sheetOffset,
+  parseSheet,
+  sheetSource,
+  plane as sheetPlane,
+  count as sheetCount,
+} from './sheets.ts'
+test('sheet coordinates round trip up to order eight and reorient without moving overrides', () => {
+  const s = parseSheet('a:3,b:2,c:3,d:2,e:2,f:2,g:2,h:2; a+10*b+100*c; 2,1,3,1,2,1,2,1=t')
+  const v = outputs('T = ' + sheetSource(s), 0.75).T
+  for (let i = 0; i < sheetCount(s); i++) assert.equal(sheetOffset(s, sheetCoords(s, i)), i)
+  assert.deepEqual(
+    sheetPlane(s, v, 2, 0, [1, 1, 2, 1, 2, 1]),
+    [111, 112, 113, 211, 212, 213, 311, 0.75, 313],
+  )
+  assert.equal(sheetPlane(s, v, 0, 2, [1, 1, 2, 1, 2, 1])[5], 0.75)
+})
+test('curvature sheets contract and propagate scalar parameters and cell edits', () => {
+  for (const k of [0, 0.5, -1, 2]) {
+    const o = outputs(programs.sheets, k)
+    assert.equal(o.R.length, 81)
+    assert.deepEqual(
+      o.Ric,
+      [2 * k, 0, 0, 0, 2 * k, 0, 0, 0, 2 * k].map((x) => x || 0),
+    )
+    assert.equal(o.S[0], 6 * k)
+  }
+  const edited = programs.sheets.replace(')\nRic', '; 1,2,1,2=3*K)\nRic')
+  const o = outputs(edited)
+  assert.equal(o.sample[0], 1.5)
+  assert.deepEqual(o.M, [1, 0, 0, 0, 2, 0, 0, 0, 1])
+  assert.equal(o.S[0], 4)
+  assert.equal(outputs(groupNodes(edited, 0.5, ['Ric', 'M'], 'ContractSheet')).S[0], 4)
+  assert.deepEqual(
+    outputs(project(JSON.parse(fs.readFileSync('examples/curvature.schematic.json'))).source),
+    outputs(programs.sheets),
+  )
+})
+test('invalid sheets, invalid contractions and cyclic sheet dependencies stop evaluation', () => {
+  for (const code of [
+    'T = sheet(i:2; 0)',
+    'T = sheet(i:2,i:2; 0)',
+    'T = sheet(t:3,i:3; 0)',
+    'T = sheet(i:12,j:12,k:12,l:12; 0)',
+    'T = sheet(i:3,j:3; 0; 1,0=1)',
+    'T = sheet(i:3,j:3; 0; 1,1=2; 1,1=3)',
+    'T = sheet(i:3,j:3; 1/(i-j))',
+    'T = sheet(i:2,j:3; x)\nx = entry(T,1,1)',
+    'T = sheet(i:2,j:3; 0)\nx = plane(T,1,2)',
+    'T = sheet(i:2,j:3,k:3,l:4; 0)\nx = traceAxes(T,1,4)',
+    'T = sheet(i:3,j:3; 0)\nx = entry(T,1,1.2)',
+  ])
+    assert.throws(() => runProgram(code, 0.5), code)
+})
+import { parameters as newScalars } from './sheets.ts'
+test('sheet parameters become live scalar dependencies', () => {
+  const s = parseSheet('i:2,j:3; a*i+b*j; 2,1=a*b')
+  const src = newScalars('a=2; b=sin(t)', s) + 'T = ' + sheetSource(s)
+  const T = runProgram(src, 0.5).at(-1)
+  assert.deepEqual(T.deps, ['a', 'b'])
+  assert.equal(T.value[3], 2 * Math.sin(0.5))
+  assert.throws(() => newScalars('i=2', s))
+  assert.throws(() => newScalars('a=3\nx=4', s))
 })

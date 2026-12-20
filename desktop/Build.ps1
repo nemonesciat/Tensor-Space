@@ -16,6 +16,6 @@ Copy-Item "$package/lib/net462/*.dll","$package/build/native/x64/WebView2Loader.
 $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & $compiler /nologo /target:winexe /platform:x64 "/out:$out\Tensor Space.exe" "/resource:$root\Tensor Space.html,Workbench" "/reference:$out\Microsoft.Web.WebView2.Core.dll" "/reference:$out\Microsoft.Web.WebView2.WinForms.dll" "$PSScriptRoot\TensorSpace.cs"
 if ($LASTEXITCODE) {throw 'Windows build failed.'}
-node "$root\tensor.mjs" pack "$root\examples\jacobi.proof.json" "$root\examples\indexed.schematic.json" "$root\examples\brackets.library.json" > "$out\Starter.catalog.json"
+node "$root\tensor.mjs" pack "$root\examples\jacobi.proof.json" "$root\examples\indexed.schematic.json" "$root\examples\curvature.schematic.json" "$root\examples\brackets.library.json" > "$out\Starter.catalog.json"
 if ($LASTEXITCODE) {throw 'Starter catalog failed.'}
 Write-Output "$out\Tensor Space.exe"

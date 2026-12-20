@@ -611,3 +611,13 @@ add(
   'The middle products BAC enter with opposite signs. The remaining products give ABC − BCA. No factors have to commute.',
   { kind: 'bench' },
 )
+
+add(
+  'Workbench',
+  'sheets',
+  'Curvature sheets',
+  'How do 81 components contract to nine?',
+  'Choose Edit sheets on R. Set k = 1 and l = 2. Change row 1, column 2. Apply, then select Ric and M.',
+  'In this Euclidean constant curvature example, summing Rᵢⱼᵢₗ over i gives 2K times the identity. Editing one cell independently can break curvature symmetries.',
+  { kind: 'bench' },
+)

@@ -781,3 +781,116 @@ body.schematic #tabs #benchTab.on {
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
+#bench #sheetEditor {
+  width: min(1080px, 96vw);
+  max-height: 95dvh;
+  padding: 18px 23px;
+  background: linear-gradient(140deg, #14273b, #0f1827);
+}
+#sheetEditor .benchBar {
+  padding: 0 0 12px;
+  border-bottom: 1px solid #31475f;
+}
+.sheetRow {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.sheetRow label {
+  display: grid;
+  gap: 5px;
+  color: #a9bcd2;
+  font-size: 13px;
+}
+.sheetRow input,
+#sheetGrid input {
+  padding: 9px;
+  font:
+    15px Consolas,
+    monospace;
+  min-width: 0;
+  width: 100%;
+}
+.sheetRow label:has(#sheetBase),
+.sheetRow label:has(#sheetAxes) {
+  flex: 1;
+  min-width: 180px;
+}
+#sheetName {
+  width: 104px;
+}
+#sheetNav {
+  background: #192f45;
+  border-radius: 9px;
+  padding: 10px 14px;
+  gap: 17px;
+}
+#sheetNav select {
+  min-width: 55px;
+}
+#sheetStats,
+#sheetMessage {
+  color: var(--mint);
+  font-size: 14px;
+  align-self: center;
+}
+#sheetMessage {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+#sheetMessage.error {
+  color: #ffad8f;
+}
+#sheetGrid {
+  display: grid;
+  gap: 4px;
+  max-height: 44dvh;
+  overflow: auto;
+  background: #091524;
+  border-radius: 8px;
+  padding: 6px;
+}
+#sheetGrid b {
+  display: grid;
+  place-items: center;
+  color: #b4cae2;
+  background: #17283a;
+  padding: 6px;
+  font: 14px Consolas;
+}
+#sheetGrid div {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 5px;
+  min-width: 0;
+}
+#sheetGrid div:focus-within {
+  outline: 2px solid #73f2d3;
+  outline-offset: -2px;
+}
+#sheetGrid input {
+  background: #071526b0;
+  border-color: #425972;
+  color: #fafcff;
+}
+#sheetGrid output {
+  padding: 6px 4px 1px;
+  text-align: right;
+  font: 16px Consolas;
+  color: white;
+  overflow-wrap: anywhere;
+}
+#sheetHint {
+  color: #b7cbe1;
+}
+#bench #newSheet {
+  color: #93dfff;
+  border-color: #447491;
+}
+
+.sheetRow label:has(#sheetParams) {
+  flex: 1;
+}
