@@ -170,4 +170,12 @@ export function pairUI(insert: Insert) {
   }
   snapshot(insert, () => pairSource(v))
   draw()
+  return (state: Ket) => {
+    push()
+    v = state
+    draw()
+    const menu = document.getElementById('labMenu') as HTMLSelectElement
+    menu.value = 'pairLab'
+    menu.dispatchEvent(new Event('change'))
+  }
 }

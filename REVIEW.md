@@ -89,3 +89,7 @@ Compare the flat and curved observer strips. The metric is an ultrastatic produc
 ## 0.30 · Arithmetic memory tree
 
 Each branch partitions distinct grids by one capped valuation. Check the family with three odd entries, which has one grid at cap two and 256 at cap three. These counts refer to the displayed finite families.
+
+## 0.31 · Execute and inspect two-qubit programs
+
+Check the example with CNOT removed, variable reassignment, line diagnostics and handoff to Entanglement. This bounded interpreter uses numerical assertions. LABS.md describes all five experiments and limitations.
