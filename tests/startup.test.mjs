@@ -325,6 +325,41 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(el('benchSource').value, /raiseLab\(Metric,/)
     el('benchUndo').click()
     assert.match(el('benchSource').value, /raiseLab\(Lag,/)
+    el('openNotebook').click()
+    const book = el('metricNotebook')
+    const part = (k) => book.querySelector('[data-' + k + ']')
+    assert.equal(book.hidden, false)
+    assert.equal(part('balls').querySelectorAll('svg').length, 4)
+    part('next').click()
+    assert.equal(part('tick').textContent, 'Tick 1 / 24')
+    part('draft').value = 'Control <b>at one</b>'
+    part('pin').click()
+    assert.equal(part('notes').querySelector('b'), null)
+    part('gains').value = '1,3'
+    part('apply').click()
+    assert.equal(part('balls').children.length, 2)
+    part('gains').value = '1,1'
+    part('apply').click()
+    assert.match(part('message').textContent, /distinct/)
+    part('gains').value = '1,3'
+    part('apply').click()
+    part('next').click()
+    part('notes').querySelector('button').click()
+    assert.equal(part('balls').children.length, 4)
+    assert.equal(part('tick').textContent, 'Tick 1 / 24')
+    part('save').click()
+    const notebookFile = saved
+    assert.equal(JSON.parse(await notebookFile.text()).notes.length, 1)
+    part('rewind').click()
+    Object.defineProperty(part('file'), 'files', { value: [notebookFile] })
+    await part('file').onchange()
+    assert.equal(part('tick').textContent, 'Tick 1 / 24')
+    part('csv').click()
+    assert.equal((await saved.text()).trim().split('\n').length, 101)
+    part('run').selectedIndex = 3
+    part('transfer').click()
+    assert.match(el('benchSource').value, /metricLab\(\w+,4\)/)
+    el('benchUndo').click()
     assert.deepEqual(errors, [])
   } finally {
     w.close()

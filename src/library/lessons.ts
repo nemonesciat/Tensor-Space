@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'notebook',
+  'Research notebook · Metric strength',
+  'How does changing the metric gain affect the same initial state?',
+  'Play, pause and record an observation. Change the gains and compare. Recall the observation to restore your trial.',
+  'The unit surface satisfies xᵀGx = 1. At zero gain it stays spherical. Later differences include the history of the feedback.',
+  { kind: 'notebook' },
+)
+
+add(
+  'Workbench',
   'proofCanvas',
   'Mathematical proof canvas',
   'Which assumptions does your conclusion need?',

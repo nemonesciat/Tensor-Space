@@ -52,3 +52,22 @@ test('every feedback tick matches standalone execution, even seeking backwards',
     [[25], [26]],
   )
 })
+
+import { newNotebook, compareMetrics } from '../src/tensorscript/notebook.ts'
+import { metricPoint } from '../src/views/notebook-plot.ts'
+test('metric surface points satisfy the quadratic form and runs transfer to Workbench', () => {
+  for (const lag of [true, false]) {
+    for (const r of compareMetrics({ ...newNotebook().trial, lag })) {
+      for (const f of r.frames) {
+        const x = metricPoint(f, [0, 0.6, 0.8])
+        const q = x.reduce(
+          (s, a, i) => s + a * x.reduce((v, b, j) => v + b * f.metric[3 * i + j], 0),
+          0,
+        )
+        assert.ok(Math.abs(q - 1) < 1e-12)
+        const nodes = runProgram(r.source, f.tick / 6 - 2)
+        assert.deepEqual(nodes.find((n) => n.name === 'Metric').value, f.metric)
+      }
+    }
+  }
+})

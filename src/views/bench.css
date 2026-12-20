@@ -2611,3 +2611,27 @@ body.schematic #tabs #benchTab.on {
 #tickCount {font: 12px monospace; padding: 0 6px}
 #tickControls:not([hidden]) {display:inline-flex;align-items:center;gap:3px}
 #bench #cables .tickWire {stroke:#ffc368;stroke-width:2.5}
+
+#bench #openNotebook {color:#82e8d3}
+#metricNotebook .kit {container-type:inline-size; gap:9px}
+#metricNotebook [data-title], #metricNotebook [data-draft] {flex:1 1 240px; min-width:0; font:inherit}
+#metricNotebook [data-title] {font-weight:600; color:#e4f2ff}
+#metricNotebook [data-message]:empty {display:none}
+#metricNotebook [data-message] {color:#ffc47b}
+#metricNotebook [data-balls] {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}
+#metricNotebook [data-balls] section {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #294158;border-top:2px solid var(--ink);border-radius:9px; padding:9px 12px;background:radial-gradient(ellipse at 50% 44%,#17344b,#091626 74%)}
+#metricNotebook [data-balls] b, #metricNotebook [data-balls] output {color:var(--ink);font:600 15px Consolas,monospace}
+#metricNotebook [data-balls] small {color:#afc4da}
+#metricNotebook svg {display:block;width:100%;margin:auto;font-family:Consolas,monospace;position:static}
+#metricNotebook [data-balls] svg {max-width:264px;font-size:11px}
+#metricNotebook [data-chart] {background:#091626;border-radius:9px;cursor:crosshair;overflow:auto}
+#metricNotebook [data-chart] svg {min-width:550px}
+#metricNotebook [data-clock] {min-width:90px;width:auto;flex:1}
+#metricNotebook [data-notes] div {display:flex;align-items:center;gap:10px;padding:6px;border-bottom:1px solid #274056}
+#metricNotebook [data-notes] span {flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
+#metricNotebook [data-tick] {min-width:90px}
+#metricNotebook summary {cursor:pointer;color:#92d4ee}
+#metricNotebook details[open] .controls {margin:8px 0}
+@container (max-width: 875px) {
+  #metricNotebook [data-balls] {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

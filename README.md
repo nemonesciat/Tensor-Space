@@ -1,5 +1,13 @@
 # Tensor Space
 
+**0.79 · [Research notebook and comparison studio](https://nemonesciat.github.io/Tensor-Space/notebook-079.html#notebook)** · [Notebook reference](https://github.com/nemonesciat/TensorScript/wiki/Notebook) · [Example JSON](https://github.com/nemonesciat/TensorScript/blob/main/examples/metric-notebook.json)
+
+Open **Workbench → Notebook**. Compare two to four recurrent metric strengths at a common seed, feedback base and lag. Press Play or select a tick on the chart. The synchronized wire surfaces show xᵀGx = 1. The dashed circle gives a common Euclidean reference. Change the measured quantity to compare volume density, response norm or solve residual.
+
+Record an observation, change the settings and click Compare. Recall restores the observation's settings and tick. **Save notebook** preserves the question, applied trial and recorded observations for TensorScript replay. **Export CSV** writes all ticks of the current comparison. In TensorScript at the bottom, select a run and save its source or use **To schematic** for an independent editable copy. The full project file includes the notebook. Record notes and apply changes before saving.
+
+This first notebook uses the Paper XIV metric feedback model. The initial conditions are shared. After the first update the histories can differ, so differences at later ticks include the accumulated effects of feedback.
+
 **0.78 · [Recurrent metric feedback](https://nemonesciat.github.io/Tensor-Space/loops-078.html#liveLoop)** · [Delayed geometry](https://nemonesciat.github.io/Tensor-Space/loops-078.html#liveLag) · [TensorScript reference](https://github.com/nemonesciat/TensorScript/wiki/Live-Labs) · [Research and teaching roadmap](ROADMAP.md)
 
 Press **›** beside the tick counter. The previous Response becomes State through the dashed gold wire. Select State to see its next input. Select Metric, set Gain to zero, apply and replay. The metric now stays at the identity while the Paper XIV step can still evolve. In the second example, the two determinant traces differ by one tick after initialization.

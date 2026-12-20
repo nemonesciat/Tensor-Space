@@ -3,6 +3,7 @@ import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
+import { notebookUI } from './notebook-ui.ts'
 import { flowUI } from './flow-ui.ts'
 import { sharedUI } from './shared-ui.ts'
 import { dynamicUI } from './dynamic-ui.ts'
@@ -462,6 +463,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
   )
   flowUI(proofUI())
+  notebookUI()
   function addLive(key: string) {
     motion.stop()
     const message = insertLab(liveSnippet(key, nodes, selected))

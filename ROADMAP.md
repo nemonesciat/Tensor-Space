@@ -1,7 +1,7 @@
 # Tensor Space development plan
 ## Research and teaching priorities
 
-0.78 supports synchronous feedback with typed delays. The next milestone should be a reproducible comparison notebook. One example should serve a beginner taking a first step and a reviewer checking a reported result.
+0.79 adds the first comparison notebook for recurrent metric strengths. Next extend the notebook to arbitrary typed parameter sweeps, archived reference results, independent error checks and shared figure exports. One example should serve a beginner taking a first step and a reviewer checking a reported result.
 
 1. **Reproduce an experiment.** Save the source, parameter values, clock, initial state, frame conventions, solver version and expected outputs together. Compare runs side by side with locked cameras and axes. A colleague should be able to open a shared run, change one parameter, and see exactly what changed.
 2. **Make mathematical assumptions inspectable.** Carry spaces, duals, units, bases, signatures and index conventions through every wire. Require explicit conversions. Highlight the first incompatible slot and show the corresponding equation. Test coordinate invariance under a change of basis.
