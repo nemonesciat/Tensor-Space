@@ -902,3 +902,13 @@ add(
   'Each transverse index contributes a minus sign at the twisted seam. Even parity survives.',
   { kind: 'ribbonNetwork' },
 )
+
+add(
+  'Workbench',
+  'atlasNetwork',
+  'Paint a tensor network',
+  'Does the metric change a reunion across charts?',
+  'Compare gap. Flatten all, then choose Paint metric and click a branch on My atlas.',
+  'The flat control keeps every seam and route. The remaining change measures the effect of the metric on parallel transport.',
+  { kind: 'atlasNetwork' },
+)

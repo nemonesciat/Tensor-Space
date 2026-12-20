@@ -5,6 +5,8 @@ import type { UV } from '../tensorscript/fields/paths.ts'
 import { validateShape } from '../tensorscript/fields/sculpt.ts'
 
 import { chart, crossings, ribbonSource } from './ribbon.ts'
+import { names } from './atlas.ts'
+import { itinerary, declarations, validatePlacement, type Placement } from './network-atlas.ts'
 export const fork = [
   'seed = vector(1,0,0)',
   'north = scale(1,seed)',
@@ -28,6 +30,8 @@ export const spaces = [
   'Custom metric',
   'Cylinder',
   'Möbius strip',
+  'My atlas',
+  'Flat atlas',
 ]
 export type Layout = Record<string, UV>
 export function buildDiagram(source: string, t: number, layout: Layout = {}) {
@@ -74,6 +78,7 @@ export function buildDiagram(source: string, t: number, layout: Layout = {}) {
   const winds: Record<string, number> = {}
   if (ribbon) winds['0-3'] = -1
   return {
+    map: undefined as Placement | undefined,
     winds,
     source,
     t,
@@ -97,8 +102,11 @@ function valid(p: UV) {
 }
 function plan(s: Diagram, id: number) {
   const surface = id,
-    band = id >= 5,
-    metric = (p: UV) => (band ? chart(p) : 'g')
+    band = id === 5 || id === 6,
+    atlas = id >= 7 ? s.map : undefined,
+    metric = (p: UV, owner: number) =>
+      atlas ? 'g' + names[atlas.tiles[owner]] : band ? chart(p) : 'g'
+  if (id >= 7 && !atlas) throw Error('Load or create an atlas first.')
   if (
     typeof s.source !== 'string' ||
     s.source.length > 32000 ||
@@ -137,17 +145,18 @@ function plan(s: Diagram, id: number) {
   for (const [k, w] of Object.entries(s.winds ?? {}))
     if (!links.some((e) => e.id === k) || !Number.isInteger(w) || Math.abs(w) > 2)
       throw Error('Invalid wire winding.')
+  if (s.map !== undefined) validatePlacement(s.map, nodes.length, links)
   let hop = 0
   const lines: string[] = [],
     keys: string[] = [],
     wireKeys = new Map<string, string>()
   let seq = 0
-  function emit(where: UV, op: string, ports: string[], label: string) {
+  function emit(owner: number, where: UV, op: string, ports: string[], label: string) {
     const key = 'n' + seq++
     lines.push(
       key +
         ' = vertex3(' +
-        metric(where) +
+        metric(where, owner) +
         '; ' +
         where +
         '; ' +
@@ -184,7 +193,7 @@ function plan(s: Diagram, id: number) {
         lines.push(
           key +
             ' = sheetAt(' +
-            metric(point) +
+            metric(point, owner) +
             '; ' +
             point +
             '; ' +
@@ -218,8 +227,33 @@ function plan(s: Diagram, id: number) {
         if (wireKeys.has(id)) return wireKeys.get(id)!
         let last = key,
           prev = s.points[items.findIndex((x) => x.name === k)],
-          current = metric(prev)
+          current = metric(
+            prev,
+            items.findIndex((x) => x.name === k),
+          )
         const via = s.bends[id]
+        if (atlas) {
+          const edge = links.find((e) => e.id === id)!
+          if (via) last = emit(edge.from, via, 'pass', [last], k + ' waypoint')
+          for (const step of itinerary(atlas, edge)) {
+            const next = 'w' + hop++
+            lines.push(
+              next +
+                ' = crossEdge(' +
+                last +
+                '; g' +
+                names[step.to] +
+                '; ' +
+                [step.exit, step.entry, step.sign, step.t] +
+                '; ' +
+                s.steps +
+                ')',
+            )
+            last = next
+          }
+          if (last !== key) wireKeys.set(id, last)
+          return last
+        }
         for (const dest of via ? [via, point] : [point]) {
           if (band)
             for (const j of crossings(
@@ -248,7 +282,7 @@ function plan(s: Diagram, id: number) {
               current = j.target
               last = b
             }
-          if (dest === via) last = emit(dest, 'pass', [last], k + ' to ' + name)
+          if (dest === via) last = emit(owner, dest, 'pass', [last], k + ' to ' + name)
           prev = dest
         }
         if (last !== key) wireKeys.set(id, last)
@@ -261,6 +295,7 @@ function plan(s: Diagram, id: number) {
         const pair = text.match(/^\s*([A-Za-z]\w*)\s*([-+*])\s*([A-Za-z]\w*)\s*$/)
         if (pair)
           return emit(
+            owner,
             point,
             pair[2] === '+' ? 'scalarPlus' : pair[2] === '-' ? 'scalarMinus' : 'mul',
             [ref(pair[1]), ref(pair[3])],
@@ -276,11 +311,14 @@ function plan(s: Diagram, id: number) {
       if (n.inner) {
         const inputs = n.inner.filter((x) => x.op === 'input')
         const bound = new Map(
-          inputs.map((x, j) => [x.name, emit(point, 'pass', [ports[j]], n.name + '.' + x.name)]),
+          inputs.map((x, j) => [
+            x.name,
+            emit(owner, point, 'pass', [ports[j]], n.name + '.' + x.name),
+          ]),
         )
         const inner = scope(n.inner, owner, bound)
         key = inner(n.output!)
-      } else key = emit(point, n.op, ports, n.name)
+      } else key = emit(owner, point, n.op, ports, n.name)
       memo.set(name, key)
       return key
     }
@@ -303,9 +341,13 @@ function evaluate(s: Diagram, p: ReturnType<typeof plan>, id: number) {
   const metric =
     id === 3 ? 'sculpt(Base; 0,0; ' + s.shape + ')' : 'metric(Base; 0,0; ' + formula + ')'
   const source = [
-    'frame Base(u,v) +',
-    'g = ' + metric,
-    ...(id >= 5 ? ['frame Other(x,y) +', 'h = metric(Other; 0,0; 1,0,0,1)'] : []),
+    ...(id >= 7
+      ? declarations(s.map!.atlas, id === 8)
+      : [
+          'frame Base(u,v) +',
+          'g = ' + metric,
+          ...(id >= 5 ? ['frame Other(x,y) +', 'h = metric(Other; 0,0; 1,0,0,1)'] : []),
+        ]),
     ...p.lines,
   ].join('\n')
   const graph = geometry(source),

@@ -1,3 +1,4 @@
+import { atlasDraw } from './network-atlas-plot.ts'
 import type { Diagram, Comparison } from '../geometry/diagram-environment.ts'
 import type { UV } from '../tensorscript/fields/paths.ts'
 import { basis, evaluateShape } from '../tensorscript/fields/sculpt.ts'
@@ -71,6 +72,7 @@ export function drawDiagram(
   ctx.setTransform(2, 0, 0, 2, 0, 0)
   ctx.fillStyle = '#081423'
   ctx.fillRect(0, 0, 600, 496)
+  if (id >= 7) return atlasDraw(ctx, s, c, side, wire)
   function line(coords: UV[], color: string, width: number) {
     ctx.strokeStyle = color
     ctx.lineWidth = width

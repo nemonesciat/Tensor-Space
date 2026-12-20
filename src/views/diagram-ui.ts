@@ -13,13 +13,17 @@ import {
 import { drawDiagram, projectNode, unprojectNode } from './diagram-plot.ts'
 import type { UV } from '../tensorscript/fields/paths.ts'
 import { ribbonSource, crossings, traceOffset } from '../geometry/ribbon.ts'
+import { atlasControls, panel, relocate } from './network-atlas-ui.ts'
+import { atlasXY, atlasHit } from './network-atlas-plot.ts'
+import { place, workshop } from '../geometry/network-atlas.ts'
+import { names, type Atlas } from '../geometry/atlas.ts'
 const panes = ['left', 'right'] as const
-const html = `<div class="controls"><button data-use>Use Workbench</button>
+const html = `<div class="controls"><button data-use>Use Workbench</button><button data-loadatlas>Load construction atlas</button><button data-practice>Atlas workshop</button>
 <select data-example aria-label="Diagram examples"><option value="">Experiments…</option><option>Two routes</option><option>Order of maps</option><option>Jacobi</option><option>Dual pairing</option><option>Bilinear</option><option>Möbius network</option></select>
 <button data-undo>Undo</button><button data-redo>Redo</button><button data-layout>Reset layout</button>
 <label>Steps <select data-steps><option>12</option><option>24</option><option>48</option><option>96</option></select></label>
 <label><input type="checkbox" data-pin checked> Pin reading while dragging</label><button data-csv>Compare CSV</button></div>
-<div data-band hidden><div class="controls"><strong>Ribbon atlas</strong><label>Wire <select data-route></select></label>
+${panel}<div data-band hidden><div class="controls"><strong>Ribbon atlas</strong><label>Wire <select data-route></select></label>
 <label>Winding <select data-wind><option>−2</option><option>−1</option><option>0</option><option>+1</option><option>+2</option></select></label>
 <label>Trace wire <input data-travel type="range" min="0" max="100" value="50"></label>
 <label>Component <input type="number" data-offset min="1" value="2" style="width:6em"></label><label>Orbit <input data-angle type="range" min="-180" max="180" value="0"></label>
@@ -39,7 +43,7 @@ const html = `<div class="controls"><button data-use>Use Workbench</button>
 <small>Drag nodes or gold waypoints in either view. Solids carry tensors. Dashed lines carry scalars. Glyphs summarize local components in the first two axes. Vector arrows use normalized lengths. Sheet glyphs show the first 16 components in row-major order. Teal is positive and coral negative. Untyped sheets use upper slots. Extra axes stay fixed. CSV retains every component.</small>
 <div class="controls"><button data-shape>Sample current sculptor</button><label>Metric gᵤᵤ, gᵤᵥ, gᵥᵤ, gᵥᵥ <input data-formula size="36"></label><button data-custom>Use on right</button></div>
 <div data-list></div>
-<details><summary>Workshop · One twist or two?</summary><p>Choose Möbius network. The rank-four seed splits along two paths. The zero sheet lets each branch keep its copy until they reunite at gap. Select odd to read (1,1,1,2) or even for (2,2,1,1). One transverse index changes sign on each twisted crossing. Two signs cancel. Move nodes in the unfolded chart to separate overlapping paths. A waypoint comes before any winding. Winding applies only to ribbon panels.</p></details><details open><summary>Workshop · Two routes, one destination</summary>
+<details><summary>Workshop · Build a painted atlas</summary><p>Choose Atlas workshop. The two copies travel from A through B and reunite on C. Flatten all to recover cancellation. Select Paint metric and click beside one branch on B. Compare gap against Flat atlas. Use Flip join to reverse an edge parameter on both sides.</p><p>Choose New square and + Patch. Stitch AE to BW. Select Spread nodes. Auto chooses the fewest joins, crossing each at its midpoint. To move an intersection, edit the number after @ and apply the route. A waypoint stays on the source patch. Extra directions remain fixed.</p></details><details><summary>Workshop · One twist or two?</summary><p>Choose Möbius network. The rank-four seed splits along two paths. The zero sheet lets each branch keep its copy until they reunite at gap. Select odd to read (1,1,1,2) or even for (2,2,1,1). One transverse index changes sign on each twisted crossing. Two signs cancel. Move nodes in the unfolded chart to separate overlapping paths. A waypoint comes before any winding. Winding applies only to ribbon panels.</p></details><details open><summary>Workshop · Two routes, one destination</summary>
 <p>Choose Two routes. The upper and lower branches carry opposite vectors to gap. Select Plane on one side. Drag north onto south or bend a wire and compare the sum. Choose Jacobi to see how distinct routes alter a local identity. A nonzero routed result does not disprove the identity.</p>
 <p>Node coordinates are shared. Each wire follows straight chart segments, which can curve in the display. The sphere and hyperbolic views use conformal projections. The sculpted and custom views show chart coordinates. Teal and coral on a sculpted graph indicate positive and negative Gaussian curvature. Each surface has an extra flat axis.</p>
 <p>Use Workbench snapshots the last run at its current t. Compound operations execute at their parent point. Intermediates travel only along external wires. Compare components in the specified orthonormal frames. The component gap depends on this convention. Refine steps to check numerical drift.</p></details>
@@ -49,6 +53,7 @@ export function diagramUI(
   read: () => { source: string; t: number; layout: Layout; selected: string },
   shape: () => number[],
   editor: (code: string) => void,
+  studio: () => Atlas,
 ) {
   const { q, open } = lab('diagramLab', 'Diagram geometry · Compare environments', html, 1340)
   const el = (id: string) => q<HTMLInputElement>('[data-' + id + ']')
@@ -72,6 +77,18 @@ export function diagramUI(
       flat(),
       Number(el('travel').value) / 100,
     )
+  const atlas = atlasControls(
+    el,
+    menu,
+    () => s,
+    update,
+    attempt,
+    studio,
+    (k) => {
+      wire = k
+      refresh()
+    },
+  )
   function paint() {
     const i = s.focus,
       n = result.nodes[i]
@@ -95,7 +112,8 @@ export function diagramUI(
       const data = value.data
       const edge = result.links.find((e) => e.id === wire)
       let route = ''
-      if (r.id >= 5 && edge) {
+      if (r.id >= 7) route = ' · patch ' + names[s.map!.tiles[i]]
+      else if (r.id >= 5 && edge) {
         const a = s.points[edge.from],
           bend = s.bends[wire],
           b = s.points[edge.to]
@@ -190,7 +208,8 @@ export function diagramUI(
     el('offset').value = String(
       Math.min(size, Math.max(1, Math.floor(Number(el('offset').value) || 1))),
     )
-    el('band').hidden = s.left < 5 && s.right < 5
+    atlas.refresh(result, wire)
+    el('band').hidden = ![s.left, s.right].some((i) => i === 5 || i === 6)
     menu('route').replaceChildren(
       ...Array.from(menu('wire').options, (o) => new Option(o.text, o.value)),
     )
@@ -249,6 +268,9 @@ export function diagramUI(
     if (i >= 0) next.focus = i
     update({
       ...next,
+      ...(s.map && s.source === next.source
+        ? { map: s.map, points: s.points, bends: s.bends }
+        : { map: s.map ? place(next, s.map.atlas) : undefined }),
       left: s.left,
       right: s.right,
       steps: s.steps,
@@ -260,7 +282,13 @@ export function diagramUI(
   menu('example').onchange = () => {
     const id = menu('example').selectedIndex - 1
     menu('example').selectedIndex = 0
-    if (id >= 0) attempt(() => update(buildDiagram(demos[id], 0.5)))
+    if (id >= 0)
+      attempt(() => {
+        const demo = buildDiagram(demos[id], 0.5)
+        if (s.map && Math.max(s.left, s.right) >= 7)
+          update({ ...demo, map: place(demo, s.map.atlas), left: s.left, right: s.right })
+        else update(demo)
+      })
   }
   el('layout').onclick = () =>
     attempt(() => update({ ...s, bends: {}, points: buildDiagram(s.source, s.t).points }))
@@ -325,7 +353,11 @@ export function diagramUI(
   }
   el('csv').onclick = () => save('diagram.csv', comparisonCSV(result))
   for (const side of panes) {
-    menu(side).onchange = () => attempt(() => update({ ...s, [side]: menu(side).selectedIndex }))
+    menu(side).onchange = () =>
+      attempt(() => {
+        const id = menu(side).selectedIndex
+        update({ ...s, [side]: id, map: id >= 7 && !s.map ? place(s, studio()) : s.map })
+      })
     el('open-' + side).onclick = () => editor(result[side].source)
     el('save-' + side).onclick = () => save('diagram-' + side + '.tsr', result[side].source)
     const c = canvas(side)
@@ -337,11 +369,18 @@ export function diagramUI(
     c.onpointerdown = (e) => {
       if (!e.isPrimary || e.button !== 0) return
       const [x, y] = mouse(e)
+      if (s[side] === 7) {
+        const hit = atlasHit(s.map!, [x, y])
+        if (hit && atlas.brush(hit.tile, hit.uv)) return
+      }
       let best = 26,
         index = -1,
         bend = ''
       function test(p: UV, i: number, key: string) {
-        const [a, b] = projectNode(s[side], p, angle(), flat()),
+        const [a, b] =
+            s[side] >= 7
+              ? atlasXY(s.map!, s.map!.tiles[key ? Number(key.split('-')[0]) : i], p)
+              : projectNode(s[side], p, angle(), flat()),
           d = Math.hypot(x - a, y - b)
         if (d < best) {
           best = d
@@ -361,16 +400,24 @@ export function diagramUI(
     let preview = 0
     c.onpointermove = (e) => {
       if (drag?.id !== e.pointerId) return
-      const p = unprojectNode(
-        s[side],
-        mouse(e),
-        angle(),
-        flat(),
-        drag.bend ? s.bends[drag.bend] : s.points[drag.index],
-      )
+      const hit = s[side] >= 7 ? atlasHit(s.map!, mouse(e)) : undefined
+      if (s[side] >= 7) {
+        if (!hit) return
+        if (drag.bend && hit.tile !== s.map!.tiles[Number(drag.bend.split('-')[0])]) return
+        if (!drag.bend) relocate(s.map!, drag.index, hit.tile)
+      }
+      const p =
+        hit?.uv ??
+        unprojectNode(
+          s[side],
+          mouse(e),
+          angle(),
+          flat(),
+          drag.bend ? s.bends[drag.bend] : s.points[drag.index],
+        )
       if (drag.bend) s.bends[drag.bend] = p
       else s.points[drag.index] = p
-      for (const k of panes) draw(k)
+      if (s[side] < 7) for (const k of panes) draw(k)
       if (!preview)
         preview = requestAnimationFrame(() => {
           preview = 0
@@ -408,6 +455,22 @@ export function diagramUI(
     },
     initialDiagram,
   )
+  function practice() {
+    wire = '0-1'
+    menu('tool').selectedIndex = 0
+    update(workshop(initialDiagram()))
+    open()
+  }
+  el('practice').onclick = practice
+  document.getElementById('bench')!.addEventListener('atlas-network-workshop', practice)
+  document.getElementById('bench')!.addEventListener('place-atlas', () => {
+    open()
+    attempt(() => {
+      const a = read(),
+        next = buildDiagram(a.source, a.t, a.layout)
+      update({ ...next, map: place(next, studio()), left: 8, right: 7 })
+    })
+  })
   document.getElementById('bench')!.addEventListener('ribbon-workshop', () => {
     wire = '0-3'
     update(buildDiagram(ribbonSource, 0.5))

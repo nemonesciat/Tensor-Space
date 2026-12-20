@@ -2,6 +2,17 @@
 
 [Open the comparison](https://nemonesciat.github.io/Tensor-Space/diagrams-066.html#diagramGeometry) · [TensorScript port reference](https://github.com/nemonesciat/TensorScript/wiki/Diagrams) · [Runnable fork](https://github.com/nemonesciat/TensorScript/blob/main/examples/diagram.tsr)
 
+## [Paint a tensor network](https://nemonesciat.github.io/Tensor-Space/atlas-network-068.html#atlasNetwork)
+
+The two branches carry opposite contributions from A to C through B. Select **gap**. The flat control gives zero. With the initial stamps and 24 integration steps the component norm is about 0.9524. Choose **Flatten all**, then **Paint metric** and click beside one branch on B in **My atlas**. Refine the step count to check numerical convergence. The control keeps the same seams, crossing parameters, local inputs and paths.
+
+1. Open **Compare geometries** from a running Workbench schematic. **Load construction atlas** copies the current Manifold construction patches, including sculpted graphs. Alternatively choose **Place Workbench network** inside Manifold construction. Each copy evolves independently. **Use Workbench** refreshes the schematic, keeping placements when the source is unchanged.
+2. For a fresh surface choose **New square**, **+ Patch**, then stitch AE to BW. **Spread nodes** distributes nodes over the connected component of A and resets custom routes. Move individual nodes by dragging between connected patches or selecting a node and patch. A move across patches resets incident routes. The gold edge numbers pair seams. Dots mark matching ends. **Flip join** reverses the transverse parameter.
+3. **Auto** uses the fewest crossings with ties resolved by join creation order. It crosses at each midpoint. To prescribe a wire from A through B to C in the workshop, use exits such as `AE@0.3 BN@-0.2`. Exits can repeat for loops. One optional waypoint comes before any crossings. Unstitching requires that affected wires still have a path.
+4. Each patch accepts five conformal stamps. Strength controls the log length change before the smooth rim taper. Erase removes the nearest stamp. Sculpted tiles show area stretch. Flatten a sculpted patch before applying paint. Choose **Save project** to keep the editable comparison. Each .tsr export includes the metrics, joins as comments and used edge transitions as executable crossEdge calls.
+
+This editor supports up to six square charts, signed edge isometries and eight crossings per wire within the geometry program limits. Painted and sculpted patches agree with the Euclidean metric at their rims. Routes exclude corner crossings. Arbitrary gluings may produce singular vertices. Smoothness there is not certified. The gap compares local components and depends on frame conventions.
+
 ## [Network on a Möbius strip](https://nemonesciat.github.io/Tensor-Space/ribbon-067.html#ribbonNetwork)
 
 The rank-four seed has one upper and three lower slots. Its direct and winding copies reunite at gap. Select **seed → around** and slide **Trace wire** with component 2 selected. This is (1,1,1,2) in one-based row-major order. The white marker crosses the gold join and its reading goes from 2 to −2 Pa on the twisted side. The difference at gap is 4 Pa. Try component 13, or (2,2,1,1). Two transverse signs cancel. Choose −2 windings to restore both readings.

@@ -16,7 +16,7 @@ import {
 import { backdrop, overlay, hit } from './atlas-plot.ts'
 import { paintScale } from '../tensorscript/fields/atlas.ts'
 
-const html = `<div class="controls"><button data-sculpt>3D sculptor</button><button data-original>Restore paint on current tile</button><button data-new>New square</button><button data-demo>Turned seam</button><button data-band>Twisted band</button><button data-add>+ Patch</button><button data-drop>Remove last</button><button data-undo>Undo</button><button data-redo>Redo</button></div>
+const html = `<div class="controls"><button data-network>Place Workbench network</button><button data-sculpt>3D sculptor</button><button data-original>Restore paint on current tile</button><button data-new>New square</button><button data-demo>Turned seam</button><button data-band>Twisted band</button><button data-add>+ Patch</button><button data-drop>Remove last</button><button data-undo>Undo</button><button data-redo>Redo</button></div>
 <div class="seamGrid"><div>
 <div class="controls"><b>Tool</b><button data-join>Stitch</button><button data-brush>Paint</button><button data-route>Route</button><button data-erase>Erase</button><label><input type="checkbox" data-flip> Reverse next join</label></div>
 <small data-hint></small><div role="alert" data-warning></div>
@@ -358,6 +358,10 @@ export function atlasUI(insert: Insert, openGeometry: (source: string) => void) 
   })
   const current = () => names[carried(s, study).tile]
   el('original').onclick = () => attempt(() => apply(withShape(s, current())))
+  el('network').onclick = () => {
+    pause()
+    document.getElementById('bench')!.dispatchEvent(new Event('place-atlas'))
+  }
   el('sculpt').onclick = () => {
     pause()
     document

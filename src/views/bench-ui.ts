@@ -416,6 +416,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     },
     placeMap.shape,
     (code) => openManifold(code, true),
+    atlasStudio.read,
   )
   const compareButton = el('button', 'Compare geometries')
   compareButton.onclick = openDiagrams
