@@ -33,7 +33,7 @@ const html = `
 <p>Use integer polynomials in x, y, z with explicit *. Stamps add polynomial vortices centered on the nearest half unit and affect the whole chart. Drawn loops close automatically. Overlap counts with signed multiplicity. Each fan sector also has two radial edges, so one gold edge alone need not balance one sector.</p></details>
 <details><summary>Executable TensorScript · current calculation</summary><button data-inline>Edit here</button><textarea readonly rows="14" aria-label="Stokes source"></textarea></details>`
 export function stokesUI() {
-  const { q, root, open, play, stop } = lab(
+  const { q, root, open, play, stop, transfer } = lab(
     'stokesLab',
     'Exterior calculus · Stokes’ theorem',
     html,
@@ -52,6 +52,16 @@ export function stokesUI() {
     focus = 0,
     drawing = false
   const past: Experiment[] = []
+  transfer('Last applied circulation, surface flux and signed difference', () => {
+    stop()
+    return (
+      'Circulation = scalar(' +
+      chart.result.circulation +
+      ')\nFlux = scalar(' +
+      chart.result.surface +
+      ')\nStokesGap = scalarMinus(Circulation,Flux)'
+    )
+  })
   function remember() {
     past.push(structuredClone(s))
     if (past.length > 40) past.shift()

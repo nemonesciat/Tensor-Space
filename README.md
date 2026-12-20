@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.76 · [Mathematical proof canvas](https://nemonesciat.github.io/Tensor-Space/proof-076.html#proofCanvas)** · [Transfer a Ricci experiment](https://nemonesciat.github.io/Tensor-Space/proof-076.html#surgeryProof) · [Canvas and lab controls](PROOF-CANVAS.md) · [TensorScript syntax](https://github.com/nemonesciat/TensorScript/wiki/Proof-Canvas)
+
 **0.75 · [Geometric surgery and proof workspace](https://nemonesciat.github.io/Tensor-Space/surgery-075.html#surgeryProof)** · [TensorScript source](https://github.com/nemonesciat/TensorScript/blob/main/examples/surgery.tsr) · [Proof trace and Lean export](https://github.com/nemonesciat/TensorScript/wiki/Ricci-Flow)
 
 Play the left branch, select the right branch and inspect Reflection. Reconstruct lists the assumptions needed to reason about the parent. To start before the cut use Neck pinch, Go to cutoff, Cut & cap and Continue both. The diagram is a dedicated proof schematic, with a downloadable dependency trace. The two numerical runs cover 0.012 time units after the split. They do not establish extinction or the admissibility of surgery.

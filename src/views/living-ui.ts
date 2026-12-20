@@ -295,5 +295,13 @@ export function livingUI(
     cam.zoom = Math.min(5, Math.max(0.35, cam.zoom * Math.exp(-0.001 * e.deltaY)))
     render()
   }
-  return { show, close, visible: () => !el('live').hidden }
+  return {
+    show,
+    close,
+    current: () => {
+      pause()
+      return wire().sample(time).value
+    },
+    visible: () => !el('live').hidden,
+  }
 }

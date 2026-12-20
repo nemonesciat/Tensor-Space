@@ -1,3 +1,4 @@
+import { labTensor } from '../schematic/typed.ts'
 import { lab } from './lab-kit.ts'
 import { camera } from './living-plot.ts'
 import { stage, markers, timeline } from './dynamic-plot.ts'
@@ -34,7 +35,12 @@ const html = `<div class="controls"><button data-reset>Paper XIV · loop</button
 <p>Each segment has equal playback time. Coordinates follow a prescribed path on one initially flat square. Metric changes happen at arrivals. The coupling is experimental and frame dependent. Paper XIV’s theorem applies to its driver under the stated assumptions. It does not establish dynamics for the metric.</p></details>`
 const fmt = (x: number) => String(+x.toPrecision(5))
 export function dynamicUI(editor: (source: string) => void) {
-  const { q, open, play, stop } = lab('dynamicLab', 'Dynamic geometry · Paper XIV', html, 1270)
+  const { q, open, play, stop, transfer } = lab(
+    'dynamicLab',
+    'Dynamic geometry · Paper XIV',
+    html,
+    1270,
+  )
   const el = (id: string) => q<HTMLInputElement>('[data-' + id + ']')
   const screen = q<HTMLCanvasElement>('[data-view]'),
     strip = q<HTMLCanvasElement>('[data-strip]')
@@ -59,6 +65,12 @@ export function dynamicUI(editor: (source: string) => void) {
     running = false
     el('start').textContent = '▶ Play'
   }
+  transfer('Current traveller and control · local components, vectors padded to 3D', () => {
+    pause()
+    return (
+      labTensor(r.read(time).value, 'Traveller') + '\n' + labTensor(ref.read(time).value, 'Control')
+    )
+  })
   function draw() {
     if (!r) return
     const a = r.read(time),

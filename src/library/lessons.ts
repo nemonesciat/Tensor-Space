@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'proofCanvas',
+  'Mathematical proof canvas',
+  'Which assumptions does your conclusion need?',
+  'Select the right sphere output, then input 2 on glue. Trace the goal and inspect the Lean export.',
+  'Inputs match by proposition. User rules remain hypotheses. Try swapping a conjunction using only logic.',
+  { kind: 'proofCanvas' },
+)
+
+add(
+  'Workbench',
   'surgeryProof',
   'Geometric surgery · Proof workspace',
   'Can the two pieces recover the parent?',

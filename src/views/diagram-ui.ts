@@ -1,3 +1,4 @@
+import { labTensor } from '../schematic/typed.ts'
 import { lab } from './lab-kit.ts'
 import { studioFile } from '../project/archive.ts'
 import {
@@ -57,7 +58,7 @@ export function diagramUI(
   editor: (code: string) => void,
   studio: () => Atlas,
 ) {
-  const { q, open, play, stop } = lab(
+  const { q, open, play, stop, transfer } = lab(
     'diagramLab',
     'Diagram geometry · Compare environments',
     html,
@@ -89,6 +90,14 @@ export function diagramUI(
     wire = '0-3'
     update(twistedStudy())
     live.show(s, result, wire, true)
+  })
+  transfer('Selected node in both charts or current living wire · vectors padded to 3D', () => {
+    if (live.visible()) return labTensor(live.current(), 'WireSample')
+    return (
+      labTensor(result.left.values[s.focus], 'LeftSample') +
+      '\n' +
+      labTensor(result.right.values[s.focus], 'RightSample')
+    )
   })
   el('living').onclick = () =>
     attempt(() => {

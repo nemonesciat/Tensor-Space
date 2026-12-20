@@ -1,6 +1,57 @@
-import { toolbox } from './toolboxes.ts'
+import { toolbox, dockPanel } from './toolboxes.ts'
 export type Insert = (source: string) => string
+let insertIntoBench: Insert
+let activeTransfer: ((message: string) => void) | undefined
+export function registerLabInsert(insert: Insert) {
+  insertIntoBench = insert
+}
+export function transferResult(message: string) {
+  activeTransfer?.(message)
+  return message
+}
 export const fmt = (x: number) => String(+x.toFixed(4))
+// A lab can reuse its existing validated action or expose a source builder.
+export function labTransfer(
+  panel: HTMLElement,
+  root: HTMLElement,
+  label: string,
+  build: () => string | void,
+) {
+  const shortcut = document.createElement('button')
+  shortcut.textContent = 'To schematic ↗'
+  shortcut.dataset.transfer = ''
+  shortcut.title = label + ' · adds an independent copy to Workbench'
+  const head = panel.querySelector('.floatHead')!
+  head.insertBefore(shortcut, head.querySelector('button'))
+  const note = document.createElement('small')
+  note.textContent = label + ' · independent copy · Undo in Workbench'
+  root.prepend(note)
+  shortcut.onclick = () => {
+    let message = ''
+    activeTransfer = (m) => {
+      message = m
+    }
+    try {
+      const code = build()
+      if (typeof code === 'string') message = insertIntoBench(code)
+      if (message.startsWith('Inserted ')) {
+        dockPanel(panel)
+        if (document.getElementById('benchPanels')?.classList.contains('plotOnly'))
+          document.getElementById('bothPanes')!.click()
+        document.getElementById('benchStatus')!.textContent = label + ' · ' + message
+      } else {
+        note.textContent = message || 'Apply current edits or select a supported result first.'
+        panel.scrollTop = 0
+      }
+    } catch (e) {
+      note.textContent = String(e)
+      panel.scrollTop = 0
+    } finally {
+      activeTransfer = undefined
+    }
+  }
+}
+
 export function lab(id: string, title: string, html: string, width = 710) {
   const menu = document.getElementById('labMenu') as HTMLSelectElement
   const item = new Option(title, id)
@@ -69,7 +120,20 @@ export function lab(id: string, title: string, html: string, width = 710) {
       q('[role=status]').textContent = insert(source())
     }
   }
-  return { root, panel, q, sliders, play, stop, snapshot, open: () => trigger.click() }
+  const transfer = (label: string, build: () => string | void) =>
+    labTransfer(panel, root, label, build)
+  const existing = root.querySelector<HTMLButtonElement>(
+    id === 'paperXIV' ? '[data-send]' : 'button[data-insert],button.send',
+  )
+  if (existing)
+    transfer(existing.textContent!.trim(), () => {
+      const target =
+        existing.hidden || existing.disabled
+          ? root.querySelector<HTMLButtonElement>('button.snapshot:not([hidden]):not(:disabled)')
+          : existing
+      target?.click()
+    })
+  return { root, panel, q, sliders, play, stop, snapshot, transfer, open: () => trigger.click() }
 }
 export function plot(canvas: HTMLCanvasElement, h: number) {
   canvas.width = 1280

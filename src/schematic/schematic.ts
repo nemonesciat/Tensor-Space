@@ -35,6 +35,7 @@ const sheetOps = [
   ...Object.keys(modifiers),
   'sheet',
   'entry',
+  'curveSample',
   'plane',
   'traceAxes',
 ]
@@ -616,21 +617,36 @@ function evaluateProgram(source: string, t: number, allowBlank: boolean): NodeRe
             args = split(call[2])
             const src = ref(args[0], 'tensor'),
               s = src.axes!
+            if (key === 'curveSample' && (s.sizes.length !== 2 || src.annotation))
+              throw Error('Use an untyped two-axis sample table.')
             const expected = key === 'traceAxes' ? 2 : s.sizes.length
             if (args.length !== expected + 1)
               throw Error(
                 key + ' expects ' + expected + ' coordinates or axis arguments after the tensor.',
               )
             spec = op(
-              key === 'entry' ? 'scalar' : key === 'plane' ? 'map' : 'tensor',
-              ['tensor', ...numbers(expected)],
-              key === 'entry'
-                ? 'Read one component.'
+              key === 'entry' || key === 'curveSample'
+                ? 'scalar'
                 : key === 'plane'
-                  ? 'Row and column axes, then fixed coordinates in original order.'
-                  : 'Euclidean trace across two axes.',
+                  ? 'map'
+                  : 'tensor',
+              ['tensor', ...numbers(expected)],
+              key === 'curveSample'
+                ? 'Linearly interpolate one column at a fractional row, clamped to the first and last rows.'
+                : key === 'entry'
+                  ? 'Read one component.'
+                  : key === 'plane'
+                    ? 'Row and column axes, then fixed coordinates in original order.'
+                    : 'Euclidean trace across two axes.',
               (value, ...raw) => {
                 const x = raw.flat()
+                if (key === 'curveSample') {
+                  const row = Math.max(1, Math.min(s.sizes[0], x[0]))
+                  const low = Math.floor(row),
+                    weight = row - low
+                  const read = (i: number) => value[componentOffset(s, [i, x[1]])]
+                  return [(1 - weight) * read(low) + weight * read(Math.ceil(row))]
+                }
                 if (key === 'entry') return [value[componentOffset(s, x)]]
                 if (key === 'plane') return plane(s, value, x[0] - 1, x[1] - 1, x.slice(2))
                 if (src.annotation) {

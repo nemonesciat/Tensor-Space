@@ -68,3 +68,12 @@ test('wiring stays on the near face through an orbit and points at distinct inpu
     assert.ok(!paths[0].d.includes('NaN'))
   }
 })
+
+test('schematic replay interpolates table rows and rejects invalid columns', () => {
+  const source = 'History = sheet(i:2,j:2; 0; 1,2=4; 2,2=10)\nY = curveSample(History,t+1,2)'
+  const sample = (t) => runProgram(source, t).at(-1).value[0]
+  assert.equal(sample(-1), 4)
+  assert.equal(sample(0.5), 7)
+  assert.equal(sample(2), 10)
+  assert.throws(() => runProgram(source.replace('t+1,2)', 't+1,3)'), 1))
+})

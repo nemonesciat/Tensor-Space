@@ -7,7 +7,7 @@ import { compile, evaluate } from '../tensorscript/core.ts'
 import { emitLean } from '../tensorscript/lean.ts'
 import { studioFile, check, text } from '../project/archive.ts'
 
-const html = `<div class="controls"><button data-neck>Neck pinch</button><button data-round>Round S³</button>
+const html = `<div class="controls"><label><input data-replay type="checkbox"> Transfer 12 frames · Workbench t from −2 to 2</label><button data-proof-open>Open gluing proof ↗</button><button data-neck>Neck pinch</button><button data-round>Round S³</button>
 <button data-focus>Zoom to neck</button><button data-fit>Fit</button>
 <label>Zoom <input type="range" min=".55" max="10" step=".05" data-zoom></label><button data-last>Go to cutoff</button></div>
 <div class="dgGrid"><div><canvas width="2040" height="1080" data-view aria-label="Meridian profile of spherical slices and radius over flow time"></canvas>
@@ -28,7 +28,7 @@ ${proofPanel}
 <pre data-curv></pre><b>03　Topology</b><pre data-history></pre>
 <small>Numerical model · schematic meridian view. A cap joins at a regular minimum. Numerical continuation stops at Δt = 0.012. No certified singularity detection.</small></div></div>
 <details><summary>Workshop · Why does a neck shrink?</summary>
-<p>Press Play. Compare the narrow center with the largest slice. The radial Ricci eigenvalue can be negative while the two spherical ones are positive. Watch how axial lengths expand locally as the sphere contracts. Zoom to the neck, then compare 128 and 256 intervals at cutoff.</p>
+<p>To schematic copies the current slice (pre-cut data on the split view). For a replay, check Transfer 12 frames first. Edit FlowData rows or scrub Workbench t. Columns are radial curvature, tangential curvature and time. The interpolation approximates a fixed grid index. EulerMetric is a first-order step in the current orthonormal frame, not a new flow solve.</p><p>Press Play. Compare the narrow center with the largest slice. The radial Ricci eigenvalue can be negative while the two spherical ones are positive. Watch how axial lengths expand locally as the sphere contracts. Zoom to the neck, then compare 128 and 256 intervals at cutoff.</p>
 <p>Cut at the reflection plane and close each remaining boundary with a cap matching the estimated neck curvature. Choose Continue both and select a branch to play it. Reflection checks finite samples. Reconstruct shows which geometric hypotheses are still needed. Violet shows the new caps. Undo and try Round S³. There the whole radius shrinks together and the center is a maximum, so surgery stays disabled. A ring represents a two-sphere, and horizontal distance measures arclength before the pieces are separated for display.</p></details>
 <details><summary>Lean bridge · compare cylinder components</summary>
 <p>At the unit product cylinder’s equator compare twice Ricci with the negative metric rate. Load literal square integer lists and closed equality claims. No Lean commands run here.</p>
@@ -47,8 +47,8 @@ function download(name: string, body: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 const initial = () => ({ code: 'flow = neckpinch(0.8, 128)', at: 0, probe: 64, zoom: 1, step: -1 })
-export function flowUI() {
-  const { q, open, play, stop, panel } = lab(
+export function flowUI(openProof: () => void) {
+  const { q, open, play, stop, panel, transfer } = lab(
     'flowLab',
     'Ricci Flow Laboratory · Neck pinch',
     html,
@@ -65,6 +65,52 @@ export function flowUI() {
     playing = false
   const route = proofRoute(el('proof'), select, download)
   const child = () => state.step >= 3 && state.step <= 5
+  el('proof-open').onclick = () => {
+    pause()
+    openProof()
+  }
+  transfer('Ricci at probe · frame or sampled replay · edit Kr, Kt and Delta', () => {
+    pause()
+    const f = run.frames[state.at],
+      i = state.probe
+    const kr = f.radial[i],
+      kt = f.tangent[i]
+    const history = Array.from({ length: 12 }, (_, j) => run.frames[Math.round((last() * j) / 11)])
+    const cells = history.flatMap((q, j) =>
+      [q.radial[i], q.tangent[i], q.time].map((v, k) => j + 1 + ',' + (k + 1) + '=' + v),
+    )
+    const replay = el('replay').checked
+    const inputs = replay
+      ? [
+          'FlowData = sheet(i:12,j:3; 0; ' + cells.join('; ') + ')',
+          'Row = scalar(1+11*(t+2)/4)',
+          'FlowTime = curveSample(FlowData,Row,3)',
+          'Kr = curveSample(FlowData,Row,1)',
+          'Kt = curveSample(FlowData,Row,2)',
+        ]
+      : ['Kr = scalar(' + kr + ')', 'Kt = scalar(' + kt + ')']
+    return [
+      ...inputs,
+      'Axial = scalarPlus(Kr,Kr)',
+      'Angular = scalarPlus(Kr,Kt)',
+      'Ricci = stretch(Axial,Angular,Angular)',
+      'Curvature = trace(Ricci)',
+      'Delta = scalar(' +
+        0.01 /
+          Math.max(
+            1,
+            ...(replay ? history : [f]).flatMap((q) => [
+              Math.abs(q.radial[i]),
+              Math.abs(q.tangent[i]),
+            ]),
+          ) +
+        ')',
+      'Rate = iterate(Ricci,-2,1)',
+      'Step = iterate(Rate,Delta,1)',
+      'FrameMetric = stretch(1,1,1)',
+      'EulerMetric = plus(FrameMetric,Step)',
+    ].join('\n')
+  })
   const last = () => run.frames.length - 1
   const program = () =>
     'flow = neckpinch(' +

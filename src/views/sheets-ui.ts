@@ -3,7 +3,7 @@ import { cell, coords, diffuse, edges, sheetSource, type Seam } from '../algebra
 import { lab, fmt } from './lab-kit.ts'
 
 export function sheetsUI() {
-  const { q, open, play, stop, panel } = lab(
+  const { q, open, play, stop, panel, transfer } = lab(
     'sheetLab',
     'Stitched sheets · four-axis diffusion',
     `
@@ -38,6 +38,13 @@ export function sheetsUI() {
     initial = values.slice(),
     steps = 0,
     running = false
+  transfer('Current diffusion samples · w,z,y,x · no solver history', () => {
+    pause()
+    const cells = values.flatMap((v, k) =>
+      v === 0 ? [] : [[64, 16, 4, 1].map((d) => (Math.floor(k / d) % 4) + 1).join(',') + '=' + v],
+    )
+    return 'Diffusion = sheet(w:4,z:4,y:4,x:4; 0' + cells.map((x) => '; ' + x).join('') + ')'
+  })
   function paint() {
     const peak = Math.max(...values.map(Math.abs))
     const neighbors = new Set(links.filter((pair) => pair.includes(index)).flat())

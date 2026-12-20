@@ -223,6 +223,55 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.ok(field('proof').hidden)
     el('bench').dispatchEvent(new w.Event('surgery-workshop'))
     assert.ok(!field('proof').hidden)
+    const proof = el('proofCanvasLab')
+    const pc = (k) => proof.querySelector('[data-' + k + ']')
+    field('proof-open').click()
+    assert.ok(!proof.hidden)
+    assert.match(pc('summary').textContent, /CONDITIONAL/)
+    el('bench').dispatchEvent(new w.Event('proof-workshop'))
+    assert.match(pc('summary').textContent, /glue.2/)
+    const port = (attr, v) => proof.querySelector('[data-' + attr + '="' + v + '"]').click()
+    port('output', 'left')
+    port('port', 'glue.2')
+    assert.match(pc('tip').textContent, /needs/)
+    port('output', 'right')
+    port('port', 'glue.2')
+    assert.match(pc('preview').textContent, /rule_glue/)
+    port('port', 'glue.2')
+    assert.ok(pc('lean').disabled)
+    pc('undo').click()
+    assert.ok(!pc('lean').disabled)
+    pc('source').value = 'goal test : P'
+    pc('run').click()
+    pc('new').value = 'h : P'
+    pc('add').click()
+    port('output', 'h')
+    port('port', 'test.1')
+    assert.match(pc('source').value, /link h -> test.1/)
+    const originalSource = el('benchSource').value
+    const transfer = (id, expected) => {
+      const panel = el(id)
+      panel.querySelector('[data-transfer]').click()
+      assert.ok(
+        el('benchSource').value.includes(expected),
+        id +
+          ' · ' +
+          panel.querySelector('.kit small').textContent +
+          ' · ' +
+          el('benchStatus').textContent,
+      )
+      el('benchUndo').click()
+      assert.equal(el('benchSource').value, originalSource)
+    }
+    transfer('flowLab', 'EulerMetric = plus(')
+    field('replay').checked = true
+    transfer('flowLab', 'curveSample(FlowData,Row,1)')
+    transfer('filmLab', 'AreaSquared = det(')
+    transfer('sheetLab', 'Diffusion = sheet(')
+    transfer('stokesLab', 'StokesGap = scalarMinus(')
+    transfer('sharedLab', 'Length0 = norm(')
+    transfer('dynamicLab', 'Traveller = ')
+    transfer('diagramLab', 'LeftSample = ')
     assert.deepEqual(errors, [])
   } finally {
     w.close()

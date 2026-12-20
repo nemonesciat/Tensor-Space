@@ -1,3 +1,4 @@
+import { labTransfer } from './lab-kit.ts'
 import { physics } from '../library/physics.ts'
 import { runProgram } from '../schematic/schematic.ts'
 import { toolbox } from './toolboxes.ts'
@@ -13,13 +14,14 @@ export function physicsUI(insert: (code: string) => string) {
     add = panel.querySelector('button')!,
     status = panel.querySelector('span')!
   toolbox(panel, 'Physics', document.getElementById('physicsOpen')!, 440, 725, true)
+  labTransfer(panel, panel.querySelector('.kit')!, 'Selected physics example', () => add.click())
   let t = 0
   function draw() {
     const item = physics[+list.value],
       ok = list.selectedIndex >= 0
     add.disabled = !ok
     panel.querySelector('strong')!.textContent = ok ? item.name : 'No matches'
-    panel.querySelector('small')!.textContent = ok ? item.basis : ''
+    panel.querySelector('strong + small')!.textContent = ok ? item.basis : ''
     panel.querySelector('.kit>div')!.textContent = ok ? item.note : ''
     panel.querySelector('details')!.hidden = !ok
     panel.querySelector('details pre')!.textContent = ok ? item.source : ''

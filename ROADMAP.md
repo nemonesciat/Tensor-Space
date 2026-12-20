@@ -1,6 +1,8 @@
 # Tensor Space development plan
 ## Mathematical studio roadmap
 
+**Proof canvas and lab transfers.** 0.76 supports propositional composition, conditional Lean export and independent schematic copies from data-producing labs. Next steps include theorem libraries with validated references, typed tensor predicates, source-linked proof obligations and refreshable lab inputs with explicit conflict handling.
+
 **Ricci flow with surgery.** 0.75 advances each capped component, matches estimated neck curvature at the join and traces finite Lean goals separately from the conditional reconstruction argument. Next steps include validated smooth surgery estimates, repeated cuts, formal gluing definitions and independently checked links from theorem declarations to the schematic.
 
 **Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to general chart overlaps, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.

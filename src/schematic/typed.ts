@@ -6,7 +6,6 @@ import {
   type Tensor,
 } from '../tensorscript/fields/slots.ts'
 import { coords, parseSheet, type Axes } from './sheets.ts'
-import type { Result } from '../tensorscript/fields/geometry.ts'
 
 export type Annotation = Pick<Tensor, 'slots' | 'unit'>
 export const signature = (a: Annotation) =>
@@ -50,8 +49,8 @@ export function matchAnnotations(a?: Annotation, b?: Annotation) {
   if (!a || !b) throw Error('Declare both sheets with typedSheet before combining.')
   compatible({ ...a, data: [] }, { ...b, data: [] })
 }
-export function geometrySheet(node: Result) {
-  if (node.slots.length < 2 || ['connection', 'transformConnection'].includes(node.op))
+export function geometrySheet(node: Tensor & { op?: string }) {
+  if (node.slots.length < 2 || ['connection', 'transformConnection'].includes(node.op ?? ''))
     throw Error(
       'Choose a tensor with at least two slots. Connection coefficients stay in the chart.',
     )
@@ -64,4 +63,21 @@ export function geometrySheet(node: Result) {
     if (x !== 0) parts.push(coords(axes, i).join(',') + '=' + x)
   })
   return 'Sample = typedSheet(' + signature(node) + parts.join('; ') + ')'
+}
+
+export function labTensor(t: Tensor, name: string) {
+  if (!t.slots.length) return name + ' = scalar(' + t.data[0] + ')'
+  if (t.slots.length === 1) {
+    if (t.data.length > 3)
+      throw Error('For vectors above three dimensions use the typed TensorScript export.')
+    return (
+      name +
+      ' = ' +
+      (slotName(t.slots[0]).endsWith('*') ? 'covector' : 'vector') +
+      '(' +
+      [...t.data, 0, 0].slice(0, 3).join(',') +
+      ')'
+    )
+  }
+  return geometrySheet(t).replace(/^Sample /, name + ' ')
 }

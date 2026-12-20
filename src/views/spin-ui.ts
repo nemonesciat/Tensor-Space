@@ -1,3 +1,4 @@
+import { labTransfer } from './lab-kit.ts'
 import { studioFile, check } from '../project/archive.ts'
 import { experiments, duration, evolve, inverse, snapshot } from '../physics/spin.ts'
 import { spinPlot } from './spin-plot.ts'
@@ -24,6 +25,9 @@ export function spinUI(insert: (code: string) => string) {
     slider = panel.querySelector<HTMLInputElement>('#spinTime')!
   const opener = document.getElementById('spinOpen')!
   toolbox(panel, 'Spin lab  ·  SU(2) → SO(3)', opener, 680, 865, true)
+  labTransfer(panel, panel.querySelector('.kit')!, 'Rotation and spinor at current time', () =>
+    get('spinInsert').click(),
+  )
   experiments.forEach((e, i) => select.add(new Option(e.title, String(i))))
   let ps = structuredClone(experiments[0].pulses),
     current = 0,

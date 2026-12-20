@@ -34,7 +34,12 @@ const html = `
 <p>3. Pin again. Add a lens at the violet probe. Compare area and flux per metric area. The one-form and its derivative are fixed. Choose the twisted ribbon to see the effect of a different boundary.</p></details>
 <details><summary>TensorScript · last applied calculation</summary><button data-inline>Edit here</button><textarea rows="6" readonly aria-label="Film program"></textarea></details>`
 export function filmUI() {
-  const { q, root, open } = lab('filmLab', 'Geometric integration · Soap film', html, 1110)
+  const { q, root, open, transfer } = lab(
+    'filmLab',
+    'Geometric integration · Soap film',
+    html,
+    1110,
+  )
   const canvas = q<HTMLCanvasElement>('canvas')
   const input = (key: string) => q<HTMLInputElement>('[data-' + key + ']')
   const shape = q<HTMLSelectElement>('[data-shape]'),
@@ -49,6 +54,14 @@ export function filmUI() {
     const r = study.result
     return [r.circulation, r.surface, r.area, r.gap]
   }
+  transfer('Film probe · induced metric and determinant with a unit normal axis', () => {
+    const [e, f, , g] = study.probe(s.u, s.v).metric
+    return (
+      'FilmMetric = matrix(' +
+      [e, f, 0, f, g, 0, 0, 0, 1].join(',') +
+      ')\nAreaSquared = det(FilmMetric)'
+    )
+  })
   function draw() {
     handle = drawFilm(canvas, s, study, color.value as 'area' | 'density' | 'flux')
     const a = study.probe(s.u, s.v),

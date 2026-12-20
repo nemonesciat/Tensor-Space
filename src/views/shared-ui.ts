@@ -26,7 +26,7 @@ ${['stride', 'gain', 'radius', 'retention', 'angle', 'x', 'y'].map((id, j) => '<
 <p>Every traveller advances along its components with a stride that tapers at the square’s edges. All arrivals then write to one conformal metric together. Height shows log length scale. The five stamp slots hold the current round and the strongest remaining older contributions. The dashed control uses its own field, plotted on the live relief.</p>
 <p>Paper XIV drives phase and memory once per round. The steering and field response are experimental chart-dependent rules. The paths are not geodesics. Stride 0–0.5, gain ±0.6, radius 0.2–1, retention 0–1, memory modulus ≤1.5.</p></details>`
 export function sharedUI(editor: (src: string) => void) {
-  const { q, open, play, stop, panel } = lab(
+  const { q, open, play, stop, panel, transfer } = lab(
     'sharedLab',
     'Self-organizing geometry · Paper XIV',
     tools,
@@ -49,6 +49,15 @@ export function sharedUI(editor: (src: string) => void) {
     cam = camera(),
     view: ReturnType<typeof ground>,
     cached = -1
+  transfer('Current round · traveller vectors in the xy plane and their Euclidean lengths', () => {
+    pause()
+    if (!r) throw Error('Load a replay first.')
+    const rows = r.rows[Math.floor(t)]
+    return [
+      ...rows.map((a, i) => 'Agent' + i + ' = vector(' + [a.x, a.y, 0].join(',') + ')'),
+      ...rows.map((a, i) => 'Length' + i + ' = norm(Agent' + i + ')'),
+    ].join('\n')
+  })
   const keys = [
     'stride',
     'gain',

@@ -21,6 +21,8 @@ const files = [
   'fields/flow.ts',
   'proofs/lean-input.ts',
   'proofs/surgery.ts',
+  'proofs/canvas.ts',
+  'proofs/canvas-examples.ts',
   'fields/geometry.ts',
   'fields/slots.ts',
   'fields/jets.ts',

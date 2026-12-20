@@ -1,3 +1,5 @@
+import { proofUI } from './proof-canvas.ts'
+import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { flowUI } from './flow-ui.ts'
 import { sharedUI } from './shared-ui.ts'
 import { dynamicUI } from './dynamic-ui.ts'
@@ -428,13 +430,17 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     matrix.open(n, scene.source, scene.t)
   }
   observationUI()
+  registerLabInsert(insertExample)
   function insertExample(code: string) {
+    return transferResult(insertLab(code))
+  }
+  function insertLab(code: string) {
     if (path.length) return 'Return to Project before inserting.'
     if (!clean() || !change(insertPhysics(scene.source, code))) return $('benchStatus').textContent!
     const name = nodes.at(-1)!.name
     select(name)
     const pos = positions.get(name)!
-    graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+    graph.scrollTo?.(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
   const openManifold = manifoldUI(insertExample)
@@ -452,7 +458,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     atlasStudio,
     () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
   )
-  flowUI()
+  flowUI(proofUI())
   sharedUI((code) => openManifold(code, true))
   dynamicUI((code) => openManifold(code, true))
   const openDiagrams = diagramUI(
