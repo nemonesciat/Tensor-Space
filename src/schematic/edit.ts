@@ -50,10 +50,6 @@ export function edit(scene: Scene, chosen: string[], command: Command, name = ''
           all.slice(chosen.length).join(', ') +
           '. Rewire those inputs or choose Delete branch.',
       )
-    if (all.length === nodes.length)
-      throw Error(
-        'A schematic needs at least one object. Add another tensor before deleting this selection.',
-      )
     all.forEach((k) => removed.add(k))
   }
   const additions: string[] = []
@@ -65,7 +61,7 @@ export function edit(scene: Scene, chosen: string[], command: Command, name = ''
     else if (names.size) lines[i] = rewrite(lines[i], n, names)
   }
   const next = { ...scene, source: [...lines, ...additions].join('\n') }
-  const first = names.get(group[0].name) ?? nodes.find((n) => !removed.has(n.name))!.name
+  const first = names.get(group[0].name) ?? nodes.find((n) => !removed.has(n.name))?.name ?? ''
   const rename = (key: string) => (copy ? key : (names.get(key) ?? key))
   for (const [from, to] of names) {
     const p = scene.layout[from],
@@ -78,7 +74,8 @@ export function edit(scene: Scene, chosen: string[], command: Command, name = ''
       .filter((h) => !removed.has(h.target))
       .map((h) => ({ ...h, target: rename(h.target) }))
   const track = scene.timeline
-  if (track)
+  if (!first) delete next.timeline
+  else if (track)
     next.timeline = {
       ...track,
       focus: removed.has(track.focus) ? first : rename(track.focus),

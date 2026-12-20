@@ -156,6 +156,7 @@ export const bracket = [
 ].join('\n')
 export const programs = {
   ...motionPrograms,
+  zeroBoard: 'Zero = matrix(0,0,0,0,0,0,0,0,0)',
   growth: 'A = rotate(0.35)\nS = scalar(1+t/2)\nP = iterate(A,S,3)',
   ...Object.fromEntries(atlas.map((x) => [x.id, x.source])),
   observer: [
@@ -388,6 +389,13 @@ export function blocks(source: string) {
   return { library, main }
 }
 export function runProgram(source: string, t: number): NodeResult[] {
+  return evaluateProgram(source, t, false)
+}
+// Editor files can be empty while a computation needs a result.
+export function schematicNodes(source: string, t: number) {
+  return evaluateProgram(source, t, true)
+}
+function evaluateProgram(source: string, t: number, allowBlank: boolean): NodeResult[] {
   if (typeof source !== 'string' || source.length > 16000 || !Number.isFinite(t) || Math.abs(t) > 2)
     throw Error('Use at most 16,000 characters and −2 ≤ t ≤ 2.')
   const { library, main } = blocks(source)
@@ -431,7 +439,8 @@ export function runProgram(source: string, t: number): NodeResult[] {
         throw Error('Line ' + (i + 1) + ' has a duplicate or reserved name.')
       defs.set(name, { name, formal, body, line: i + 1, indices })
     })
-    if (!defs.size || defs.size > 48) throw Error('Use 1–48 definitions.')
+    if ((!defs.size && (!allowBlank || stack.length)) || defs.size > 48)
+      throw Error('Use 1–48 definitions.')
     function visit(name: string): NodeResult {
       const cached = results.get(name)
       if (cached) return cached
@@ -783,7 +792,7 @@ export function project(raw: unknown) {
     Array.isArray(a.layout)
   )
     throw Error('Invalid schematic')
-  const graph = runProgram(a.source, a.t)
+  const graph = schematicNodes(a.source, a.t)
   const layout: Layout = Object.create(null)
   const spatial: Record<string, [number, number, number]> = Object.create(null)
   if (a.spatial !== undefined) {

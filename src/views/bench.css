@@ -2499,9 +2499,52 @@ body.schematic #tabs #benchTab.on {
 @container(max-width:800px){:is(#dynamicLab,#sharedLab) .dgGrid{grid-template-columns:1fr}}
 
 #benchGraph.spatial {overflow:clip;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 48% 46%,#172e44,#070e19)}
-#benchGraph.spatial .mathCard {transform-origin:0 0;cursor:default;box-shadow:3px 5px 0 #1a374a,5px 9px 14px #0008}
-#benchGraph.spatial .mathCard.chosen {border-color:var(--kind);box-shadow:0 0 14px #61ffda44,3px 5px 0 #296052}
 .boardControls:not([hidden]) {display:flex;align-items:center;gap:4px}
 .boardControls output {color:#80eadd;white-space:nowrap;font:12px monospace}
 .boardHelp {background:#102238;color:#bcd6ee;padding:5px 10px;font-size:12px}
 #bench #spatialToggle {color:#76f3d6;border-color:#31756c}
+
+#benchGraph {position:relative}
+#benchGraph.spatial .mathCard {
+  transform-origin:center; transform-style:preserve-3d; overflow:visible;
+  background:none; border:none; border-radius:0; box-shadow:none; outline:none;
+  cursor:default; --edge:color-mix(in srgb,var(--kind) 52%,#203752);
+}
+#benchGraph.spatial .blockFront {
+  position:relative; transform:translateZ(24px); background:#101f32;
+  border:1px solid var(--edge); backface-visibility:hidden
+}
+#benchGraph.spatial .blockWall {
+  position:absolute; display:grid; place-items:center; overflow:hidden;
+  background:linear-gradient(140deg,#233f55,#132338);
+  color:var(--kind); border:1px solid var(--edge); backface-visibility:hidden;
+  cursor:pointer; font:bold 12px monospace; text-overflow:ellipsis;
+}
+#benchGraph.spatial .blockBack {inset:0;transform:rotateY(180deg) translateZ(24px)}
+#benchGraph.spatial :is(.blockLeft,.blockRight){width:48px;top:0;bottom:0;writing-mode:vertical-rl}
+#benchGraph.spatial .blockLeft {left:-24px;transform:rotateY(-90deg)}
+#benchGraph.spatial .blockRight {right:-24px;transform:rotateY(90deg)}
+#benchGraph.spatial :is(.blockTop,.blockBottom){height:48px;left:0;right:0}
+#benchGraph.spatial .blockTop {top:-24px;transform:rotateX(90deg);background:linear-gradient(150deg,#32546b,#1a384f)}
+#benchGraph.spatial .blockBottom {bottom:-24px;transform:rotateX(-90deg)}
+#benchGraph.spatial .mathCard.chosen {--edge:#90fff1}
+#benchGraph.spatial .mathCard.marked {--edge:#ffc269}
+#benchGraph.spatial .mathCard.chosen .blockFront {box-shadow:inset 0 0 0 1px var(--edge)}
+#benchGraph.spatial .blockFront .sendPort {right:-13px;color:var(--kind);font-size:19px;text-shadow:0 0 6px #062837}
+#benchGraph.spatial .blockFront .inPort {margin-left:-16px;overflow:hidden}
+#benchGraph.spatial .mathCard .sendPort.armed {color:#091423}
+#benchGraph.spatial.wireFocus #cables {z-index:100}
+#benchGraph.spatial .mathCard > :is(.blockWall,.blockFront) {opacity:var(--face-opacity,1)}
+#benchGraph.spatial.wireFocus .mathCard > :is(.blockWall,.blockFront) {opacity:min(.57,var(--face-opacity,1))}
+#benchGraph.spatial #cables g path {pointer-events:stroke}
+#benchGraph.spatial #cables g:hover {opacity:1}
+#benchGraph.spatial #cables g:hover [data-from] {stroke:white;stroke-width:5}
+#benchGraph.spatial.wireFocus #cables g path {pointer-events:none}
+.boardControls [aria-pressed=true]{background:#21474a;color:#7affdf}
+.blankStart {position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:16px;text-align:center}
+.blankStart[hidden]{display:none}
+.blankStart strong{font-size:20px;color:#7ce9d9}
+.blankStart p{margin:0;color:#a9bdd2}
+#bench.emptySchematic #probePane > :not(.floatHead) {display:none}
+#bench.emptySchematic #probePane::after {content:'Select a tensor to see its geometry here.';margin:auto;color:#a9bdd2;padding:24px}
+#bench.emptySchematic #properties {display:none}

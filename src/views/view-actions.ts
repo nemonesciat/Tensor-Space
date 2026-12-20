@@ -107,6 +107,7 @@ export function viewActions(
     }
     if (background) {
       for (const key of [
+        'newBlank',
         'addNode',
         'newSheet',
         'arrangeNodes',

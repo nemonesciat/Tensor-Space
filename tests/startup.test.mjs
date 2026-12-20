@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 // Boot the self-contained bundle in a synthetic DOM. Stub drawing and layout only.
-test('the release bundle loads a map, binds Workbench and opens geometry labs', () => {
+test('the release bundle loads a map, binds Workbench and opens geometry labs', async () => {
   const s = fs.readFileSync('Tensor Space.html', 'utf8')
   const { window: w } = new JSDOM(s, {
     runScripts: 'outside-only',
@@ -70,8 +70,19 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.ok(card('M').style.transform.includes('scale'))
     const control = (label) =>
       [...w.document.querySelectorAll('.boardControls button')].find((b) => b.textContent === label)
+    assert.equal(card('M').querySelectorAll('.blockWall').length, 5)
+    const pose = card('M').style.transform
+    assert.ok(pose.includes('matrix3d'))
+    control('Front').click()
+    assert.notEqual(card('M').style.transform, pose)
+    control('Orbit view').click()
+    assert.ok(el('cables').querySelector('[data-from="R"][data-to="M"]'))
+    assert.ok(el('cables').textContent.includes('R → M · input 1'))
+    control('Wires').click()
+    assert.ok(el('benchGraph').classList.contains('wireFocus'))
+    control('Wires').click()
     control('Trace').click()
-    assert.equal(card('v').style.opacity, '0.24')
+    assert.equal(card('v').style.getPropertyValue('--face-opacity'), '.24')
     control('Show all').click()
     const z = () => w.document.querySelector('.boardControls output').textContent
     const original = z()
@@ -109,6 +120,54 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     el('spatialToggle').click()
     assert.equal(card('M').style.transform, '')
     assert.ok(card('out'))
+    assert.equal(card('out').querySelector('.blockFront'), null)
+    el('newBlank').click()
+    assert.equal(el('benchSource').value, '')
+    assert.equal(el('benchCards').childElementCount, 0)
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.HTMLAnchorElement.prototype.click = () => {}
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    assert.ok(saved, project.querySelector('[role=status]').textContent)
+    assert.equal(JSON.parse(await saved.text()).sections.schematic.scene.source, '')
+    el('benchUndo').click()
+    assert.ok(card('out'))
+    el('benchRedo').click()
+    el('spatialToggle').click()
+    const starter = w.document.querySelector('.blankStart')
+    assert.ok(!starter.hidden)
+    starter.querySelector('button').click()
+    assert.ok(card('Zero'))
+    assert.equal(el('benchSource').value, 'Zero = matrix(0,0,0,0,0,0,0,0,0)')
+    card('Zero')
+      .querySelector('.nodeHead')
+      .dispatchEvent(new w.MouseEvent('dblclick', { bubbles: true }))
+    assert.equal(el('matrixEditor').hidden, false)
+    assert.equal(el('matrixEditor').querySelectorAll('.matrixGrid input').length, 9)
+    key('Delete')
+    assert.ok(!starter.hidden)
+    ;[...starter.querySelectorAll('button')].find((b) => b.textContent === 'Vector').click()
+    assert.ok(card('v'))
+    key('Delete')
+    assert.equal(card('v'), null)
+    assert.ok(!starter.hidden)
+    el('spaces').click()
+    el('benchTab').click()
+    assert.ok(!starter.hidden)
+    key('z', true)
+    assert.ok(card('v'))
+    el('spatialToggle').click()
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { value: [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.equal(project.open, false, project.querySelector('[role=status]').textContent)
+    assert.ok(!starter.hidden)
     el('bench').dispatchEvent(new w.Event('dynamic-workshop'))
     assert.equal(el('dynamicLab').hidden, false)
     assert.match(el('dynamicLab').querySelector('[data-count]').textContent, /12 arrivals/)

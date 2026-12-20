@@ -1,3 +1,4 @@
+import { blockFrame, blockPose, buildBlock, cable } from './board-geometry.ts'
 import { Vector3 as V, Quaternion, Euler } from 'three'
 import type { NodeResult } from '../schematic/schematic.ts'
 export type Space = Record<string, [number, number, number]>
@@ -29,7 +30,7 @@ export function spatialBoard(
   const depth = document.createElement('output')
   const help = document.createElement('small')
   help.textContent =
-    'Drag background to orbit · Shift to pan · wheel to zoom · drag title to move · Alt-drag for depth'
+    'Drag to orbit · Shift to pan · wheel to zoom · drag title to move · Alt-drag for depth · gold enters selection · mint leaves'
   help.className = 'boardHelp'
   let tracing = false
   const trace = button('Trace', () => {
@@ -42,6 +43,10 @@ export function spatialBoard(
   controls.append(
     trace,
     button('Fit', fit),
+    button('Wires', () => {
+      const on = graph.classList.toggle('wireFocus')
+      wireFocus.setAttribute('aria-pressed', String(on))
+    }),
     button('Front', () => {
       yaw = pitch = 0
       fit()
@@ -55,6 +60,8 @@ export function spatialBoard(
     depth,
     button('Z +', () => shift(100)),
   )
+  const wireFocus = controls.querySelectorAll('button')[2]
+  wireFocus.title = 'Show wiring over translucent tensor boxes'
   tools.prepend(toggle, controls)
   graph.before(help)
   controls.hidden = help.hidden = true
@@ -83,6 +90,7 @@ export function spatialBoard(
         (((Math.round((y - 28) / 154) + n.depth) % 3) - 1) * 170,
       ]
     }
+    if (active && !nodes.length) draw()
     if (active && changed) fit()
   }
   function switchMode(on: boolean) {
@@ -97,6 +105,9 @@ export function spatialBoard(
     } else {
       for (const c of Array.from(cards.children) as HTMLElement[]) {
         const [x, y] = flat.get(c.dataset.name!)!
+        c.style.removeProperty('--face-opacity')
+        const face = c.querySelector('.blockFront')
+        if (face) c.replaceChildren(...face.childNodes)
         Object.assign(c.style, {
           left: x + 'px',
           top: y + 'px',
@@ -125,8 +136,8 @@ export function spatialBoard(
       0.1,
       Math.min(
         1.15,
-        (graph.clientWidth - 22) / (hi.x - lo.x + 210),
-        (graph.clientHeight - 22) / (hi.y - lo.y + 165),
+        (graph.clientWidth - 22) / (hi.x - lo.x + 242),
+        (graph.clientHeight - 22) / (hi.y - lo.y + 232),
       ),
     )
     draw()
@@ -139,7 +150,12 @@ export function spatialBoard(
     draw()
   }
   function draw() {
-    if (!active || !nodes.length) return
+    if (!active) return
+    if (!nodes.length) {
+      cables.replaceChildren()
+      depth.textContent = ''
+      return
+    }
     const q = rotation(yaw, pitch)
     const w = graph.clientWidth,
       h = graph.clientHeight
@@ -175,57 +191,104 @@ export function spatialBoard(
     const byName = new Map(
       Array.from(cards.children, (c) => [(c as HTMLElement).dataset.name!, c as HTMLElement]),
     )
-    order.forEach((n, i) => {
+    const face = blockFrame(q)
+    const routes: { depth: number; markup: string }[] = []
+    const fan = new Map<string, number>()
+    for (const n of nodes) for (const k of n.deps) fan.set(k, (fan.get(k) ?? 0) + 1)
+    const used = new Map<string, number>()
+    const heights = new Map<string, number>()
+    for (const [key, c] of byName) {
+      buildBlock(c)
+      heights.set(key, c.offsetHeight || 88)
+    }
+    nodes.forEach((n) => {
+      const i = order.indexOf(n)
       const c = byName.get(n.name)!,
         p = pos(n.name)
+      c.style.setProperty(
+        '--face-opacity',
+        tracing && !upstream.has(n.name) && !downstream.has(n.name) ? '.24' : '',
+      )
       Object.assign(c.style, {
-        opacity: tracing && !upstream.has(n.name) && !downstream.has(n.name) ? '.24' : '',
         left: p.x + 'px',
         top: p.y + 'px',
-        transform: 'scale(' + zoom + ') translate(-50%,-50%)',
-        zIndex: String(n.name === selected() ? nodes.length + 1 : i + 1),
+        transform: 'translate(-50%,-50%) ' + blockPose(face, zoom),
+        zIndex: String(i + 1),
       })
       for (const k of n.deps) {
         const src = pos(k),
           hot = selected() === k || selected() === n.name,
           dim = tracing && !upstream.has(n.name) && !downstream.has(k)
         const slots = n.args.flatMap((a, j) => (a === k ? [j] : []))
+        const lane = (used.get(k) ?? 0) - ((fan.get(k) ?? 1) - 1) / 2
+        used.set(k, (used.get(k) ?? 0) + 1)
         for (const j of slots.length ? slots : [-1]) {
-          const x = src.x + 74 * zoom,
-            y = src.y - (byName.get(k)!.offsetHeight / 2 - 20) * zoom
-          const u = p.x - 78 * zoom,
-            v =
-              p.y + (74 + Math.max(0, n.inputs.length > 3 ? 0 : j) * 24 - c.offsetHeight / 2) * zoom
-          const bend = Math.max(48 * zoom, Math.abs(x - u) * 0.42)
-          wires +=
-            '<path data-to="' +
-            n.name +
-            '" data-port="' +
-            j +
-            '" stroke="' +
-            (hot ? '#ffc570' : '#71e3d9') +
-            '" opacity="' +
-            (dim ? 0.075 : hot ? 1 : 0.68) +
-            '" d="M' +
-            x +
-            ' ' +
-            y +
-            ' C' +
-            (x + bend) +
-            ' ' +
-            y +
-            ' ' +
-            (u - bend) +
-            ' ' +
-            v +
-            ' ' +
-            u +
-            ' ' +
-            v +
-            '"/>'
+          const path = cable(
+            src,
+            p,
+            heights.get(k)!,
+            heights.get(n.name)!,
+            Math.max(0, n.inputs.length > 3 ? 0 : j),
+            face,
+            zoom,
+            lane + j * 0.24,
+          )
+          const tint =
+            selected() === n.name
+              ? '#ffd274'
+              : selected() === k
+                ? '#69f8ea'
+                : byName.get(k)!.style.getPropertyValue('--kind')
+          const tip = (v: V) =>
+            '<circle cx="' +
+            v.x +
+            '" cy="' +
+            v.y +
+            '" r="4" fill="' +
+            tint +
+            '" stroke="#081528" stroke-width="1.5"/>'
+          routes.push({
+            depth: path.depth,
+            markup:
+              '<g opacity="' +
+              (dim ? 0.09 : hot ? 1 : 0.84) +
+              '"><title>' +
+              k +
+              ' → ' +
+              n.name +
+              (j < 0 ? ' · expression' : ' · input ' + (j + 1)) +
+              '</title><path d="' +
+              path.d +
+              '" stroke="#05101f" stroke-width="' +
+              (hot ? 10 : 8) +
+              '"/><path data-from="' +
+              k +
+              '" data-to="' +
+              n.name +
+              '" data-port="' +
+              j +
+              '" d="' +
+              path.d +
+              '" stroke="' +
+              tint +
+              '" stroke-width="' +
+              (hot ? 3.8 : 2.4) +
+              '"/><path d="M-7,-6 L7,0 -7,6 -4,0 Z" transform="' +
+              path.arrow +
+              '" fill="' +
+              tint +
+              '" stroke="#081321" stroke-width="1.2"/>' +
+              tip(path.a) +
+              tip(path.b) +
+              '</g>',
+          })
         }
       }
     })
+    wires = routes
+      .sort((a, b) => a.depth - b.depth)
+      .map((r) => r.markup)
+      .join('')
     cables.innerHTML =
       '<path stroke="#426079" opacity=".45" stroke-width="1" d="' + grid + '"/>' + wires
     depth.textContent = 'Z ' + Math.round(points[selected()]?.[2] ?? 0)
@@ -260,7 +323,7 @@ export function spatialBoard(
     }
   }
   graph.addEventListener('pointerdown', (e) => {
-    if (!active || e.button !== 0 || (e.target as Element).closest('.mathCard')) return
+    if (!active || e.button !== 0 || (e.target as Element).closest('.mathCard,.blankStart')) return
     graph.setPointerCapture(e.pointerId)
     const start = pan,
       a = yaw,

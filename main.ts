@@ -1124,6 +1124,9 @@ library((l) => {
   if (l.kind === 'feedback') {
     $('benchTab').click()
     launchJourney(l.preset ?? 0)
+  } else if (l.kind === 'blankBoard') {
+    $('benchTab').click()
+    $('newBlank').click()
   } else if (l.kind === 'spatialBoard') {
     $('benchTab').click()
     loadBench('contraction')

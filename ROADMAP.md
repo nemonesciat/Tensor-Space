@@ -1,6 +1,8 @@
 # Tensor Space development plan
 ## Mathematical studio roadmap
 
+**Proposed workshop · Ricci flow with surgery.** Start with the [TensorScript round models](https://github.com/nemonesciat/TensorScript/blob/main/examples/ricci-flow.tsr). Show a rotationally symmetric three-sphere as a family of two-spheres, with a radius profile and a sectional view. Follow a narrowing neck, rescale it against the round cylinder, cut along a two-sphere and cap retained ends. Track components in a branching timeline and reconstruct the original topology backwards. Separate exact models, numerical evolution, illustrative surgery and the global hypotheses of Perelman's finite extinction argument. A small radius alone does not certify a surgery neck.
+
 **Paths and curvature.** The Path Laboratory uses editable cubic curves, vector, covector, frame and tensor transport, comparisons at shared endpoints and shrinking-loop estimates. Extend to general chart overlaps, path-dependent connections, arbitrary loops through seams and full curvature operators in higher dimensions.
 
 **Manifold construction.** Build patches and atlases, stitch edges and faces, extrude, introduce handles and twists, paint metrics and browse higher-dimensional slices. Keep embedding, topology and intrinsic geometry distinct.

@@ -952,3 +952,23 @@ add(
   'Both routes contract T with a and b. Moving a card changes its position on the board. Rewiring its inputs changes the calculation.',
   { kind: 'spatialBoard' },
 )
+
+add(
+  'Workbench',
+  'blankBoard',
+  'Blank schematic',
+  'Build your own tensor network',
+  'Choose a first object, add another with + Add, or write TensorScript in Source.',
+  'The two boards share one calculation. A blank schematic contains no predefined tensors.',
+  { kind: 'blankBoard' },
+)
+
+add(
+  'Workbench',
+  'zeroBoard',
+  'Zero tensor · 3 × 3 map',
+  'What happens when one entry becomes nonzero?',
+  'Double-click Zero’s title to edit the matrix. Change the top-left entry to 1 and apply.',
+  'The zero map sends every vector to the origin. A single 1 on the diagonal projects onto the corresponding coordinate axis.',
+  { kind: 'bench' },
+)

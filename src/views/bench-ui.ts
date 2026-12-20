@@ -49,7 +49,7 @@ import { studio } from './studio.ts'
 import { readProof } from '../proofs/timeline.ts'
 import { groupNodes, exportLibrary, importLibrary } from '../schematic/compounds.ts'
 import {
-  runProgram,
+  schematicNodes,
   operations,
   programs,
   project,
@@ -350,7 +350,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         next.histories === scene.histories &&
         next.source !== scene.source
       ) {
-        const graph = runProgram(next.source, next.t)
+        const graph = schematicNodes(next.source, next.t)
         const keep = next.histories.filter((h) =>
           graph.some((n) => n.name === h.target && n.axes && sheetShape(n.axes) === h.shape),
         )
@@ -381,6 +381,46 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       return !path.length && clean() && commit({ ...scene, t }, record)
     },
   )
+  const blank = el('button', 'New blank') as HTMLButtonElement
+  blank.id = 'newBlank'
+  blank.title = 'Start an empty schematic · Undo to restore'
+  $('addNode').before(blank)
+  const starter = el('div', '', 'blankStart')
+  starter.append(
+    el('strong', 'Empty schematic'),
+    el('p', 'Choose a first object or write a definition in Source.'),
+  )
+  const first = el('div', '', 'controls')
+  for (const [title, code] of [
+    ['Zero tensor', programs.zeroBoard],
+    ['Vector', 'v = vector(1,0,0)'],
+    ['Identity map', 'A = stretch(1,1,1)'],
+    ['Scalar', 's = scalar(1)'],
+    ['Tensor sheet', ''],
+    ['More…', '+'],
+  ]) {
+    const b = el('button', title)
+    if (code === programs.zeroBoard) b.title = 'Start with an editable 3 × 3 zero map'
+    b.onclick = () => {
+      if (!clean()) return
+      if (!code || code === '+') $(code ? 'addNode' : 'newSheet').click()
+      else if (code === programs.zeroBoard && !scene.source.trim()) change(code)
+      else insertExample(code)
+    }
+    first.append(b)
+  }
+  starter.append(first)
+  starter.hidden = true
+  graph.append(starter)
+  blank.onclick = () => {
+    if (!clean()) return
+    motion.stop()
+    path = []
+    if (commit(seed(''))) {
+      $('bothPanes').click()
+      graph.scrollTo(0, 0)
+    }
+  }
   function editMatrix(n: NodeResult) {
     if (!clean() || path.length) return
     select(n.name)
@@ -417,6 +457,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     () => {
       motion.stop()
       if (path.length) throw Error('Return to Project to capture the complete schematic.')
+      if (!nodes.length) throw Error('Add an object before comparing geometries.')
       if (!clean()) throw Error('Run or revert your Workbench draft first.')
       return { source: scene.source, t: scene.t, layout: Object.fromEntries(positions), selected }
     },
@@ -472,6 +513,18 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         index < 0 ? '' : n.name + '[' + indices(n, index) + '] = ' + n.value[index]
   })
   function inspect() {
+    if (!nodes.length) {
+      $('nodeInfo').replaceChildren(el('p', 'Add an object to inspect its components.'))
+      $('properties').replaceChildren()
+      $('expandMap').hidden = $('enterMap').hidden = true
+      motion.open(false)
+      root.dispatchEvent(
+        new CustomEvent('object-change', {
+          detail: { list: [], path, selected: '', choose: focusObject },
+        }),
+      )
+      return
+    }
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
     paintProbe.draw(nodes, n, scene.t)
@@ -757,7 +810,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   function editing(): Action[] {
-    if (path.length) return []
+    if (path.length || !nodes.length) return []
     const suffix = marked.size > 1 ? ' (' + marked.size + ')' : ''
     return [
       ['Duplicate' + suffix + ' · Ctrl+D', () => perform('Duplicate')],
@@ -784,7 +837,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     inspect()
   }
   function render() {
-    nodes = runProgram(scene.source, scene.t)
+    nodes = schematicNodes(scene.source, scene.t)
     marked.clear()
     for (let i = 0; i < path.length; i++) {
       const inner = nodes.find((n) => n.name === path[i])?.inner
@@ -806,7 +859,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('addNode').hidden =
       $('arrangeNodes').hidden =
         !!path.length
-    if (!nodes.some((n) => n.name === selected)) selected = nodes.at(-1)!.name
+    if (!nodes.some((n) => n.name === selected)) selected = nodes.at(-1)?.name ?? ''
+    starter.hidden = !!nodes.length
+    if (!nodes.length) wire = ''
+    root.classList.toggle('emptySchematic', !nodes.length)
+    blank.hidden = !!path.length
+    for (const id of ['workshopOpen', 'figureOpen', 'groupNodes', 'arrangeNodes', 'motionToggle'])
+      input(id).disabled = !nodes.length
+    compareButton.toggleAttribute('disabled', !nodes.length)
     source.value = scene.source
     input('benchT').value = String(scene.t)
     $('benchNumber').textContent = fmt(scene.t)
@@ -942,6 +1002,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       cards.append(card)
     }
     board.reset(nodes, path.length ? undefined : scene.spatial, !!path.length)
+    if (!nodes.length) {
+      $('cables').replaceChildren()
+      sheet.style.width = sheet.style.height = '100%'
+      inspect()
+      status('Empty schematic · add a tensor or enter a definition in Source.')
+      return
+    }
     select(selected)
     const currentDemo = Object.values(experiments).find((d) => d.source === scene.source)
     if (currentDemo === experiments.deform && scene.t === 1)
@@ -1284,7 +1351,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     root.hidden = !active
     document.body.classList.toggle('schematic', active)
     $('benchTab').classList.toggle('on', active)
-    if (active && !nodes.length) render()
+    if (active && !nodes.length && starter.hidden) render()
   }
   $('benchTab').onclick = () => show(true)
   for (const id of ['modelTab', 'spaces', 'network', 'branchTab', 'curvature', 'proofTab'])
@@ -1295,21 +1362,21 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       scene,
       path,
       selected,
-      draft: nodes.length ? source.value : scene.source,
+      draft: nodes.length || !starter.hidden ? source.value : scene.source,
       timeline: !$('motion').hidden,
     }),
     (raw) => {
       const checked = project(raw.scene)
       text(raw.draft)
       check(Array.isArray(raw.path) && raw.path.length <= 64 && typeof raw.timeline === 'boolean')
-      let level = runProgram(checked.source, checked.t)
+      let level = schematicNodes(checked.source, checked.t)
       for (const key of raw.path) {
         const inner = level.find((n) => n.name === key)?.inner
         check(inner, 'Unknown compound')
         level = inner
       }
       check(
-        level.some((n) => n.name === raw.selected),
+        level.length ? level.some((n) => n.name === raw.selected) : raw.selected === '',
         'Unknown selected node',
       )
       return () => {
@@ -1319,7 +1386,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         path = raw.path
         selected = raw.selected
         if (!commit(checked, false)) throw Error('Invalid schematic')
-        motion.open(raw.timeline)
+        motion.open(!!nodes.length && raw.timeline)
         inspect()
         source.value = raw.draft
         if (raw.draft !== scene.source) source.dispatchEvent(new Event('input'))

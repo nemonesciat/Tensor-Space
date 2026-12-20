@@ -88,6 +88,15 @@
       }
     },
     {
+      "id": "zeroBoard.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Zero = matrix(0,0,0,0,0,0,0,0,0)",
+        "t": 0.5,
+        "layout": {}
+      }
+    },
+    {
       "id": "growth.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

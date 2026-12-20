@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { edit, downstream } from '../src/schematic/edit.ts'
-import { programs, project, runProgram } from '../src/schematic/schematic.ts'
+import { programs, project, runProgram, schematicNodes } from '../src/schematic/schematic.ts'
 import { rotation } from '../src/views/spatial-board.ts'
 import { Vector3 } from 'three'
 const scene = (source = programs.order) =>
@@ -23,7 +23,10 @@ test('protect inputs, remove downstream closure, retain independent inputs and p
   )
   assert.deepEqual(b.timeline.pins, ['S.Trace'])
   assert.deepEqual(a.spatial.M, [30, -15, 200])
-  assert.throws(() => edit(b, ['S', 'v'], 'Delete'), /at least one/)
+  const empty = edit(b, ['S', 'v'], 'Delete').scene
+  assert.deepEqual(schematicNodes(empty.source, 0.5), [])
+  assert.throws(() => runProgram(empty.source, 0.5))
+  assert.equal(project(JSON.parse(JSON.stringify(empty))).timeline, undefined)
   assert.deepEqual(downstream(runProgram('d = c + 1\nc = a+2\na = 1', 0.5), ['a']), ['a', 'c', 'd'])
 })
 test('rename moves timeline and coordinates, preserves indices, scopes and comments', () => {
@@ -50,4 +53,18 @@ test('drag in the view plane preserves camera depth under arbitrary orbit', () =
   assert.ok(
     delta.clone().applyQuaternion(q.clone().invert()).applyQuaternion(q).distanceTo(delta) < 1e-10,
   )
+})
+
+import { blockFrame, cable } from '../src/views/board-geometry.ts'
+test('wiring stays on the near face through an orbit and points at distinct inputs', () => {
+  for (const yaw of [0, 0.7, Math.PI / 2, 2, Math.PI, 5]) {
+    const q = blockFrame(rotation(yaw, 0.45))
+    assert.ok(new Vector3(0, 0, 1).applyQuaternion(q).z >= -1e-12)
+    const paths = [0, 1].map((i) =>
+      cable(new Vector3(), new Vector3(230, 100, 0), 88, 112, i, q, 1, 0),
+    )
+    assert.ok(Math.abs(paths[0].b.distanceTo(paths[1].b) - 24) < 1e-10)
+    assert.ok(paths[0].a.distanceTo(new Vector3(89, -24, 24).applyQuaternion(q)) < 1e-9)
+    assert.ok(!paths[0].d.includes('NaN'))
+  }
 })
