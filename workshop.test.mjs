@@ -58,3 +58,15 @@ test('both Weyl projections have zero metric trace', () => {
         )
   }
 })
+import { prove, scripts } from './statements.ts'
+test('lemma substitutions, scope and exact residuals', () => {
+  for (const src of Object.values(scripts)) prove(src)
+  assert.deepEqual(prove(scripts['Product of three']).results[1].uses, ['Product', 'Product'])
+  for (const src of [
+    'lemma X(A,B): A*B=B*A\ncheck',
+    scripts['Commuting maps'] + '\nlemma Y(A,B,C): A=A\nuse Commute(A,B,C)\ncheck',
+    scripts['Product of three'].replace('Product(A,C,D)', 'Product(C,A,D)'),
+    'lemma Z(A): A=B\ncheck',
+  ])
+    assert.throws(() => prove(src))
+})

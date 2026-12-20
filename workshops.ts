@@ -1,3 +1,4 @@
+import { prove, scripts } from './statements.ts'
 import { classic, modify, modifiers } from './sculpt.ts'
 import type { NodeResult } from './schematic.ts'
 export type Session = {
@@ -154,7 +155,48 @@ function sculpt(box: HTMLElement, { node, nodes, append }: Session) {
   }
   start()
 }
-const tools: Record<string, Tool> = { Sculpt: sculpt }
+function lemmas(box: HTMLElement) {
+  const editor = document.createElement('textarea'),
+    report = el('pre')
+  editor.rows = 10
+  editor.style.width = '98%'
+  editor.spellcheck = false
+  editor.setAttribute('aria-label', 'Lemma program')
+  const menu = choose(Object.keys(scripts), load)
+  function load() {
+    editor.value = scripts[menu.value as keyof typeof scripts]
+    run()
+  }
+  function run() {
+    try {
+      report.textContent = prove(editor.value).log.join('\n')
+    } catch (e) {
+      report.textContent = (e as Error).message
+    }
+  }
+  editor.oninput = run
+  box.append(
+    el('h2', 'Lemma notebook'),
+    el(
+      'p',
+      'Variables are endomorphisms of one space. Use * for composition and [A,B] for AB − BA. Each use rewrites the first matching subtree on the left. A check expands the remaining difference. Only unconditional results become rules.',
+    ),
+    menu,
+    button('Check', run),
+    button('Save notebook', () => download('lemmas.txt', editor.value)),
+    editor,
+    report,
+  )
+  load()
+}
+function download(name: string, text: string) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+}
+const tools: Record<string, Tool> = { Lemmas: lemmas, Sculpt: sculpt }
 export function workshops(session: Session) {
   const dialog = document.getElementById('workshops') as HTMLDialogElement
   const body = el('div'),
