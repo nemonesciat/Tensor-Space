@@ -7,7 +7,7 @@ import { relief, travel, type Pin } from '../tensorscript/fields/relief.ts'
 import { drawSphere } from './sphere-draw.ts'
 
 export function reliefUI(insert: Insert) {
-  const { q, open, play, stop, panel } = lab(
+  const { q, open, play, stop, panel, transfer } = lab(
     'reliefLab',
     'Metric sculptor · geodesic bundles',
     `
@@ -75,6 +75,16 @@ export function reliefUI(insert: Insert) {
     scale = 1,
     zoom = 1,
     playing = false
+  transfer(
+    'Live hill · active height and width only · centered, isotropic, one pin',
+    () => {
+      pause()
+      if (!pins[active]) throw Error('Select or add a pin first.')
+      const { height, width } = pins[active]
+      return 'LiveHill = reliefLab(' + height + ',' + width + ',t)'
+    },
+    true,
+  )
   const history: Pin[][] = []
   const remember = () => {
     history.push(structuredClone(pins))

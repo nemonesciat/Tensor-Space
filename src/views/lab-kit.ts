@@ -16,10 +16,12 @@ export function labTransfer(
   root: HTMLElement,
   label: string,
   build: () => string | void,
+  live = false,
 ) {
   const shortcut = document.createElement('button')
-  shortcut.textContent = 'To schematic ↗'
-  shortcut.dataset.transfer = ''
+  shortcut.textContent = live ? 'Insert live node ↗' : 'To schematic ↗'
+  if (live) shortcut.dataset.liveTransfer = ''
+  else shortcut.dataset.transfer = ''
   shortcut.title = label + ' · adds an independent copy to Workbench'
   const head = panel.querySelector('.floatHead')!
   head.insertBefore(shortcut, head.querySelector('button'))
@@ -120,8 +122,8 @@ export function lab(id: string, title: string, html: string, width = 710) {
       q('[role=status]').textContent = insert(source())
     }
   }
-  const transfer = (label: string, build: () => string | void) =>
-    labTransfer(panel, root, label, build)
+  const transfer = (label: string, build: () => string | void, live = false) =>
+    labTransfer(panel, root, label, build, live)
   const existing = root.querySelector<HTMLButtonElement>(
     id === 'paperXIV' ? '[data-send]' : 'button[data-insert],button.send',
   )

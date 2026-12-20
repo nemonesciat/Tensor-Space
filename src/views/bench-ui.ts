@@ -1,5 +1,7 @@
 import { proofUI } from './proof-canvas.ts'
 import { registerLabInsert, transferResult } from './lab-kit.ts'
+import { labs } from '../tensorscript/fields/live.ts'
+import { liveSnippet, liveControls } from './live-nodes.ts'
 import { flowUI } from './flow-ui.ts'
 import { sharedUI } from './shared-ui.ts'
 import { dynamicUI } from './dynamic-ui.ts'
@@ -459,6 +461,21 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
   )
   flowUI(proofUI())
+  function addLive(key: string) {
+    motion.stop()
+    const message = insertLab(liveSnippet(key, nodes, selected))
+    status(message, !message.startsWith('Inserted '))
+  }
+  const palette = document.createElement('select')
+  palette.id = 'liveMenu'
+  palette.setAttribute('aria-label', 'Add a live laboratory node')
+  palette.add(new Option('＋ Live lab…', ''))
+  for (const [key, lab] of labs) palette.add(new Option(lab.title, key))
+  palette.onchange = () => {
+    if (palette.value) addLive(palette.value)
+    palette.selectedIndex = 0
+  }
+  $('labMenu').before(palette)
   sharedUI((code) => openManifold(code, true))
   dynamicUI((code) => openManifold(code, true))
   const openDiagrams = diagramUI(
@@ -574,6 +591,19 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         )
         .join('\n\n')
     box.append(title, el('p', n.help), values)
+    if (labs.has(n.op) && !path.length)
+      liveControls(
+        n,
+        nodes,
+        box,
+        () => motion.stop(),
+        (args) => {
+          if (!clean()) return
+          const lines = scene.source.split('\n')
+          lines[n.line - 1] = lines[n.line - 1].replace(/\([^#]*\)/, '(' + args.join(', ') + ')')
+          change(lines.join('\n'))
+        },
+      )
     const detail = el('div', '')
     detail.id = 'componentDetail'
     box.append(detail)
@@ -653,7 +683,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       box.append(open, spectrum, cut, history)
     }
     for (const [i, kind] of n.inputs.entries()) {
-      const row = el('label', 'Input ' + (i + 1) + ' · ' + kind),
+      const row = el('label', (labs.get(n.op)?.ports[i] ?? 'Input ' + (i + 1)) + ' · ' + kind),
         s = document.createElement('select')
       s.add(new Option(n.args[i], ''))
       for (const v of nodes)
@@ -894,6 +924,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       positions.set(n.name, pos)
       const card = el('div', '', 'mathCard')
       card.dataset.name = n.name
+      if (labs.has(n.op)) card.classList.add('liveNode')
       if (n.inner) card.classList.add('compound')
       card.style.setProperty('--kind', color[n.kind])
       const place = () => {
@@ -996,9 +1027,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       card.append(head, out, result)
       if (n.inputs.length <= 3)
         n.inputs.forEach((kind, i) => {
-          const port = el('button', '○ ' + (i + 1) + '   ' + n.args[i], 'inPort')
+          const port = el(
+            'button',
+            '○ ' + (labs.get(n.op)?.ports[i] ?? i + 1) + '   ' + n.args[i],
+            'inPort',
+          )
           port.style.color = color[kind]
-          port.title = 'Input ' + (i + 1) + ' · ' + kind
+          port.title =
+            (labs.get(n.op)?.ports[i] ?? 'Input ' + (i + 1)) + ' · ' + kind + ' ← ' + n.args[i]
           port.onclick = () => {
             if (wire) connect(n, i, wire)
             else select(n.name)
@@ -1058,7 +1094,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     $('probeFit').click()
     $('sumView').click()
     if (demo) {
-      if (!floating && window.innerWidth <= 1650) $('plotPane').click()
+      if (!floating && !key.startsWith('live') && window.innerWidth <= 1650) $('plotPane').click()
       $('fixedProbe').click()
       status(demo.action)
     }
@@ -1162,6 +1198,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       const description = key + ' → ' + spec.out + ' · ' + spec.help
       if (!description.toLowerCase().includes(input('findOp').value.toLowerCase())) continue
       const b = el('button', description) as HTMLButtonElement
+      if (labs.has(key)) {
+        b.onclick = () => {
+          dialog.close()
+          addLive(key)
+        }
+        list.append(b)
+        continue
+      }
       const args = spec.inputs.map(
         (kind, i) =>
           nodes

@@ -1,6 +1,8 @@
 # Tensor Space development plan
 ## Mathematical studio roadmap
 
+**Live laboratory nodes.** 0.77 adds six numerical operations and three coupled experiments. Next, extend the single hill to a complete painted metric, add path and atlas transport nodes, and design explicit delay nodes for feedback across frames. Preserve deterministic replay, bounded work, and a visible distinction between a snapshot, an independent live calculation and a link to an open editor.
+
 **Proof canvas and lab transfers.** 0.76 supports propositional composition, conditional Lean export and independent schematic copies from data-producing labs. Next steps include theorem libraries with validated references, typed tensor predicates, source-linked proof obligations and refreshable lab inputs with explicit conflict handling.
 
 **Ricci flow with surgery.** 0.75 advances each capped component, matches estimated neck curvature at the join and traces finite Lean goals separately from the conditional reconstruction argument. Next steps include validated smooth surgery estimates, repeated cuts, formal gluing definitions and independently checked links from theorem declarations to the schematic.

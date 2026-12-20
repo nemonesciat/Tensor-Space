@@ -1,3 +1,4 @@
+import { labs } from '../tensorscript/fields/live.ts'
 import { reframe } from '../tensorscript/fields/charts.ts'
 import { changeIndex } from '../tensorscript/fields/slots.ts'
 import { typedLiteral, matchAnnotations, type Annotation } from './typed.ts'
@@ -155,6 +156,8 @@ export const bracket = [
   '  result = minus(xy,yx)',
   'end',
 ].join('\n')
+for (const [key, spec] of labs) operations.set(key, spec)
+
 export const programs = {
   ...motionPrograms,
   zeroBoard: 'Zero = matrix(0,0,0,0,0,0,0,0,0)',

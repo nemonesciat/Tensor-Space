@@ -6,7 +6,7 @@ import { journeys } from '../library/journeys.ts'
 export function feedbackUI(insert: Insert) {
   const code = experiments['memory-angle']
 
-  const { q, open, panel, play, stop } = lab(
+  const { q, open, panel, play, stop, transfer } = lab(
     'paperXIV',
     'ATG · Paper XIV   /   Memory and angle',
     `
@@ -208,6 +208,22 @@ export function feedbackUI(insert: Insert) {
   q('[data-run]').onclick = () => editor(code)
   const selected = () =>
     inspectStep(target.selectedIndex ? result.future.b : result.future.a, options().b)
+  transfer(
+    'Live feedback · selected history as seed · one further step',
+    () => {
+      if (dirty) throw Error('Apply the history settings first.')
+      stop()
+      const { t, x, y } = selected().state
+      return (
+        'LiveSeed = vector(' +
+        [t, x, y].join(',') +
+        ')\nLiveHeading = feedbackLab(LiveSeed,' +
+        options().b +
+        ',1)'
+      )
+    },
+    true,
+  )
   function details() {
     const fmt = (n: number) => Number(n.toPrecision(5))
     const { parallel, gain, turn, jacobian, next } = selected()

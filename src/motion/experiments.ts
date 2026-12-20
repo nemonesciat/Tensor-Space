@@ -1,4 +1,32 @@
+import { liveExamples } from '../tensorscript/fields/live.ts'
+const cloud = { focus: 'Cloud', keys: [-2, 0, 2], pins: ['Cloud.Determinant', 'Cloud.Norm'] }
 export const experiments = {
+  liveFlow: {
+    ...cloud,
+    name: 'Ricci flow × Paper XIV',
+    question: 'How does a moving direction change focusing?',
+    action:
+      'Play, then select Heading to change the feedback rounds. Inspect Cloud and its signed determinant.',
+    why: 'The feedback triple supplies a direction in the Ricci frame. This coupling is illustrative. Each cloud starts from rest at a frozen curvature sample.',
+    source: liveExamples.liveFlow,
+  },
+  liveRelief: {
+    ...cloud,
+    name: 'Across a metric hill',
+    question: 'Where does the cloud focus?',
+    action: 'Play across the hill. Select Hill and change the height or width in Inspector.',
+    why: 'A Gaussian metric on the plane is extended along a flat third axis. The cloud samples local curvature along the central ray.',
+    source: liveExamples.liveRelief,
+  },
+  liveCaps: {
+    ...cloud,
+    name: 'Two branches after surgery',
+    pins: ['Cloud.Determinant', 'Mirror.Determinant'],
+    question: 'Do mirrored probes agree?',
+    action: 'Select Left and change Slice from 0.75 to 0.5. Play and compare both determinants.',
+    why: 'The two capped branches evolve separately. Mirrored samples agree by symmetry up to numerical error.',
+    source: liveExamples.liveCaps,
+  },
   deform: {
     name: 'Deformed Jacobi identity',
     focus: 'J',

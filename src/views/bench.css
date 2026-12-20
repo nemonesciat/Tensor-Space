@@ -2583,3 +2583,21 @@ body.schematic #tabs #benchTab.on {
 .floating>.floatHead:has([data-transfer]){flex-wrap:wrap}
 .floatHead [data-transfer]{color:#8df6de}
 .floatHead:has([data-transfer]) span{min-width:110px}
+
+#bench .mathCard.liveNode .nodeHead {
+  background: linear-gradient(100deg,#19484b,#18334c);
+  box-shadow: inset 3px 0 #6ce8d0;
+}
+#bench .liveNode .nodeHead::before { content: '◉ '; color: #76efd8 }
+#bench #liveMenu { color: #76efd8; max-width: 145px }
+.liveControls {
+  display: grid;
+  gap: 8px;
+  background: #0b1f2d;
+  padding: 12px;
+  border: 1px solid #315557;
+  border-radius: 8px;
+}
+.liveControls strong { color: #76efd8 }
+.liveControls input { width: 110px }
+.liveControls small { color: #b7cedd }

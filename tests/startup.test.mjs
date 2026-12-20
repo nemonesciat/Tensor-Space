@@ -272,6 +272,42 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     transfer('sharedLab', 'Length0 = norm(')
     transfer('dynamicLab', 'Traveller = ')
     transfer('diagramLab', 'LeftSample = ')
+    for (const [id, pattern] of [
+      ['paperXIV', /LiveHeading = feedbackLab/],
+      ['reliefLab', /LiveHill = reliefLab/],
+    ]) {
+      el('labMenu').value = id
+      el('labMenu').dispatchEvent(new w.Event('change'))
+      await Promise.resolve()
+      el(id).querySelector('[data-live-transfer]').click()
+      assert.match(el('benchSource').value, pattern, el(id).querySelector('.kit small').textContent)
+      el('benchUndo').click()
+    }
+    field('live-transfer').click()
+    assert.match(el('benchSource').value, /LiveRicci = (flow|left|right)Lab/)
+    el('benchUndo').click()
+    const choose = (id, key) => {
+      el(id).value = key
+      el(id).dispatchEvent(new w.Event('change'))
+    }
+    choose('benchExamples', 'liveFlow')
+    const volume = () => card('Volume').querySelector('.nodeValue').textContent
+    const start = volume()
+    el('benchT').value = '0'
+    el('benchT').dispatchEvent(new w.Event('input'))
+    assert.notEqual(volume(), start)
+    const before = volume()
+    choose('liveMenu', 'reliefLab')
+    card('Hill').querySelector('.sendPort').click()
+    card('Cloud').querySelector('.inPort').click()
+    assert.notEqual(volume(), before)
+    card('Cloud').querySelector('.nodeHead').click()
+    const controls = el('bench').querySelector('.liveControls')
+    controls.querySelector('input').value = '0'
+    controls.querySelector('button').click()
+    assert.equal(+volume(), 1)
+    el('benchUndo').click()
+    assert.notEqual(+volume(), 1)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

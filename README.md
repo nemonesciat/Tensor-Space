@@ -1,5 +1,13 @@
 # Tensor Space
 
+**0.77 · [Live laboratories](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveFlow)** · [Metric hill](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveRelief) · [Mirrored branches](https://nemonesciat.github.io/Tensor-Space/live-077.html#liveCaps) · [TensorScript ports and examples](https://github.com/nemonesciat/TensorScript/wiki/Live-Labs)
+
+Press Play. The Ricci flow supplies the curvature and Paper XIV feedback supplies a direction. Select Cloud to see the separation map. The absolute determinant measures the volume ratio of an initially stationary ball in a frozen curvature sample. The direction mapping is an illustrative choice.
+
+To swap geometries, choose **＋ Live lab → Metric sculptor**, then click the output dot of Hill and the Ricci input of Cloud. Select Hill, edit its height and apply. Undo restores the previous settings. Named inputs work on both schematic boards. Live labs use the same project clock and reject circular wiring.
+
+**Insert live node** in Ricci Flow, Paper XIV and Metric sculptor copies a parametrized operation into the graph. The graph then runs independently. Flow uses the chosen branch and fractional probe position on a 128-interval grid. Feedback starts from the selected history and advances one additional step by default. The hill uses only the active height and width, centered and isotropic. Use **To schematic** for the existing independent transfers.
+
 **0.76 · [Mathematical proof canvas](https://nemonesciat.github.io/Tensor-Space/proof-076.html#proofCanvas)** · [Transfer a Ricci experiment](https://nemonesciat.github.io/Tensor-Space/proof-076.html#surgeryProof) · [Canvas and lab controls](PROOF-CANVAS.md) · [TensorScript syntax](https://github.com/nemonesciat/TensorScript/wiki/Proof-Canvas)
 
 **0.75 · [Geometric surgery and proof workspace](https://nemonesciat.github.io/Tensor-Space/surgery-075.html#surgeryProof)** · [TensorScript source](https://github.com/nemonesciat/TensorScript/blob/main/examples/surgery.tsr) · [Proof trace and Lean export](https://github.com/nemonesciat/TensorScript/wiki/Ricci-Flow)

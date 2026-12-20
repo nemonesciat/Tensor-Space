@@ -2,6 +2,69 @@
   "format": "tensor-space.catalog/1",
   "entries": [
     {
+      "id": "liveFlow.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Clock = scalar(t)\nRicci = flowLab(0.8,Clock,0.5)\nSeed = vector(Clock,0.3,0.1)\nHeading = feedbackLab(Seed,16,1)\nCloud = cloudLab(Ricci,Heading,0.08)\nVolume = det(Cloud)",
+        "t": -2,
+        "layout": {},
+        "timeline": {
+          "keys": [
+            -2,
+            0,
+            2
+          ],
+          "pins": [
+            "Cloud.Determinant",
+            "Cloud.Norm"
+          ],
+          "focus": "Cloud"
+        }
+      }
+    },
+    {
+      "id": "liveRelief.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Clock = scalar(t)\nHill = reliefLab(0.36,0.9,Clock)\nHeading = vector(1,0,0)\nCloud = cloudLab(Hill,Heading,0.8)\nVolume = det(Cloud)",
+        "t": -2,
+        "layout": {},
+        "timeline": {
+          "keys": [
+            -2,
+            0,
+            2
+          ],
+          "pins": [
+            "Cloud.Determinant",
+            "Cloud.Norm"
+          ],
+          "focus": "Cloud"
+        }
+      }
+    },
+    {
+      "id": "liveCaps.schematic.json",
+      "record": {
+        "format": "tensor-space.schematic/1",
+        "source": "Clock = scalar(t)\nLeft = leftLab(0.8,Clock,0.75)\nRight = rightLab(0.8,Clock,0.25)\nHeading = vector(0,1,0)\nCloud = cloudLab(Left,Heading,0.08)\nMirror = cloudLab(Right,Heading,0.08)\nVolume = det(Cloud)",
+        "t": -2,
+        "layout": {},
+        "timeline": {
+          "keys": [
+            -2,
+            0,
+            2
+          ],
+          "pins": [
+            "Cloud.Determinant",
+            "Mirror.Determinant"
+          ],
+          "focus": "Cloud"
+        }
+      }
+    },
+    {
       "id": "deform.schematic.json",
       "record": {
         "format": "tensor-space.schematic/1",

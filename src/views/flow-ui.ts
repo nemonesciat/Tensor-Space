@@ -63,6 +63,15 @@ export function flowUI(openProof: () => void) {
     parent: ReturnType<typeof flow>,
     cut = false,
     playing = false
+  transfer(
+    'Live Ricci · Workbench t sweeps the selected branch at 128 intervals',
+    () => {
+      pause()
+      const op = child() ? (state.step === 4 ? 'rightLab' : 'leftLab') : 'flowLab'
+      return 'LiveRicci = ' + op + '(' + parent.depth + ',t,' + state.probe / (2 * run.mid) + ')'
+    },
+    true,
+  )
   const route = proofRoute(el('proof'), select, download)
   const child = () => state.step >= 3 && state.step <= 5
   el('proof-open').onclick = () => {
