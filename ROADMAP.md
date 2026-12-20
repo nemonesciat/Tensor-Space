@@ -1,4 +1,6 @@
 # Tensor Space development plan
+
+[Component explorer · 0.81](https://nemonesciat.github.io/Tensor-Space/algebra-081.html#algebra) · Run editable signed contractions, inspect polynomial residuals and save mathematical IR. [Language roadmap](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md)
 ## Research and teaching priorities
 
 0.80 adds one-parameter discovery from Workbench and Notebook. Next compare two parameters in a phase diagram, attach scan results to observations, report conditioning and independently verify candidate events with exact arithmetic where available.

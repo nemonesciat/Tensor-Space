@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Component explorer · 0.81](https://nemonesciat.github.io/Tensor-Space/algebra-081.html#algebra) · Run editable signed contractions, inspect polynomial residuals and save mathematical IR. [Language roadmap](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md)
+
 **0.80 · [Parameter discovery](https://nemonesciat.github.io/Tensor-Space/discover-080.html#discovery)** · [Numerical conventions](https://github.com/nemonesciat/TensorScript/wiki/Discovery) · [Example scan](https://github.com/nemonesciat/TensorScript/blob/main/examples/rank-symmetry.json)
 
 Select **Rank 3 → 2** and **Symmetry gained** in the example. Its determinant is p, so it loses rank at zero. Its off-diagonal entries agree at one. Refine around either sample or select a sign change and refine the preceding interval.

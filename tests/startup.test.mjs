@@ -407,6 +407,23 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.equal(scanField('parameter').value, 'Metric.2')
     assert.equal(scanField('target').value, 'Metric')
     assert.match(scanField('reading').textContent, /Rank|rank/)
+    el('bench').dispatchEvent(new w.Event('algebra-workshop'))
+    const algebraField = (k) => el('algebraLab').querySelector('[data-' + k + ']')
+    assert.match(algebraField('result').textContent, /Zero residual/)
+    algebraField('chain').children[1].click()
+    algebraField('grid').children[3].click()
+    assert.equal(algebraField('poly').textContent, '-F[1,2]')
+    for (const [i, count] of [6, 12, 72].entries()) {
+      algebraField('case').selectedIndex = i
+      algebraField('case').dispatchEvent(new w.Event('change'))
+      assert.match(algebraField('result').textContent, /Zero residual/)
+      algebraField('change').click()
+      assert.ok(algebraField('result').textContent.includes(count + ' residual terms'))
+    }
+    algebraField('script').value = 'broken'
+    algebraField('run').click()
+    assert.ok(algebraField('export').disabled)
+    assert.equal(algebraField('terms').children.length, 0)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

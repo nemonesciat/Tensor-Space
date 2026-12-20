@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'algebra',
+  'Symbolic algebra · Coupled fields',
+  'Which assumption makes the residual vanish?',
+  'Select F, compare transposed entries, then remove symmetry. Try the coupled response in three dimensions.',
+  'The first cancellation needs both signed swaps. The trace of 4P − tr(P)I is (4 − n)tr(P) in dimension n.',
+  { kind: 'algebra' },
+)
+
+add(
+  'Workbench',
   'discovery',
   'Discovery · Rank and symmetry',
   'Does a rank drop coincide with symmetry?',

@@ -6,6 +6,8 @@ import {
   isFieldSource,
 } from '../tensorscript/fields/calculus.ts'
 import { renderFields } from './tsr-fields.ts'
+import { usesAlgebra } from '../tensorscript/algebra.ts'
+import { renderAlgebra } from './algebra-ui.ts'
 import { symbolic } from '../tensorscript/symbolic.ts'
 import { renderDerivation } from './tsr-symbolic.ts'
 import { dimensionPanel } from './tsr-dimensions.ts'
@@ -184,7 +186,8 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       }
       const p = compile(source.value)
       if (symbolic(p)) {
-        stopReplay = renderDerivation(q('.symbolReplay'), source, p, score)
+        if (usesAlgebra(p)) renderAlgebra(q('.symbolReplay'), p, score)
+        else stopReplay = renderDerivation(q('.symbolReplay'), source, p, score)
         for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
         ir = p
         q('.json').disabled = false
