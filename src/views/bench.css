@@ -1434,3 +1434,89 @@ body.schematic #tabs #benchTab.on {
   color: #aae5ff;
   overflow-wrap: anywhere;
 }
+
+#boundsLab {
+  .given label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    margin: 5px 0;
+    border: 1px solid #304858;
+    border-radius: 7px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .given input {
+    width: 17px;
+    accent-color: #71e2cd;
+    flex-shrink: 0;
+  }
+  .given small {
+    display: block;
+    color: #b0c3d9;
+    margin-top: 3px;
+  }
+  .given .off {
+    opacity: 0.62;
+    border-style: dashed;
+  }
+  .given .used {
+    border-left: 3px solid #5dd9c4;
+  }
+  .measures,
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+  }
+  .measures span {
+    font-size: 13px;
+    color: #c6d6ed;
+  }
+  .measures span,
+  .measure {
+    background: #182e43;
+    padding: 6px 9px;
+    border-radius: 5px;
+  }
+  .measure {
+    font:
+      italic 18px Georgia,
+      serif;
+  }
+  .edge,
+  .ok {
+    color: #80ebd3;
+  }
+  .edge {
+    font-size: 13px;
+  }
+  .gap,
+  .witness {
+    color: #ffc37c;
+  }
+  .witness {
+    width: 100%;
+    font: 13px monospace;
+    line-height: 1.6;
+  }
+  section {
+    background: #091624;
+    border-radius: 9px;
+    padding: 1px 14px;
+    margin: 12px 0;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    font: 13px/1.55 monospace;
+  }
+  select {
+    max-width: 100%;
+  }
+}

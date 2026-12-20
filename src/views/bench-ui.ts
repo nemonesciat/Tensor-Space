@@ -1,3 +1,4 @@
+import { boundsUI } from './bounds-ui.ts'
 import { tsrUI } from './tsr-ui.ts'
 import { programUI } from './program-ui.ts'
 import { branchesUI } from './branches-ui.ts'
@@ -323,6 +324,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
   tsrUI(insertExample)
+  boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)
   lensUI(insertExample)

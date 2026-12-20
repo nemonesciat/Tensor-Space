@@ -109,3 +109,7 @@ In TensorScript, select Jacobi. Inspect the three cyclic terms at [2,1], open in
 ## 0.35 · Mathematical library
 
 Open TensorScript → Library. Search for the Levi-Civita volume form and swap two vectors. Try raising an index after lowering it, or combine two constant connection matrices in gauge curvature. Review the assumptions and the imported arithmetic. Restore draft returns to the original in-memory source. Derivatives and metric inverses are supplied inputs.
+
+## 0.36 · Proof maps
+
+Under Workbench → Labs → Proof maps, disable backward in the replication example. Compare the lost implication to either missing direction of rank equality. Review the .bounds statements and the explicit hypotheses in the exported Lean theorem. These order arguments assume the domain results.

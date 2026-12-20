@@ -6,6 +6,8 @@ const target = 'src/tensorscript/'
 const manifest = target + 'upstream.json'
 const files = [
   'core.ts',
+  'proofs/bounds.ts',
+  'proofs/examples.ts',
   'bridge.ts',
   'lean.ts',
   'lean-named.ts',
@@ -31,6 +33,7 @@ if (action === '--update' && root) {
     )
   )
     throw Error('Unexpected upstream.')
+  mkdirSync(target + 'proofs', { recursive: true })
   mkdirSync(target + 'language', { recursive: true })
   const hashes = {}
   for (const file of files) {

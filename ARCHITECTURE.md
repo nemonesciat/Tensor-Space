@@ -30,6 +30,10 @@ The import check uses the esbuild runtime graph. Type-only references are erased
 
 The current public catalog is generated with npm run catalog. See [formal checks](formal/README.md) before changing the notebook language. Regenerate both the Lean records and the catalog when the bundled scripts change. The verification command detects stale generated files.
 
+## Proof maps
+
+src/views/bounds-ui.ts presents the independent TensorScript partial order fragment. External statements remain hypotheses. Each edit clears stale conclusions. Domain labels and citations never enter executable Lean syntax.
+
 ## TensorScript integration
 
 The independent [TensorScript repository](https://github.com/nemonesciat/TensorScript) owns the parser, evaluator, numerical bridge and Lean emitter. The editor lives in src/views/tsr-ui.ts. The library panel in src/views/tsr-library.ts reads the pinned catalog, inserts checked imports into drafts and keeps one in-memory draft while trying examples. The call navigator in src/views/tsr-calls.ts follows scoped paths and uses the compiler’s source locations. Its component inspector in src/views/tsr-components.ts converts row-major offsets into one-based labels. Only the numerical bridge pads small spaces to three coordinates. Update with `node tools/tensorscript.mjs --update ../TensorScript` from a clean, reviewed upstream revision, then run `npm run verify`. The upstream manifest pins the commit and normalized file hashes. The default build needs no second checkout. Preserve .tsr source or JSON alongside the numerical projection to retain assertions.
