@@ -19,3 +19,7 @@ Load Curvature sheets, select Ric and open Debug. Follow component 1 back to its
 ## 0.14 · Compare exact finite observations of paired and tied inputs
 
 In Arithmetic compare an alternating matrix against zero on the diagonal and off it. For ATG hidden square compare diag(1,2) with diag(1,0). Squaring creates a cross term divisible by four and a last term divisible by four. At cap three x = y = (0,1) separates the readings. The UI searches all pairs and reports its first witness. Values and capped valuations are different observables. Check that the labels distinguish them. This is a finite residue lab with p^h ≤ 16, not an infinite p-adic domain.
+
+## 0.15 · Explore parametric surfaces and test Cartan’s formula
+
+In Fields use the plane rotation and α = −v du + u dv. Its exterior derivative is twice the area form and its Lie derivative along rotation vanishes. Change only the one-form and compare the coordinate derivative with dι + ιd. The chart editor samples a single patch with a projected mesh, unit tangent directions and a midpoint flow. Chart seams end the integration. No symbolic differential proof is inferred from finite differences. Test degenerate parametrizations and non-smooth formulas.

@@ -97,3 +97,24 @@ test('finite observations distinguish tying and valuation loss', () => {
   assert.ok(compare(3).different > 0)
   assert.throws(() => compare(5))
 })
+import { charts, field } from '../src/geometry/fields.ts'
+test('Cartan formula in four charts, flow and singularity rejection', () => {
+  for (const x of Object.values(charts)) {
+    const f = field(x, 0.2)
+    for (const [u, v] of [
+      [0.3, 0.2],
+      [-0.7, 0.4],
+      [0, 0],
+    ])
+      assert.ok(f.sample(u, v).error < 1e-7)
+  }
+  const f = field(charts.Plane, 0)
+  assert.ok(Math.abs(f.sample(0.5, 0).exterior - 2) < 1e-8)
+  assert.ok(Math.abs(Math.hypot(...f.flow(0.5, 0).at(-1)) - 0.5) < 1e-5)
+  assert.throws(() =>
+    field(
+      charts.Plane.map(() => '0'),
+      0,
+    ).sample(0, 0),
+  )
+})

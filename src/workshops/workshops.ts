@@ -1,9 +1,11 @@
+import { fields } from './fields.ts'
 import { arithmetic } from './arithmetic.ts'
 import { el, button, type Tool, type Session } from './ui.ts'
 import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
 const tools: Record<string, Tool> = {
+  Fields: fields,
   Arithmetic: arithmetic,
   Debug: debuggerView,
   Lemmas: lemmas,
