@@ -1,5 +1,5 @@
 {
-  "commit": "4afa8ceee5ed0cd39dca8827154e2aedbe352253",
+  "commit": "4b83d944fd0fe98e9c496eb9d65120bcb3463b89",
   "hashes": {
     "core.ts": "2116a0d4bb9132402a2cc1c401dd79c6107dd6bbd7d8528c97c6b3cdce484119",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -7,9 +7,10 @@
     "sweep.ts": "fe25bad89a1b7ff68d258246e3fa32420c8ac4d357af6852cff3b4cae0f7cd4f",
     "symbolic.ts": "88515d74a2520e8c247b6b8bd610d1cbd25bc956652cd4883e70ded24a37f120",
     "dissection.ts": "da6de7dcd37a478711f573c5053c50b20f12d746ca7c85b7738848f35aede2cc",
-    "fields/calculus.ts": "ca5a6cde74a8d9b880aa37ded610213d966e80936a855141964c94ce15be5478",
+    "fields/calculus.ts": "3ffe07986cc5ae0e4f320f0a9271bbabc4333103d844b1a9280652a7019e9595",
     "fields/exterior.ts": "98f9bedb32afe4ae661185f6352ac071c98bab050d18bbd8f43906b19cb01da5",
     "fields/stokes.ts": "c2a1cce5b17924fdfdbfd38a6363bc94eb7ec2f758826604fb1d7899f6632bb3",
+    "fields/surface.ts": "95a0d9f9a540bdbb60ee4d3de8b68a9de4e94af70a058e903c9933e324a16881",
     "fields/feedback.ts": "0405977575d36dbe4985700af5f6a7f4ce3f8382091f22e6c9fdbe018ff7e7e9",
     "recurrent.ts": "8b21228cba06912e6a0f64feda88727ff34c31887fd3a24d3f7ba74590e6244e",
     "fields/geometry.ts": "dc639aaa3d0bc20880495dbd0116237075081831772a434e45e96ec52c43d47f",
@@ -41,6 +42,6 @@
     "language/functions.ts": "86bc824d59ba61666ec845f547f2d6c9255683ecec1ec5505565080db63e4a39",
     "language/syntax.ts": "bef2623a9d7050083325b2e65e516bb238a495c6edc0ea2edc63d70628c652db",
     "language/runtime.ts": "ac0ef21794b8d898fdddc6f619b7960fe75f817dec2aff9a77c8c669a4cb29f6",
-    "experiments.ts": "4848bf3170bb3419c652ce6b5456e4454edbeef0add7c5e630caf5337ca5e95c"
+    "experiments.ts": "93dc0154b2048db5323b83b44a66a6f3585ea4415510d290bdce33a3309774b4"
   }
 }

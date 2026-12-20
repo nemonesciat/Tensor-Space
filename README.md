@@ -1,5 +1,7 @@
 # Tensor Space
 
+**0.60 · [Geometric integration studio](https://nemonesciat.github.io/Tensor-Space/film-060.html#film)** · Sculpt a film on a fixed wire. Compare circulation, flux and induced area, move a metric lens and save the calculation. [Workshop](FILM.md) · [Derivation](https://github.com/nemonesciat/TensorScript/wiki/Film)
+
 **0.59 · [Exterior calculus laboratory](https://nemonesciat.github.io/Tensor-Space/stokes-059.html#stokes)** · Draw a boundary, bend the surface and trace how interior contributions cancel. [Stokes workshop](STOKES.md) · [TensorScript operations](https://github.com/nemonesciat/TensorScript/blob/main/EXTERIOR.md)
 
 **0.58 · [Workbench tools](https://nemonesciat.github.io/Tensor-Space/tools-058.html#order)** · Right-click a card, the empty sheet or the 3D view. Object actions… and Camera… also work from the keyboard. Use XY, XZ or YZ for an orthographic view and Camera… to probe the basis vectors. Shift + right-click keeps the native menu.

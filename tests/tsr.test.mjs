@@ -204,6 +204,7 @@ test('all pinned definitions open on a computed target and restore the original 
     'H',
     'omega',
     'beta',
+    'beta', // film
     'change',
     'Along',
   ])

@@ -1,3 +1,4 @@
+import { filmUI } from './film-ui.ts'
 import { stokesUI } from './stokes-ui.ts'
 import { viewActions } from './view-actions.ts'
 import { indices } from '../project/components.ts'
@@ -392,6 +393,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   reliefUI(insertExample)
   sheetsUI()
   stokesUI()
+  filmUI()
   boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)

@@ -2134,3 +2134,88 @@ body.schematic #tabs #benchTab.on {
 #stokesLab details {
   margin-top: 12px;
 }
+
+#filmLab .filmGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
+  gap: 14px;
+  align-items: start;
+}
+#filmLab .experiment {
+  container-type: inline-size;
+}
+@container (max-width:760px) {
+  #filmLab .filmGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#filmLab .filmStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+#filmLab .filmStats div,
+#filmLab .filmTools {
+  background: #0a1625;
+  border: 1px solid #28415b;
+  border-radius: 10px;
+  padding: 12px;
+  color: #acc4dc;
+}
+#filmLab strong {
+  display: block;
+  font: 600 19px monospace;
+  color: #67ebd7;
+  margin-top: 5px;
+}
+#filmLab .filmStats div:first-child strong {
+  color: #ffd088;
+}
+#filmLab .filmStats div:last-child strong {
+  color: #d9bcff;
+}
+#filmLab .filmTools {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#filmLab b {
+  color: #68e2d2;
+}
+#filmLab input,
+#filmLab select {
+  min-width: 0;
+  max-width: 100%;
+}
+#filmLab input {
+  flex: 1;
+}
+#filmLab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.55 monospace;
+  margin: 0;
+  color: #d2e3f5;
+}
+#filmLab canvas {
+  cursor: grab;
+  aspect-ratio: 720/510;
+  margin-bottom: 9px;
+}
+#filmLab small {
+  display: block;
+  line-height: 1.45;
+  color: #adc3d9;
+}
+#filmLab details {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+#filmLab [data-error] {
+  color: #ffb28f;
+}
+#filmLab textarea {
+  width: 100%;
+}

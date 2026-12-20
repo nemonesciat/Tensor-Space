@@ -8,7 +8,7 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
   const dialog = document.createElement('dialog')
   dialog.id = 'projectDialog'
   dialog.innerHTML = `<h2>Studio project</h2><label>Project name <input maxlength="80" value="My experiment"></label>
- <p>One local JSON file includes the schematic and timeline, network, spaces, curvature, three legs, model including imported data, bilinear proof, schematic proof histories, spin pulses, geodesic walk, current TensorScript and manifold source, sculptor, Stokes patch, stitched sheets, camera and workspace layout.</p>
+ <p>One local JSON file includes the schematic and timeline, network, spaces, curvature, three legs, model including imported data, bilinear proof, schematic proof histories, spin pulses, geodesic walk, current TensorScript and manifold source, sculptor, Stokes patch, film, stitched sheets, camera and workspace layout.</p>
  <p>Share carefully. The file includes CSV rows and drafts. Other lab settings, undo history, temporary editor dialogs and external proof files stay separate. Run restored source drafts to recompute.</p>
  <button data-write>Save project</button> <button data-read>Open project…</button> <button data-close-project>Close</button>
  <input type="file" accept=".json" hidden><p role="status"></p>`
@@ -101,6 +101,7 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
       group('Fields & programs')
       for (const [id, label] of [
         ['metricLab', 'Metric & curvature'],
+        ['filmLab', 'Geometric integration · Soap film'],
         ['stokesLab', 'Exterior calculus · Stokes'],
         ['reliefLab', 'Sculpted field'],
         ['sheetLab', 'Stitched array'],

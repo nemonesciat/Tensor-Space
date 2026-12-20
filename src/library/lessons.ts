@@ -813,3 +813,13 @@ add(
   'Each shared edge runs in both directions. Only the outer boundary survives. The two quadratures approximate the same integral.',
   { kind: 'stokes' },
 )
+
+add(
+  'Workbench',
+  'film',
+  'Geometric integration · Soap film',
+  'What can a wire tell us about every film it bounds?',
+  'Flatten and pin. Drag the gold center upward, then down. Double n to refine the flux.',
+  'The induced area changes. For a fixed smooth one-form, Stokes ties the integrated exterior derivative to the same oriented wire.',
+  { kind: 'film' },
+)

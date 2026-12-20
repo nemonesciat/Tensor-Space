@@ -100,8 +100,9 @@ export function renderFields(
     (checks.length
       ? checks.filter((c) => c.pass).length + ' / ' + checks.length + ' symbolic equalities matched'
       : 'No equality requested')
-  if (program.integral) {
-    const { circulation, surface, gap } = program.integral
+  if (program.film) score.textContent += ' · Area ' + show(program.film.area)
+  if (program.integral || program.film) {
+    const { circulation, surface, gap } = program.integral ?? program.film!
     score.textContent +=
       ' · Numerical ∮ ' + show(circulation) + ' · ∫ ' + show(surface) + ' · gap ' + show(gap)
   }
