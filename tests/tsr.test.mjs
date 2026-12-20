@@ -1,3 +1,4 @@
+import { snapshot } from '../src/views/tsr-grid.ts'
 import { calls } from '../src/views/tsr-calls.ts'
 import { functionExample } from '../src/tensorscript/bridge.ts'
 import { breakdown } from '../src/views/tsr-components.ts'
@@ -93,4 +94,20 @@ test('Jacobi call navigation leads to exact results and the projected schematic 
     assert.deepEqual([a[0], a[1], a[3], a[4]].map(String), r.values[n.name])
   }
   assert.deepEqual(calls(compile(example)), [])
+})
+
+test('Ricci slices preserve exact offsets in a numerical sheet', () => {
+  const p = compile(`space V = 2
+# R^i_jkl = delta^i_k delta_jl - delta^i_l delta_jk
+I : V -> V = matrix(1,0,0,1)
+g : [V* V*] = tensor(1,0,0,1)
+P = I[^i,_k] g[_j,_l] -> ^i,_j,_k,_l
+Q = I[^i,_l] g[_j,_k] -> ^i,_j,_k,_l
+R = sub(P,Q)
+Ric = R[^i,_j,_i,_l] -> _j,_l
+assert Ric = g`),
+    r = evaluate(p)
+  const n = p.nodes.find((n) => n.name === 'R')
+  assert.deepEqual(runProgram(snapshot(p, n, r), 0)[0].value.map(String), r.values.R)
+  assert.match(breakdown(p, r, p.nodes.at(-1), 0), /R\[2, 1, 2, 1\] = 1/)
 })

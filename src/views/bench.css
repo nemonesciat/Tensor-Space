@@ -1520,3 +1520,25 @@ body.schematic #tabs #benchTab.on {
     max-width: 100%;
   }
 }
+
+#tsrLab .tensorGrid {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0;
+  overflow: auto;
+}
+#tsrLab .tensorGrid button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 14px monospace;
+}
+#tsrLab .tensorGrid .positive {
+  background: #18534d;
+}
+#tsrLab .tensorGrid .negative {
+  background: #70394c;
+}
+#tsrLab .components pre {
+  max-height: 210px;
+  overflow: auto;
+}

@@ -6,6 +6,8 @@ const target = 'src/tensorscript/'
 const manifest = target + 'upstream.json'
 const files = [
   'core.ts',
+  'language/wire.ts',
+  'lean-components.ts',
   'proofs/bounds.ts',
   'proofs/examples.ts',
   'bridge.ts',

@@ -1,6 +1,17 @@
+import { grid } from './tsr-grid.ts'
+import { coordinates, sizesOf } from '../tensorscript/core.ts'
 import { dimensions, explain, type Node, type Program, type Result } from '../tensorscript/core.ts'
 
 function label(p: Program, n: Node, i: number) {
+  if (n.kind === 'tensor')
+    return (
+      n.name +
+      '[' +
+      coordinates(sizesOf(p, n), i)
+        .map((x) => x + 1)
+        .join(', ') +
+      ']'
+    )
   if (n.kind === 'scalar') return n.name
   const cols = dimensions(p, n)[1]
   const position =
@@ -10,6 +21,16 @@ function label(p: Program, n: Node, i: number) {
 
 export function breakdown(p: Program, result: Result, n: Node, index: number) {
   const { terms, value } = explain(p, n.name, index)
+
+  if (n.wire) {
+    const nodes = n.args.map((name) => p.nodes.find((x) => x.name === name)!)
+    const lines = terms
+      .slice(0, 128)
+      .map((t) => t.factors!.map((i, k) => label(p, nodes[k], i)).join(' × ') + ' = ' + t.value)
+    if (terms.length > 128) lines.push('Showing 128 of ' + terms.length + ' terms')
+    lines.push(label(p, n, index) + ' = ' + value)
+    return lines.join('\n')
+  }
   const [a, b] = n.args.map((name) => p.nodes.find((x) => x.name === name)!)
   const sign = n.op === 'add' ? ' + ' : n.op === 'sub' ? ' − ' : ' × '
   const number = (parent: Node, i: number) => {
@@ -36,6 +57,7 @@ export function breakdown(p: Program, result: Result, n: Node, index: number) {
 export function components(root: HTMLElement, p: Program, result: Result, n?: Node) {
   root.replaceChildren()
   if (!n) return
+  if (n.kind === 'tensor') return grid(root, p, n, result, (i) => breakdown(p, result, n, i))
   const bar = document.createElement('div'),
     detail = document.createElement('pre')
   bar.className = 'controls'

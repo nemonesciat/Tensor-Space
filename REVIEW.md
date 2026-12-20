@@ -113,3 +113,7 @@ Open TensorScript → Library. Search for the Levi-Civita volume form and swap t
 ## 0.36 · Proof maps
 
 Under Workbench → Labs → Proof maps, disable backward in the replication example. Compare the lost implication to either missing direction of rank equality. Review the .bounds statements and the explicit hypotheses in the exported Lean theorem. These order arguments assume the domain results.
+
+## 0.37 · Mixed slots
+
+Open Ricci in TensorScript. Inspect the diagonal terms and copy R into an editable sheet. This copies numerical components without types or proof obligations.

@@ -1,3 +1,4 @@
+import { snapshot } from './tsr-grid.ts'
 import { libraryPanel } from './tsr-library.ts'
 import { renderCalls } from './tsr-calls.ts'
 import { components } from './tsr-components.ts'
@@ -29,7 +30,7 @@ export function tsrUI(insert: Insert) {
     'TensorScript',
     `<div class="controls">
  <button class="prep">Run · Ctrl Enter</button>
- <button class="jacobi">Jacobi</button><button class="pullback">Pullback</button><button class="example">Distribution</button>
+ <button class="ricci">Ricci</button><button class="jacobi">Jacobi</button><button class="pullback">Pullback</button><button class="example">Distribution</button>
  <button class="open">Open .tsr / JSON</button>
  <input hidden type="file" accept=".tsr,.json,.txt">
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
@@ -39,7 +40,7 @@ export function tsrUI(insert: Insert) {
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
  <div class="callNav"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
- <button class="send">＋ Insert calculations into Workbench</button>
+ <button hidden class="snapshot">Insert selected values as a sheet</button><button class="send">＋ Insert calculations into Workbench</button>
  <small>Workbench uses three coordinates and pads smaller spaces with zeros. Types and checks stay in TensorScript. Save the source separately to keep the checks.</small>
  <details><summary>Quick start · exact integers</summary>In Jacobi, select a call, then an intermediate value. The Source buttons select the corresponding lines. Functions may call earlier functions. Give each argument a name and a type, then finish with return and end. The JSON export includes your source and comments. In Pullback, follow left to see f(Ax) or right to see (fA)x. Both give 11. Choose g in Trace and select g[2] to see how the second column contributes. Try changing x and run again. Use ^ for an upper index and _ for a lower index. A repeated index pairs a space with its dual. This equality check covers the current inputs.</details>`,
     730,
@@ -53,6 +54,7 @@ export function tsrUI(insert: Insert) {
     translation = '',
     result: ReturnType<typeof evaluate>
   function clear(message: string) {
+    q('.snapshot').hidden = true
     ir = undefined
     translation = ''
     steps.replaceChildren()
@@ -76,12 +78,23 @@ export function tsrUI(insert: Insert) {
     const deps = q('.parents')
     deps.replaceChildren()
     const program = ir
+    const sheet = q('.snapshot')
+    sheet.hidden = node?.kind !== 'tensor' && node?.kind !== 'map'
+    sheet.onclick = () => {
+      try {
+        status.textContent = insert(snapshot(program, node, result))
+      } catch (e) {
+        status.textContent = (e as Error).message
+      }
+    }
     renderCalls(q('.callNav'), source, program, node, inspect)
     components(q('.components'), program, result, node)
     const format = (name: string) => {
       const values = result.values[name]
       const n = program.nodes.find((n) => n.name === name)!
       const [rows, cols] = dimensions(program, n)
+      if (n.kind === 'tensor')
+        return name + ' : ' + describe(program, n) + ' · ' + values.length + ' entries'
       const width = Math.max(...values.map((x) => x.length))
       return (
         name +
@@ -102,7 +115,15 @@ export function tsrUI(insert: Insert) {
       )
     }
     q('.traceValue').textContent = node
-      ? node.op + '(' + node.args.join(', ') + ')\n' + format(node.name)
+      ? (node.wire
+          ? 'Free [' +
+            node.wire.order.slice(0, node.wire.free).join(', ') +
+            '] · Sum [' +
+            node.wire.order.slice(node.wire.free).join(', ') +
+            ']'
+          : node.op) +
+        '\n' +
+        format(node.name)
       : format(check.left) + '\n' + format(check.right)
     const parents = node ? (literal(node.op) ? [] : node.args) : [check.left, check.right]
     for (const name of new Set(parents)) {
@@ -182,7 +203,12 @@ export function tsrUI(insert: Insert) {
   }
   q('.lean').onclick = () => {
     if (!ir) return
-    download('experiment.lean', emitLean(ir))
+    try {
+      download('experiment.lean', emitLean(ir))
+    } catch (e) {
+      status.textContent = (e as Error).message
+      return
+    }
     status.textContent =
       'Exported definitions and ' +
       ir.checks.length +
@@ -211,6 +237,16 @@ export function tsrUI(insert: Insert) {
   q('.pullback').onclick = () => {
     source.value = pullbackExample
     run()
+  }
+  q('.ricci').onclick = () => {
+    source.value =
+      'space V = 2\n# R^i_jkl = delta^i_k delta_jl - delta^i_l delta_jk\nI : V -> V = matrix(1,0,0,1)\ng : [V* V*] = tensor(1,0,0,1)\nP = I[^i,_k] g[_j,_l] -> ^i,_j,_k,_l\nQ = I[^i,_l] g[_j,_k] -> ^i,_j,_k,_l\nR = sub(P,Q)\nRic = R[^i,_j,_i,_l] -> _j,_l\nassert Ric = g'
+    run()
+    if (ir) {
+      inspect(ir.nodes.length - 1)
+      q('.lesson').textContent =
+        'Inspect Ric[1,1], follow R and change the first two slots. A sheet copies values only.'
+    }
   }
   q('.jacobi').onclick = () => {
     source.value = functionExample
