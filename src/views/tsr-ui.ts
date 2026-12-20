@@ -1,3 +1,5 @@
+import { symbolic } from '../tensorscript/symbolic.ts'
+import { renderDerivation } from './tsr-symbolic.ts'
 import { dimensionPanel } from './tsr-dimensions.ts'
 import { mountExperiments } from './tsr-experiments.ts'
 import { evidence } from './tsr-evidence.ts'
@@ -40,12 +42,12 @@ export function tsrUI(insert: Insert) {
  <button class="save">Save .tsr</button><button class="json">Export JSON</button><button class="lean">Export Lean</button></div>
  <div class="controls"><strong>Definitions</strong>
  <select class="experiment" aria-label="Calculus of definitions experiment">
- <option value="">Choose an experiment…</option><option value="dimension">Dimension ladder</option><option value="dual-composition">Dual arrows</option><option value="trace-free">Trace-free maps</option><option value="nested-jacobi">Nested Jacobi</option>
+ <option value="">Choose an experiment…</option><option value="symbolic-jacobi">Symbolic Jacobi</option><option value="symbolic-leibniz">Symbolic product rule</option><option value="dimension">Dimension ladder</option><option value="dual-composition">Dual arrows</option><option value="trace-free">Trace-free maps</option><option value="nested-jacobi">Nested Jacobi</option>
  <option value="einstein">Einstein · 2G</option><option value="lattice-cost">Lattice costs</option>
  <option value="probe">Dual probe</option></select><button class="backDraft" disabled>Restore source</button></div>
  <div class="libraryPanel"></div><small class="lesson"></small><textarea wrap="off" spellcheck="false" aria-label="TensorScript source" rows="11"></textarea>
  <div class="score" role="alert" style="overflow-wrap:anywhere"></div>
- <div class="controls"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
+ <div class="symbolReplay"></div><div class="controls numericSteps"><strong>Trace</strong><button class="prev" aria-label="Previous step">←</button>
  <select class="steps" aria-label="Inspect calculation" style="max-width:72%"></select>
  <button class="next" aria-label="Next step">→</button></div>
  <div class="dimensionPanel"></div><div class="callNav"></div><div class="definitions"></div><pre class="traceValue" style="max-height:185px" aria-live="polite"></pre><div class="components"></div><div class="controls parents"></div>
@@ -63,7 +65,12 @@ export function tsrUI(insert: Insert) {
   let ir: Program | undefined,
     translation = '',
     result: ReturnType<typeof evaluate>
+  let stopReplay: (() => void) | undefined
   function clear(message: string) {
+    stopReplay?.()
+    stopReplay = undefined
+    q('.symbolReplay').replaceChildren()
+    for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = false
     q('.snapshot').hidden = true
     ir = undefined
     translation = ''
@@ -156,6 +163,13 @@ export function tsrUI(insert: Insert) {
     clear('')
     try {
       const p = compile(source.value)
+      if (symbolic(p)) {
+        stopReplay = renderDerivation(q('.symbolReplay'), source, p, score)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        ir = p
+        q('.json').disabled = false
+        return
+      }
       result = evaluate(p)
       if (source.value.trim() === functionExample)
         q('.lesson').textContent =
@@ -273,6 +287,10 @@ export function tsrUI(insert: Insert) {
     run,
     (key, hint) => {
       if (!ir) return
+      if (symbolic(ir)) {
+        q('.lesson').textContent = hint
+        return
+      }
       const i = ir.nodes.findIndex((n) => n.name === key)
       if (i >= 0) inspect(i)
       q('.lesson').textContent = hint

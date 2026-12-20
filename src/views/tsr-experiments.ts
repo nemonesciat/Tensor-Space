@@ -1,5 +1,13 @@
 import { experiments } from '../tensorscript/experiments.ts'
 export const lessons: Record<keyof typeof experiments, [string, string]> = {
+  'symbolic-jacobi': [
+    'J',
+    'Follow the twelve signed words. Replace sub with add in bracket to watch the cancellation fail.',
+  ],
+  'symbolic-leibniz': [
+    'left',
+    'The bracket acts on a product. Subtract the two routes, then inspect the opposite terms.',
+  ],
   dimension: [
     'actual',
     'Each tile is Rⁱʲᵢⱼ for a fixed pair (i,j). Compare dimensions, then replace sub with add in alternating. What changes on the diagonal?',

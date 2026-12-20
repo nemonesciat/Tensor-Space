@@ -9,6 +9,7 @@ const files = [
   'language/expressions.ts',
   'language/generics.ts',
   'sweep.ts',
+  'symbolic.ts',
   'language/products.ts',
   'language/wire.ts',
   'language/domains.ts',
@@ -58,6 +59,8 @@ if (action === '--update' && root) {
       'dimension',
       'dual-composition',
       'trace-free',
+      'symbolic-jacobi',
+      'symbolic-leibniz',
     ].map((id) => [id, normalize(git('show', commit + ':examples/' + id + '.tsr'))]),
   )
   const bundled =

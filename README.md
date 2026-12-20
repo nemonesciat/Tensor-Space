@@ -2,6 +2,10 @@
 
 [Open Tensor Space](https://nemonesciat.github.io/Tensor-Space/) · [Browse lessons](https://nemonesciat.github.io/Tensor-Space/lessons.html) · [Try Jacobi](https://nemonesciat.github.io/Tensor-Space/#jacobi)
 
+**Workbench → Matrix editor** · Click the ↗ 3 × 3 preview on a top-level map, or choose Matrix editor in the Inspector. In a shear, try 2*t in row x, column y. Move Project t to change the live scene. The small cube and statistics preview draft edits. Apply commits the formula and updates the 3D scene. Reset drops the draft. For a computed map, Edit as snapshot followed by Replace with matrix deliberately replaces its formula and incoming dependencies. Use Undo to recover them.
+
+**Workbench → Labs → TensorScript → Definitions → Symbolic Jacobi** · Play the [ordered expansion](https://github.com/nemonesciat/TensorScript/blob/main/docs/SYMBOLIC.md) or cancel one pair at a time. Select a word and its source lines. Try Symbolic product rule next. The [independent Lean theorem](https://github.com/nemonesciat/TensorScript/blob/main/lean/jacobi.lean) covers the original Jacobi identity. Edited scripts use the symbolic checker only.
+
 **Workbench → Labs → Proof maps** · [Test dependencies](https://github.com/nemonesciat/TensorScript/blob/main/docs/BOUNDS.md) in ATG replication, the BSD rank outline, tensor rank and linear algebra. Disable assumptions, inspect countermodels and export a conditional Lean theorem. Saving .bounds preserves the source. Disabled premises are temporary.
 
 **Workbench → Labs → TensorScript** · Under **Definitions**, try [Dimension ladder](https://github.com/nemonesciat/TensorScript/blob/main/docs/GENERICS.md). Compare a selected Trace node across eight dimensions. Select a result to load that dimension in the editor. Dual arrows and Trace-free maps demonstrate generic space parameters. Other experiments include Nested Jacobi, Einstein · 2G, Lattice costs or Dual probe. Expand dependencies, inspect a local value or jump to its source. Restore source returns to your draft. [Experiment guide](https://github.com/nemonesciat/TensorScript/blob/main/docs/CALCULUS.md). Choose **Ricci** to inspect a four-slot curvature tensor. Fix two indices, inspect a slice and send its full tensor to a numerical sheet. Open **Library** to [explore 25 mathematical functions](https://github.com/nemonesciat/TensorScript/blob/main/docs/DOMAINS.md), try an example, restore your draft, or insert an import or editable definition. Choose **Jacobi** to [trace six calls to one commutator](https://github.com/nemonesciat/TensorScript/blob/main/docs/FUNCTIONS.md). Try **Pullback** and select **g → g[2]** in Trace to inspect one contraction. Trace exact integer calculations, import and export typed JSON, generate Lean obligations, and insert numerical nodes. [Language and first exercise](https://github.com/nemonesciat/TensorScript).
@@ -110,7 +114,7 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.40 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.41 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
 

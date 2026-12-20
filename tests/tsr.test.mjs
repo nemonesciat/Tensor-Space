@@ -162,6 +162,12 @@ test('all pinned definitions open on a computed target and restore the original 
     () => {},
     (key) => {
       const program = compile(source.value)
+      if (symbolic(program)) {
+        assert.ok(program.nodes.some((n) => n.name === key))
+        assert.ok(derive(program).every((d) => !d.normal.length))
+        visited.push(key)
+        return
+      }
       const result = evaluate(program)
       assert.ok(result.values[key])
       assert.ok(result.checks.length && result.checks.every(Boolean))
@@ -174,7 +180,17 @@ test('all pinned definitions open on a computed target and restore the original 
     assert.equal(source.value, experiments[id])
     assert.equal(visited.at(-1), lessons[id][0])
   }
-  assert.deepEqual(visited, ['J', 'twoG', 'ab', 'value', 'actual', 'left', 'spacePart'])
+  assert.deepEqual(visited, [
+    'J',
+    'twoG',
+    'ab',
+    'value',
+    'actual',
+    'left',
+    'spacePart',
+    'J',
+    'left',
+  ])
   restore.onclick()
   assert.equal(source.value, 'unsaved')
   assert.ok(restore.disabled)
@@ -197,4 +213,21 @@ test('diagonal tiles use the edited tensor and reproduce each selected trace', (
       assert.equal(row.checks[0], sign === -1)
     }
   }
+})
+
+import { derive, symbolic } from '../src/tensorscript/symbolic.ts'
+import { frame } from '../src/views/tsr-symbolic.ts'
+test('symbolic replay cancels exactly two terms per step and leaves an edited identity open', () => {
+  const source = experiments['symbolic-jacobi']
+  const d = derive(compile(source)).at(-1)
+  for (let step = 0; step <= 6; step++) {
+    const state = frame(d, step)
+    assert.equal(state.remaining, 12 - step * 2)
+    assert.ok(state.next.every((i) => !state.removed.has(i)))
+    assert.equal(state.next.length, step === 6 ? 0 : 2)
+  }
+  const changed = derive(compile(source.replace('sub(', 'add('))).at(-1)
+  assert.equal(frame(changed, 0).remaining, 12)
+  assert.equal(changed.pairs.length, 0)
+  assert.ok(changed.normal.length)
 })

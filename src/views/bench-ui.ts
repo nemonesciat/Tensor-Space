@@ -1,3 +1,4 @@
+import { matrixEditor } from './matrix-editor.ts'
 import { boundsUI } from './bounds-ui.ts'
 import { tsrUI } from './tsr-ui.ts'
 import { programUI } from './program-ui.ts'
@@ -313,6 +314,22 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   }
   const change = (text: string) => commit({ ...scene, source: text })
+  const matrix = matrixEditor(
+    root,
+    (code) => {
+      motion.stop()
+      return !path.length && clean() && change(code)
+    },
+    (t, record) => {
+      motion.stop()
+      return !path.length && clean() && commit({ ...scene, t }, record)
+    },
+  )
+  function editMatrix(n: NodeResult) {
+    if (!clean() || path.length) return
+    select(n.name)
+    matrix.open(n, scene.source, scene.t)
+  }
   observationUI()
   function insertExample(code: string) {
     if (path.length) return 'Return to Project before inserting.'
@@ -385,6 +402,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         )
         .join('\n\n')
     box.append(title, el('p', n.help), values)
+    if (n.kind === 'map' && !path.length) {
+      const edit = el('button', '↗ Matrix editor', 'on')
+      edit.onclick = () => editMatrix(n)
+      box.append(edit)
+    }
     if (n.axes && !path.length) {
       const open = el('button', n.sheet ? 'Edit sheets' : 'Inspect sheets', 'on')
       open.onclick = () => openSheet(n)
@@ -530,6 +552,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       }
       nodes = inner
     }
+    matrix.sync(scene.source, scene.t, nodes, !!path.length)
     $('upGroup').hidden = !path.length
     $('scopeName').textContent = ['Project', ...path].join(' / ')
     refreshPhysics(scene.t)
@@ -636,6 +659,20 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         'nodeValue',
       )
       result.title = n.axes ? n.value.length + ' components' : n.value.map(String).join(', ')
+      if (n.kind === 'map' && !path.length) {
+        if (!n.inner && !n.axes) head.ondblclick = () => editMatrix(n)
+        result.tabIndex = 0
+        result.setAttribute('role', 'button')
+        result.setAttribute('aria-label', 'Edit matrix ' + n.name)
+        result.title = 'Open matrix editor · ' + result.title
+        result.onclick = () => editMatrix(n)
+        result.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            editMatrix(n)
+          }
+        }
+      }
       card.append(head, out, result)
       if (n.inputs.length <= 3)
         n.inputs.forEach((kind, i) => {

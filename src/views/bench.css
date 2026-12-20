@@ -1628,3 +1628,153 @@ body.schematic #tabs #benchTab.on {
 #tsrLab .dimGrid [data-sign=negative] {background:#ffbc83;color:#35200d}
 #tsrLab .dimBoard code {color:#7ee9cf;font-size:16px}
 #tsrLab .dimGrid [aria-pressed=true] {outline:2px solid #ffcf80;outline-offset:0}
+
+#bench .nodeValue[role="button"] {
+  cursor: pointer;
+  color: #92efd9;
+}
+#bench .nodeValue[role="button"]:hover {
+  background: #1c4048;
+}
+#bench .nodeValue[role="button"]::before {
+  content: "↗ ";
+  color: #92efd9;
+}
+#matrixEditor .matrixBody {
+  padding: 16px;
+  color: #ccdfef;
+  overflow-wrap: anywhere;
+}
+#matrixEditor .matrixKey,
+#matrixEditor .matrixTime,
+#matrixEditor .angle:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 6px 0 12px;
+}
+#matrixEditor .matrixKey strong {
+  font-size: 22px;
+  color: #69e6be;
+}
+#matrixEditor .matrixTime input {
+  flex: 1;
+  min-width: 0;
+}
+#matrixEditor .matrixTime output {
+  width: 50px;
+}
+#matrixEditor .matrixGrid {
+  display: grid;
+  grid-template-columns: 20px repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  align-items: center;
+  margin: 14px 0;
+}
+#matrixEditor .matrixGrid span {
+  font: 13px monospace;
+  color: #8da6bd;
+}
+#matrixEditor .matrixGrid input,
+#matrixEditor .angle input {
+  min-width: 0;
+  width: 100%;
+  height: 39px;
+  text-align: center;
+  border: 1px solid #47837e;
+  background: #183b41;
+  color: #90ffea;
+  font: 14px monospace;
+  border-radius: 6px;
+}
+#matrixEditor .matrixGrid input:read-only {
+  background: #102030;
+  color: #bfd1e4;
+  border-color: #283f56;
+}
+#matrixEditor .matrixGrid input:focus {
+  outline: 2px solid #75e7cd;
+}
+#matrixEditor .angle input {
+  width: 48%;
+}
+#matrixEditor .matrixMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+#matrixEditor .matrixMetrics div {
+  padding: 10px 7px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #0a1724;
+  color: #aabfd5;
+}
+#matrixEditor .matrixMetrics b {
+  display: block;
+  font: 15px monospace;
+  color: #ffe2ad;
+  margin-top: 4px;
+}
+#matrixEditor .controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#matrixEditor [role="status"] {
+  color: #ffce8c;
+  font-size: 13px;
+}
+#matrixEditor [hidden] {
+  display: none !important;
+}
+#tsrLab .numericSteps[hidden],#tsrLab .traceValue[hidden],#tsrLab .send[hidden]{display:none}
+#tsrLab .symbolReplay:not(:empty){
+  padding:12px;
+  background:#091827;
+  border:1px solid #315660;
+  border-radius:10px;
+}
+#tsrLab .wordProgress, #tsrLab .wordPath{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ flex-wrap:wrap;
+ color:#acbdd2;
+ font-size:12px;
+ margin:10px 0;
+}
+#tsrLab .wordProgress progress{flex:1;min-width:80px;accent-color:#72dfcf;height:8px}
+#tsrLab .words{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(134px,1fr));
+ gap:6px;
+ overflow:auto;
+ max-height:260px;
+}
+#tsrLab .words button{
+ font:14px ui-monospace,monospace;
+ color:#84ebd9;
+ background:#102637;
+ text-align:left;
+ padding:10px 6px;
+ transition:opacity .3s,background .3s;
+ overflow-wrap:anywhere;
+}
+#tsrLab .words button small{display:inline-block;width:23px;font-size:10px;color:#9cb2c7}
+#tsrLab .words button[data-sign=negative]{color:#ffc18d}
+#tsrLab .words button.match{background:#283353;border-color:#9a9efa}
+#tsrLab .words button.gone{opacity:.45;text-decoration:line-through}
+#tsrLab .words button[aria-pressed=true]{box-shadow:inset 0 -2px #80edd8}
+#tsrLab .wordPath button{font-size:11px;padding:4px 6px}
+#tsrLab .wordResult{color:#95eee2;overflow-wrap:anywhere;max-height:96px;overflow:auto;margin:8px 0}
+#matrixEditor .matrixPreview svg {
+  display:block;
+  width:100%;
+  background:#081522;
+  border-radius:8px;
+  margin:10px 0;
+}

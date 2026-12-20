@@ -819,7 +819,13 @@ test('precision reveals delayed area and the difference between squares and prod
     }
   }
 })
-import { ambientField, interpolate, lattice, localProbe, networkField } from '../src/geometry/ambient.ts'
+import {
+  ambientField,
+  interpolate,
+  lattice,
+  localProbe,
+  networkField,
+} from '../src/geometry/ambient.ts'
 test('ambient twist transports the probe and includes spatial derivatives in the volume', () => {
   const twist = ambientField({ ...models.helicoid, t: 1 })
   const p = [1, 0, 0]
@@ -1251,7 +1257,16 @@ test('every bundled schematic has renderable equations at all levels', () => {
   }
   for (const code of Object.values(programs)) inspect(runProgram(code, 0.5))
 })
-import { advance, seek, claim, frameAt, fork, cancel, fresh, readProof } from '../src/proofs/timeline.ts'
+import {
+  advance,
+  seek,
+  claim,
+  frameAt,
+  fork,
+  cancel,
+  fresh,
+  readProof,
+} from '../src/proofs/timeline.ts'
 test('branching at an earlier cancellation keeps the first proof and rejects wrong order', () => {
   const c = claim(runProgram(programs.jacobi, 0.5), 'J'),
     h = fresh()
@@ -1425,4 +1440,36 @@ test('sheet parameters become live scalar dependencies', () => {
   assert.equal(T.value[3], 2 * Math.sin(0.5))
   assert.throws(() => newScalars('i=2', s))
   assert.throws(() => newScalars('a=3\nx=4', s))
+})
+
+import { editableCells, previewMatrix } from '../src/schematic/matrix-edit.ts'
+
+test('matrix editor changes a shear coefficient without dropping the slider or consumers', () => {
+  const src = 'A = shear(t) # keep\nx = vector(1,2,3)\ny = apply(A,x)'
+  const n = runProgram(src, 1)[0]
+  assert.deepEqual(editableCells(n), [1])
+  const draft = previewMatrix(src, 1, n, ['2*t'])
+  assert.equal(draft.code, 'A = shear(2*t) # keep\nx = vector(1,2,3)\ny = apply(A,x)')
+  assert.deepEqual(outputs(draft.code, 2).y, [9, 2, 3])
+  for (const arg of ['', '1\nB = scalar(3)', '1,2', 'sqrt(-1)'])
+    assert.throws(() => previewMatrix(src, 1, n, [arg]))
+})
+test('matrix editor preserves scalar expressions and requires explicit snapshot for computed maps', () => {
+  const src = 'A = matrix(1,t,0,0,1,0,0,0,1)\nB = compose(A,A)'
+  const [a, b] = runProgram(src, 1)
+  const args = a.args.slice()
+  args[2] = 'max(t,2)'
+  assert.equal(previewMatrix(src, 1, a, args).node.value[2], 2)
+  assert.deepEqual(editableCells(b), [])
+  assert.throws(() => previewMatrix(src, 1, b, args))
+  const { code } = previewMatrix(src, 1, b, b.value.map(String), true)
+  assert.deepEqual(outputs(code, 2).B, b.value)
+  assert.equal(outputs(code, 2).A[1], 2)
+})
+
+import { corners } from '../src/views/matrix-preview.ts'
+test('matrix preview maps the y edge by the shear and preserves the opposite corner sum', () => {
+  const points = corners([1, 2, 0, 0, 1, 0, 0, 0, 1])
+  assert.deepEqual(points[2], [2, 1, 0])
+  assert.deepEqual(points[7], [3, 1, 1])
 })
