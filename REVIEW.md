@@ -37,3 +37,7 @@ Switch from Lemmas to Lean. Change an identifier consistently in the notebook an
 Please prioritize incorrect mathematics, misleading evidence labels, loss of saved work, and regressions in the public catalog. For each issue give the example ID, exact edits, expected outcome and observed result. Then suggest one improvement to the abstraction boundary and one new ATG workshop. In particular, should dependencies distinguish a rewrite actually used from a theorem that follows independently by normalization? Which hypothesis needs an explicit type before we extend beyond endomorphisms?
 
 The Windows wrapper and browser interactions still need manual visual review. All automated checks here run in the background without controlling the desktop.
+
+## 0.18 · Publication Studio
+
+Check the paired identity and indexed contractions in PUBLICATION.md. Review evidence boundaries, tree legibility, and parity between SVG, PDF and TikZ. Figure JSON includes the complete source.

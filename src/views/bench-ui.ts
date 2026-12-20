@@ -45,9 +45,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   for (const x of atlas)
     ($('benchExamples') as HTMLSelectElement).add(new Option(x.area + ' · ' + x.name, x.id))
   $('workshopOpen').onclick = () => launch()
-  function launch(notebook?: string) {
+  $('figureOpen').onclick = () => launch(undefined, true)
+  function launch(notebook?: string, startPublication = false) {
     if (!clean()) return
     workshops({
+      startPublication,
       notebook,
       open: (raw) => {
         modal('workshops').close()
@@ -467,7 +469,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
     $('upGroup').hidden = !path.length
     $('scopeName').textContent = ['Project', ...path].join(' / ')
-    $('workshopOpen').hidden =
+    $('figureOpen').hidden =
+      $('workshopOpen').hidden =
       $('newSheet').hidden =
       $('groupNodes').hidden =
       $('addNode').hidden =

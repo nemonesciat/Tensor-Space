@@ -1,0 +1,45 @@
+% Include with the tikz package. Coordinates in bp.
+\begingroup
+\definecolor{ts192B40}{HTML}{192B40}
+\definecolor{ts45596D}{HTML}{45596D}
+\definecolor{ts006B99}{HTML}{006B99}
+\definecolor{tsAB4500}{HTML}{AB4500}
+\definecolor{tsFFFFFF}{HTML}{FFFFFF}
+\begin{tikzpicture}[x=1bp,y=-1bp]
+\fill[white] (0,0) rectangle (640,406);
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (160,80) {\normalfont\fontsize{16bp}{19.2bp}\selectfont \sffamily (a)  Aligned};
+\path[draw=ts006B99,line width=3bp] (78,125) -- (242,125);
+\path[draw=tsFFFFFF,line width=10bp] (78,203) -- (242,203);
+\path[draw=tsAB4500,line width=3bp] (78,203) -- (242,203);
+\path[draw=ts006B99,line width=1.4bp,fill=tsFFFFFF] (57,104) -- (99,104) -- (99,146) -- (57,146) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (78,133) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape A};
+\path[draw=tsAB4500,line width=1.4bp,fill=tsFFFFFF] (57,182) -- (99,182) -- (99,224) -- (57,224) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (78,211) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape B};
+\path[draw=ts006B99,line width=1.4bp,fill=tsFFFFFF] (221,104) -- (263,104) -- (263,146) -- (221,146) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (242,133) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape C};
+\path[draw=tsAB4500,line width=1.4bp,fill=tsFFFFFF] (221,182) -- (263,182) -- (263,224) -- (221,224) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (242,211) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape D};
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (160,260) {\normalfont\fontsize{22bp}{26.4bp}\selectfont \itshape AC + BD};
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (480,80) {\normalfont\fontsize{16bp}{19.2bp}\selectfont \sffamily (b)  Crossed};
+\path[draw=ts006B99,line width=3bp] (398,125) -- (562,203);
+\path[draw=tsFFFFFF,line width=10bp] (398,203) -- (562,125);
+\path[draw=tsAB4500,line width=3bp] (398,203) -- (562,125);
+\path[draw=ts006B99,line width=1.4bp,fill=tsFFFFFF] (377,104) -- (419,104) -- (419,146) -- (377,146) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (398,133) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape A};
+\path[draw=tsAB4500,line width=1.4bp,fill=tsFFFFFF] (377,182) -- (419,182) -- (419,224) -- (377,224) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (398,211) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape B};
+\path[draw=tsAB4500,line width=1.4bp,fill=tsFFFFFF] (541,104) -- (583,104) -- (583,146) -- (541,146) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (562,133) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape C};
+\path[draw=ts006B99,line width=1.4bp,fill=tsFFFFFF] (541,182) -- (583,182) -- (583,224) -- (541,224) -- cycle;
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (562,211) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont \itshape D};
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (480,260) {\normalfont\fontsize{22bp}{26.4bp}\selectfont \itshape AD + BC};
+\path[draw=ts45596D,line width=0.6bp] (320,70) -- (320,266);
+\path[draw=ts45596D,line width=0.6bp] (32,283) -- (608,283);
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (320,321) {\normalfont\fontsize{22bp}{26.4bp}\selectfont \itshape (AC + BD) - (AD + BC) = (A - B)(C - D)};
+\node[anchor=base,inner sep=0pt,text=ts192B40] at (320,34) {\normalfont\fontsize{24bp}{28.799999999999997bp}\selectfont What changes when the partners switch?};
+\path[draw=ts45596D,line width=0.7bp] (24,50) -- (616,50);
+\node[anchor=base,inner sep=0pt,text=ts45596D] at (607,321) {\normalfont\fontsize{14bp}{16.8bp}\selectfont (1)};
+\node[anchor=base,inner sep=0pt,text=ts45596D] at (320,356) {\normalfont\fontsize{11.407129455909942bp}{13.68855534709193bp}\selectfont Lines pair factors in left-to-right product order. The crossing is not a junction.};
+\node[anchor=base,inner sep=0pt,text=ts006B99] at (320,384) {\normalfont\fontsize{12bp}{14.399999999999999bp}\selectfont \sffamily Symbolic / difference = factored / 4 exact cancellations};
+\end{tikzpicture}
+\endgroup

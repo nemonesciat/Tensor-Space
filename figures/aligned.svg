@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 640 406" width="640pt" height="406pt">
+<title>What changes when the partners switch?</title><desc>Lines pair factors in left-to-right product order. The crossing is not a junction. Symbolic / difference = factored / 4 exact cancellations</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text text-anchor="middle" x="160" y="80" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">(a)  Aligned</text>
+<path d="M 78 125 L 242 125" fill="none" stroke="#006B99" stroke-width="3"/>
+<path d="M 78 203 L 242 203" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+<path d="M 78 203 L 242 203" fill="none" stroke="#AB4500" stroke-width="3"/>
+<path d="M 57 104 L 99 104 L 99 146 L 57 146 Z" fill="#FFFFFF" stroke="#006B99" stroke-width="1.4"/>
+<text text-anchor="middle" x="78" y="133" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">A</text>
+<path d="M 57 182 L 99 182 L 99 224 L 57 224 Z" fill="#FFFFFF" stroke="#AB4500" stroke-width="1.4"/>
+<text text-anchor="middle" x="78" y="211" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">B</text>
+<path d="M 221 104 L 263 104 L 263 146 L 221 146 Z" fill="#FFFFFF" stroke="#006B99" stroke-width="1.4"/>
+<text text-anchor="middle" x="242" y="133" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">C</text>
+<path d="M 221 182 L 263 182 L 263 224 L 221 224 Z" fill="#FFFFFF" stroke="#AB4500" stroke-width="1.4"/>
+<text text-anchor="middle" x="242" y="211" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">D</text>
+<text text-anchor="middle" x="160" y="260" font-size="22" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">AC + BD</text>
+<text text-anchor="middle" x="480" y="80" font-size="16" font-family="Arial, sans-serif" font-style="normal" fill="#192B40">(b)  Crossed</text>
+<path d="M 398 125 L 562 203" fill="none" stroke="#006B99" stroke-width="3"/>
+<path d="M 398 203 L 562 125" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+<path d="M 398 203 L 562 125" fill="none" stroke="#AB4500" stroke-width="3"/>
+<path d="M 377 104 L 419 104 L 419 146 L 377 146 Z" fill="#FFFFFF" stroke="#006B99" stroke-width="1.4"/>
+<text text-anchor="middle" x="398" y="133" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">A</text>
+<path d="M 377 182 L 419 182 L 419 224 L 377 224 Z" fill="#FFFFFF" stroke="#AB4500" stroke-width="1.4"/>
+<text text-anchor="middle" x="398" y="211" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">B</text>
+<path d="M 541 104 L 583 104 L 583 146 L 541 146 Z" fill="#FFFFFF" stroke="#AB4500" stroke-width="1.4"/>
+<text text-anchor="middle" x="562" y="133" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">C</text>
+<path d="M 541 182 L 583 182 L 583 224 L 541 224 Z" fill="#FFFFFF" stroke="#006B99" stroke-width="1.4"/>
+<text text-anchor="middle" x="562" y="211" font-size="24" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">D</text>
+<text text-anchor="middle" x="480" y="260" font-size="22" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">AD + BC</text>
+<path d="M 320 70 L 320 266" fill="none" stroke="#45596D" stroke-width="0.6"/>
+<path d="M 32 283 L 608 283" fill="none" stroke="#45596D" stroke-width="0.6"/>
+<text text-anchor="middle" x="320" y="321" font-size="22" font-family="Times New Roman, serif" font-style="italic" fill="#192B40">(AC + BD) - (AD + BC) = (A - B)(C - D)</text>
+<text text-anchor="middle" x="320" y="34" font-size="24" font-family="Times New Roman, serif" font-style="normal" fill="#192B40">What changes when the partners switch?</text>
+<path d="M 24 50 L 616 50" fill="none" stroke="#45596D" stroke-width="0.7"/>
+<text text-anchor="middle" x="607" y="321" font-size="14" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">(1)</text>
+<text text-anchor="middle" x="320" y="356" font-size="11.407129455909942" font-family="Times New Roman, serif" font-style="normal" fill="#45596D">Lines pair factors in left-to-right product order. The crossing is not a junction.</text>
+<text text-anchor="middle" x="320" y="384" font-size="12" font-family="Arial, sans-serif" font-style="normal" fill="#006B99">Symbolic / difference = factored / 4 exact cancellations</text>
+</svg>

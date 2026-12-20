@@ -1,0 +1,76 @@
+{
+  "format": "tensor-space.figure/1",
+  "mode": "pairing",
+  "selected": "difference",
+  "title": "What changes when the partners switch?",
+  "caption": "Lines pair factors in left-to-right product order. The crossing is not a junction.",
+  "evidence": "Symbolic / difference = factored / 4 exact cancellations",
+  "width": 640,
+  "height": 406,
+  "options": {
+    "style": "color",
+    "number": 1,
+    "view": "auto",
+    "link": ""
+  },
+  "input": {
+    "format": "tensor-space.proof/1",
+    "scene": {
+      "format": "tensor-space.schematic/1",
+      "source": "A = shear(t)\nB = rotate(1)\nC = matrix(1,0,0,0,2,0,0,0,1)\nD = matrix(0,1,0,1,0,0,0,0,1)\nAC = compose(A,C)\nBD = compose(B,D)\nAD = compose(A,D)\nBC = compose(B,C)\naligned = plus(AC,BD)\ncrossed = plus(AD,BC)\ndifference = minus(aligned,crossed)\nfirst = minus(A,B)\nsecond = minus(C,D)\nfactored = compose(first,second)",
+      "t": 0.5,
+      "layout": {}
+    },
+    "path": [],
+    "left": "difference",
+    "right": "factored",
+    "history": {
+      "routes": [
+        {
+          "name": "Aligned terms first",
+          "moves": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "name": "Crossed terms first",
+          "moves": [
+            [
+              3,
+              6
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        }
+      ],
+      "active": 0,
+      "step": 0
+    }
+  }
+}

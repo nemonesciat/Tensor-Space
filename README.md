@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Publication Studio](PUBLICATION.md) · Export diagrams and checked examples from Workbench → Figure or the command line.
+
 An offline workbench for exploring tensor geometry, arithmetic and visual proofs. Download [Tensor Space.html](<Tensor Space.html>) and open the saved file in a modern browser. The 3D editor and network need WebGL 2. No installation or server is required.
 
 **Windows, command line and catalogs** · [Run outside the browser and share a collection](CATALOG.md). The Windows build embeds the offline workbench. Node 24 can evaluate projects and check proofs without a rendering engine.
@@ -76,6 +78,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.17 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.18 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

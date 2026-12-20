@@ -1,0 +1,75 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 640 406] /Resources << /Font << /sans 4 0 R /italic 5 0 R /roman 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>
+endobj
+7 0 obj
+<< /Length 2777 >>
+stream
+1 0 0 1 0 406 cm
+1 g 0 0 640 -406 re f
+BT 0.0980 0.1686 0.2510 rg /sans 16 Tf 116.76 -80 Td (\(a\)  Aligned) Tj ET
+0.0000 0.4196 0.6000 RG 3 w 78 -125 m 242 -125 l S
+1.0000 1.0000 1.0000 RG 10 w 78 -203 m 242 -203 l S
+0.6706 0.2706 0.0000 RG 3 w 78 -203 m 242 -203 l S
+0.0000 0.4196 0.6000 RG 1.4 w 1.0000 1.0000 1.0000 rg 57 -104 m 99 -104 l 99 -146 l 57 -146 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 69.996 -133 Td (A) Tj ET
+0.6706 0.2706 0.0000 RG 1.4 w 1.0000 1.0000 1.0000 rg 57 -182 m 99 -182 l 99 -224 l 57 -224 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 69.996 -211 Td (B) Tj ET
+0.0000 0.4196 0.6000 RG 1.4 w 1.0000 1.0000 1.0000 rg 221 -104 m 263 -104 l 263 -146 l 221 -146 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 233.996 -133 Td (C) Tj ET
+0.6706 0.2706 0.0000 RG 1.4 w 1.0000 1.0000 1.0000 rg 221 -182 m 263 -182 l 263 -224 l 221 -224 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 233.996 -211 Td (D) Tj ET
+BT 0.0980 0.1686 0.2510 rg /italic 22 Tf 119.85000000000001 -260 Td (AC + BD) Tj ET
+BT 0.0980 0.1686 0.2510 rg /sans 16 Tf 432.216 -80 Td (\(b\)  Crossed) Tj ET
+0.0000 0.4196 0.6000 RG 3 w 398 -125 m 562 -203 l S
+1.0000 1.0000 1.0000 RG 10 w 398 -203 m 562 -125 l S
+0.6706 0.2706 0.0000 RG 3 w 398 -203 m 562 -125 l S
+0.0000 0.4196 0.6000 RG 1.4 w 1.0000 1.0000 1.0000 rg 377 -104 m 419 -104 l 419 -146 l 377 -146 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 389.996 -133 Td (A) Tj ET
+0.6706 0.2706 0.0000 RG 1.4 w 1.0000 1.0000 1.0000 rg 377 -182 m 419 -182 l 419 -224 l 377 -224 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 389.996 -211 Td (B) Tj ET
+0.6706 0.2706 0.0000 RG 1.4 w 1.0000 1.0000 1.0000 rg 541 -104 m 583 -104 l 583 -146 l 541 -146 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 553.996 -133 Td (C) Tj ET
+0.0000 0.4196 0.6000 RG 1.4 w 1.0000 1.0000 1.0000 rg 541 -182 m 583 -182 l 583 -224 l 541 -224 l  h B
+BT 0.0980 0.1686 0.2510 rg /italic 24 Tf 553.996 -211 Td (D) Tj ET
+BT 0.0980 0.1686 0.2510 rg /italic 22 Tf 439.85 -260 Td (AD + BC) Tj ET
+0.2706 0.3490 0.4275 RG 0.6 w 320 -70 m 320 -266 l S
+0.2706 0.3490 0.4275 RG 0.6 w 32 -283 m 608 -283 l S
+BT 0.0980 0.1686 0.2510 rg /italic 22 Tf 124.72800000000007 -321 Td (\(AC + BD\) - \(AD + BC\) = \(A - B\)\(C - D\)) Tj ET
+BT 0.0980 0.1686 0.2510 rg /roman 24 Tf 104.02400000000011 -34 Td (What changes when the partners switch?) Tj ET
+0.2706 0.3490 0.4275 RG 0.7 w 24 -50 m 616 -50 l S
+BT 0.2706 0.3490 0.4275 rg /roman 14 Tf 596.878 -321 Td (\(1\)) Tj ET
+BT 0.2706 0.3490 0.4275 rg /roman 11.407129455909942 Tf 121.57298311444669 -356 Td (Lines pair factors in left-to-right product order. The crossing is not a junction.) Tj ET
+BT 0.0000 0.4196 0.6000 rg /sans 12 Tf 161.79800000000006 -384 Td (Symbolic / difference = factored / 4 exact cancellations) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000270 00000 n 
+0000000340 00000 n 
+0000000413 00000 n 
+0000000485 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3313
+%%EOF

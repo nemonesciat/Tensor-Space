@@ -1,3 +1,4 @@
+import { exportFigure } from './tools/figure.mjs'
 import { readFileSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
 import { project, runProgram } from './src/schematic/schematic.ts'
@@ -7,6 +8,7 @@ import { readProof } from './src/proofs/timeline.ts'
 
 const [cmd, file, ...args] = process.argv.slice(2)
 const help = `Tensor Space · offline tools
+  figure INPUT.json [--out PREFIX] [--format svg|pdf|tex|json] [--node NAME] [--style mono|color]
   run PROJECT.json [t]   evaluate a schematic or proof
   check PROOF.json       check every recorded branch
   pack FILE...           write a portable catalog to stdout
@@ -20,7 +22,8 @@ function read(path) {
 const json = (path) => JSON.parse(read(path))
 const print = (data) => console.log(JSON.stringify(data, null, 2))
 try {
-  if (cmd === 'run') {
+  if (cmd === 'figure') exportFigure(json(file), args)
+  else if (cmd === 'run') {
     const data = json(file)
     const scene = data.format === 'tensor-space.proof/1' ? readProof(data).scene : project(data)
     const t = args.length ? Number(args[0]) : scene.t

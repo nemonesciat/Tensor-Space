@@ -1,6 +1,7 @@
 import type { NodeResult } from '../schematic/schematic.ts'
 export type Session = {
   open: (record: { format: string; source?: string }) => void
+  startPublication?: boolean
   notebook?: string
   node: NodeResult
   nodes: NodeResult[]

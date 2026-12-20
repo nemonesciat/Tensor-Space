@@ -1,3 +1,4 @@
+import { publication } from './publication.ts'
 import { lean } from './lean.ts'
 import { registry } from './registry.ts'
 import { fields } from './fields.ts'
@@ -7,6 +8,7 @@ import { sculpt } from './sculpt.ts'
 import { lemmas } from './lemmas.ts'
 import { debuggerView } from './debug.ts'
 const tools: Record<string, Tool> = {
+  Publish: publication,
   Lean: lean,
   Library: registry,
   Fields: fields,
@@ -26,7 +28,7 @@ export function workshops(session: Session) {
       button(name, () => {
         Array.from(tabs.children).forEach((b) => b.classList.toggle('on', b.textContent === name))
         const current = panes.get(name)
-        if (current && name !== 'Lean') {
+        if (current && name !== 'Lean' && name !== 'Publish') {
           body.replaceChildren(current)
           return
         }
@@ -47,6 +49,10 @@ export function workshops(session: Session) {
   dialog.replaceChildren(tabs, body)
   dialog.showModal()
   Array.from(tabs.querySelectorAll('button'))
-    .find((b) => b.textContent === (session.notebook ? 'Lemmas' : 'Library'))!
+    .find(
+      (b) =>
+        b.textContent ===
+        (session.startPublication ? 'Publish' : session.notebook ? 'Lemmas' : 'Library'),
+    )!
     .click()
 }
