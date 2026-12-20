@@ -727,3 +727,31 @@ add(
   'The tidal matrices add. The full separation factors here are 1+s², 1 and 1−s²/4. Evolving the parts separately gives different shapes.',
   { kind: 'tides' },
 )
+
+add(
+  'Workbench',
+  'sculptMetric',
+  'Metric sculptor · a focusing hill',
+  'Can a local metric change bring neighboring geodesics together?',
+  'Drag pin 1 upward. Choose First focus and compare the cloud before and after.',
+  'The sign of J changes when initially parallel infinitesimal separations cross. The colored surface shows K, while height represents log length scale.',
+  { kind: 'relief', preset: 0 },
+)
+add(
+  'Workbench',
+  'sculptWell',
+  'Metric sculptor · a spreading well',
+  'What changes when a hill becomes a well?',
+  'Press End. Raise the height from negative to positive. Compare the outgoing heading and signed separation.',
+  'The geodesic responds to the gradient. Deviation depends on curvature along the entire path.',
+  { kind: 'relief', preset: 1 },
+)
+add(
+  'Workbench',
+  'sculptPair',
+  'Metric sculptor · competing pins',
+  'Can a second pin undo the first?',
+  'Move pin 2 across the gold path. Compare the heading and volume at End. Open the metric in the Manifold Laboratory.',
+  'A straight exit direction need not restore the initial separation. Each contribution changes the path sampled by the next.',
+  { kind: 'relief', preset: 2 },
+)

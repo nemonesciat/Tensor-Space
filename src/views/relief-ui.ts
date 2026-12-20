@@ -1,0 +1,312 @@
+import { lab, fmt, type Insert } from './lab-kit.ts'
+import { scene, terrain, paths, type Scene } from './relief-plot.ts'
+import { travel, type Pin } from '../tensorscript/fields/relief.ts'
+import { drawSphere } from './sphere-draw.ts'
+
+export function reliefUI(insert: Insert) {
+  const { q, open, play, stop, panel } = lab(
+    'reliefLab',
+    'Metric sculptor · geodesic bundles',
+    `
+ <div class="controls"><select aria-label="Metric scene" data-preset><option>Focusing hill</option><option>Spreading well</option><option>Two pins</option><option>Flat plane</option></select>
+ <button data-move aria-pressed="false">Move pins</button><button data-remove>Remove</button><button data-undo>Undo</button><button data-top aria-pressed="false">Overhead</button><button data-clear>Flatten</button></div>
+ <small>Drag up or down to sculpt. Shift-drag a numbered pin to move it. Add up to three pins. The dashed line is the flat central path.</small>
+ <div class="reliefColumns"><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
+ <div class="controls"><button data-play class="prep">Play</button><input class="grow" aria-label="Proper time" data-tick type="range" min="0" max="192" value="132"><button data-focus-time>First focus</button><button data-end>End</button></div>
+ <p>Height shows log length scale φ. <b style="color:#62efd7">Teal K &gt; 0</b> focuses nearby paths. <b style="color:#ffae61">Amber K &lt; 0</b> spreads them. The graph tracks signed separation J along the gold path.</p>
+ </div><div><strong>Free-fall cloud</strong><canvas data-cloud width="800" height="600" aria-label="Cloud in a parallel frame. Drag to orbit."></canvas>
+ <output data-reading></output><p data-note></p><button data-insert>Insert separation map</button></div></div>
+ <div class="controls"><select aria-label="Active pin" data-pin></select><button data-add>Add pin</button></div>
+ <div class="ranges"></div>
+ <div class="controls"><button class="prep" data-send>Open in Manifold Laboratory</button><button data-save>Save .tsr</button></div>
+ <details><summary>Live TensorScript · metric and curvature</summary><pre data-code style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+ <details><summary>What is being sculpted?</summary><p>Each pin contributes h exp(−r²/w²) to φ. The line element is exp(2φ)(dx² + dy²) + dz² − dt². This relief is a graph of φ, not an embedding of the metric. Rays start heading right with unit spatial speed and dt/ds = √2. Paths can leave this chart window.</p>
+ <p>The 256 cloud dots visualize infinitesimal separations with zero initial relative velocity. Only the transverse direction evolves, by J″ = −KJ. A negative J means passage through a focus. The eleven independent rays need not start with the same relative velocities as the cloud. Open the metric to compare the full four-dimensional calculation.</p></details>`,
+    1120,
+  )
+  const chart = q<HTMLCanvasElement>('[data-chart]'),
+    cloud = q<HTMLCanvasElement>('[data-cloud]'),
+    c = chart.getContext('2d')!
+  const layer = document.createElement('canvas')
+  layer.width = chart.width
+  layer.height = chart.height
+  const background = layer.getContext('2d')!
+  background.scale(2, 2)
+  const pin = q<HTMLSelectElement>('[data-pin]'),
+    preset = q<HTMLSelectElement>('[data-preset]'),
+    tick = q<HTMLInputElement>('[data-tick]')
+  const initial = { x: 0, y: 0.45, height: 0.32, width: 1.1 }
+  let pins: Pin[] = [],
+    active = 0,
+    raised = true,
+    move = false,
+    yaw = 0.55,
+    pitch = 0.26,
+    m: Scene,
+    scale = 1,
+    playing = false
+  const history: Pin[][] = []
+  const remember = () => {
+    history.push(structuredClone(pins))
+    if (history.length > 50) history.shift()
+  }
+  const keys = ['height', 'width', 'x', 'y'] as const
+  const sliders = keys.map((key, i) => {
+    const label = document.createElement('label'),
+      s = document.createElement('input'),
+      out = document.createElement('span')
+    s.type = 'range'
+    s.min = ['-.4', '.55', '-3.5', '-2.5'][i]
+    s.max = ['.4', '1.6', '3.5', '2.5'][i]
+    s.step = '.01'
+    label.append(['Height', 'Width', 'x', 'y'][i], s, out)
+    q('.ranges').append(label)
+    let pending = false
+    s.oninput = () => {
+      if (!pending) remember()
+      pending = true
+      pins[active][key] = +s.value
+      rebuild()
+    }
+    s.onchange = () => {
+      pending = false
+    }
+    return { key, s, out }
+  })
+  function paint() {
+    const i = +tick.value,
+      p = m.central[i]
+    c.drawImage(layer, 0, 0)
+    c.save()
+    c.scale(2, 2)
+    paths(c, m, i)
+    c.restore()
+    drawSphere(
+      cloud,
+      [
+        [1, 0, 0],
+        [0, p.j, 0],
+        [0, 0, 1],
+      ],
+      yaw,
+      pitch,
+      scale,
+      '#66ebd3',
+      true,
+    )
+    q('[data-reading]').textContent =
+      'τ ' +
+      fmt(p.s) +
+      '  ·  K ' +
+      fmt(p.curvature) +
+      '  ·  J ' +
+      fmt(p.j) +
+      '  ·  volume × ' +
+      fmt(Math.abs(p.j))
+    q('[data-note]').textContent =
+      'Heading ' +
+      fmt((180 * p.angle) / Math.PI) +
+      '° · ' +
+      (m.focus.length
+        ? 'First focus near τ ' + fmt((m.focus[0] * travel) / 192)
+        : 'No focus in this interval')
+  }
+  function pause() {
+    stop()
+    playing = false
+    q('[data-play]').textContent = 'Play'
+  }
+  function rebuild() {
+    pause()
+    active = Math.max(0, Math.min(active, pins.length - 1))
+    pin.replaceChildren(...pins.map((_, i) => new Option('Pin ' + (i + 1), String(i))))
+    pin.selectedIndex = active
+    q('[data-add]').disabled = pins.length === 3
+    q('[data-undo]').disabled = !history.length
+    q('[data-remove]').disabled = pin.disabled = !pins.length
+    for (const { key, s, out } of sliders) {
+      s.disabled = !pins.length
+      out.textContent = pins.length ? (s.value = String(pins[active][key])) : '—'
+    }
+    m = scene(pins, raised)
+    scale = 110 / Math.max(1, ...m.central.map((p) => Math.abs(p.j)))
+    q('[data-focus-time]').disabled = !m.focus.length
+    q('[data-code]').textContent = m.field.source
+    q('[role=status]').textContent = ''
+    terrain(background, m, active)
+    paint()
+  }
+  function load(i: number) {
+    preset.selectedIndex = i
+    active = 0
+    pins =
+      i === 3
+        ? []
+        : i === 2
+          ? [
+              { ...initial, x: -1.1 },
+              { ...initial, x: 1.15, y: -0.6, height: -0.26 },
+            ]
+          : [{ ...initial, height: i ? -0.32 : 0.32 }]
+    tick.value = '132'
+    rebuild()
+  }
+  preset.onchange = () => {
+    remember()
+    load(preset.selectedIndex)
+  }
+  pin.onchange = () => {
+    active = pin.selectedIndex
+    rebuild()
+  }
+  q('[data-add]').onclick = () => {
+    remember()
+    active = pins.length
+    pins.push({ ...initial, x: [0, -1.6, 1.6][active] })
+    rebuild()
+  }
+  q('[data-remove]').onclick = () => {
+    remember()
+    pins.splice(active, 1)
+    rebuild()
+  }
+  q('[data-clear]').onclick = () => {
+    remember()
+    load(3)
+  }
+  q('[data-undo]').onclick = () => {
+    if (history.length) {
+      pins = history.pop()!
+      rebuild()
+    }
+  }
+  q('[data-top]').onclick = () => {
+    raised = !raised
+    q('[data-top]').setAttribute('aria-pressed', String(!raised))
+    rebuild()
+  }
+  q('[data-move]').onclick = () => {
+    move = !move
+    q('[data-move]').setAttribute('aria-pressed', String(move))
+  }
+  const xy = (e: PointerEvent) => {
+    const r = chart.getBoundingClientRect()
+    return [((e.clientX - r.left) * 800) / r.width, ((e.clientY - r.top) * 557) / r.height]
+  }
+  let x = 0,
+    y = 0,
+    start: Pin,
+    moving = false
+  const limit = (n: number, max: number) => Math.round(100 * Math.max(-max, Math.min(max, n))) / 100
+  chart.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return
+    ;[x, y] = xy(e)
+    if (y > 463) {
+      pause()
+      tick.value = String(((x - 40) * 192) / 720)
+      paint()
+      return
+    }
+    const hit = m.centers.findIndex(([a, b]) => Math.hypot(x - a, y - b) < 22)
+    if (hit < 0 && pins.length === 3) {
+      q('[role=status]').textContent = 'Three pins in use. Move or remove one.'
+      return
+    }
+    remember()
+    if (hit < 0) {
+      active = pins.length
+      pins.push({
+        ...initial,
+        x: limit((x - 400) / 93, 3.5),
+        y: limit((230 - y) / (raised ? 57 : 78), 2.5),
+        height: 0,
+      })
+    } else active = hit
+    start = { ...pins[active] }
+    moving = e.shiftKey || move
+    chart.setPointerCapture(e.pointerId)
+    rebuild()
+  }
+  chart.onpointermove = (e) => {
+    if (!chart.hasPointerCapture(e.pointerId) || !pins[active]) return
+    const [a, b] = xy(e),
+      p = pins[active]
+    if (moving) {
+      p.x = limit(start.x + (a - x) / 93, 3.5)
+      p.y = limit(start.y + (y - b) / (raised ? 57 : 78), 2.5)
+    } else p.height = limit(start.height + (y - b) / 200, 0.4)
+    rebuild()
+  }
+  cloud.onpointerdown = (e) => {
+    cloud.setPointerCapture(e.pointerId)
+    x = e.clientX
+    y = e.clientY
+  }
+  cloud.onpointermove = (e) => {
+    if (cloud.hasPointerCapture(e.pointerId)) {
+      yaw += (e.clientX - x) / 100
+      pitch += (e.clientY - y) / 100
+      x = e.clientX
+      y = e.clientY
+      paint()
+    }
+  }
+  tick.oninput = () => {
+    pause()
+    paint()
+  }
+  q('[data-end]').onclick = () => {
+    pause()
+    tick.value = '192'
+    paint()
+  }
+  q('[data-focus-time]').onclick = () => {
+    pause()
+    tick.value = String(Math.round(m.focus[0]))
+    paint()
+  }
+  q('[data-play]').onclick = () => {
+    if (playing) return pause()
+    let i = +tick.value === 192 ? 0 : +tick.value
+    playing = true
+    q('[data-play]').textContent = 'Pause'
+    play((dt) => {
+      i += dt / 38
+      tick.value = String(Math.floor(i))
+      paint()
+      if (i >= 192) pause()
+      return playing
+    })
+  }
+  q('[data-insert]').onclick = () => {
+    pause()
+    q('[role=status]').textContent = insert(
+      'Cloud = matrix(1,0,0,0,' + Number(m.central[+tick.value].j.toFixed(12)) + ',0,0,0,1)',
+    )
+  }
+  q('[data-send]').onclick = () => {
+    pause()
+    document
+      .getElementById('bench')!
+      .dispatchEvent(new CustomEvent('sculpted-field', { detail: m.field }))
+  }
+  q('[data-save]').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([m.field.source], { type: 'text/plain' }))
+    a.download = 'sculpted-metric.tsr'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+  }
+  document.getElementById('bench')!.addEventListener('metric-sculpt', (event) => {
+    const i = (event as CustomEvent<number>).detail
+    if (i >= 0) {
+      if (m) remember()
+      load(i)
+    } else if (!m) load(0)
+    open()
+  })
+  new MutationObserver(() => {
+    if (panel.hidden) pause()
+    else if (!m) load(0)
+  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+}

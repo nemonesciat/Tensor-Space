@@ -19,6 +19,7 @@ const files = [
   'fields/jets.ts',
   'fields/manifold.ts',
   'fields/tides.ts',
+  'fields/relief.ts',
   'fields/charts.ts',
   'fields/polynomial.ts',
   'language/products.ts',

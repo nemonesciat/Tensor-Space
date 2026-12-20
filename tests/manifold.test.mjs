@@ -142,3 +142,37 @@ test('built lab has separate plot limits and editor controls', () => {
   ])
     assert.ok(html.includes(label))
 })
+import { scene, terrain, paths } from '../src/views/relief-plot.ts'
+test('sculptor previews a focus, a spreading well and an undeformed reference', () => {
+  const pin = { x: 0, y: 0.45, height: 0.32, width: 1.1 }
+  const hill = scene([pin], true),
+    well = scene([{ ...pin, height: -0.32 }], true),
+    flat = scene([], false)
+  assert.equal(hill.focus.length, 1)
+  assert.equal(well.focus.length, 0)
+  assert.ok(well.central.at(-1).j > 2)
+  assert.ok(hill.central.at(-1).j < 0)
+  for (const ray of flat.rays)
+    for (const p of ray) {
+      assert.equal(p.y, ray[0].y)
+      assert.equal(p.j, 1)
+    }
+  for (const m of [flat, hill, well]) {
+    terrain(ctx, m, 0)
+    for (const t of [0, 132, 192]) paths(ctx, m, t)
+  }
+  assert.equal(lessons.filter((l) => l.kind === 'relief').length, 3)
+})
+test('sculpted field opens with the same launch and agrees with the cloud solver', () => {
+  const a = scene([{ x: 0, y: 0.45, height: 0.32, width: 1.1 }], true)
+  const field = geometry(a.field.source).nodes[0].field
+  const frames = tidalHistory(field, a.field.velocity, 6.4, 96)
+  for (const [i, f] of frames.entries()) {
+    const p = a.central[2 * i]
+    assert.ok(Math.abs(f.maps[0][1][1] - p.j) < 1e-5)
+    assert.ok(Math.hypot(f.point[0] - p.x, f.point[1] - p.y) < 1e-5)
+  }
+  const html = readFileSync('Tensor Space.html', 'utf8')
+  for (const label of ['reliefLab', 'First focus', 'reliefColumns', 'Open in Manifold Laboratory'])
+    assert.ok(html.includes(label))
+})

@@ -1,3 +1,4 @@
+import { travel, type relief } from '../tensorscript/fields/relief.ts'
 import { tidalView } from './tides-ui.ts'
 import { geometry, type Result } from '../tensorscript/fields/geometry.ts'
 import { slotName } from '../tensorscript/fields/slots.ts'
@@ -28,7 +29,7 @@ const titles: Record<keyof typeof geometryExamples, string> = {
 const html = `<div class="controls"><select aria-label="Geometry examples" data-ex></select>
 <button class="prep">Run · Ctrl Enter</button><button data-open>Open .tsr</button><input hidden type="file" accept=".tsr,.txt">
 <button data-focus aria-pressed="false">Plot only</button><button data-editor aria-pressed="false">Editor only</button>
-<label class="geoSplit">Plot limit <select data-cap><option value="380px">380 px</option><option value="520px" selected>520 px</option><option value="800px">800 px</option><option value="100%">Fit width</option></select></label><button data-save>Save source</button><button data-report>Export sample</button></div>
+<label class="geoSplit">Plot limit <select data-cap><option value="380px">380 px</option><option value="520px" selected>520 px</option><option value="800px">800 px</option><option value="100%">Fit width</option></select></label><button data-sculpt>Metric sculptor</button><button data-save>Save source</button><button data-report>Export sample</button></div>
 <div class="geoCols"><div>
 <textarea rows="12" aria-label="TensorScript geometry source" spellcheck="false"></textarea>
 <div class="score"></div><div class="controls" data-nodes></div>
@@ -86,6 +87,7 @@ export function manifoldUI(insert: Insert) {
     selected = '',
     running = false,
     source = ''
+  const launches = new Map<string, string>()
   const drafts = new Map<string, string>()
   for (const [key, title] of Object.entries(titles)) ex.add(new Option(title, key))
   ex.add(new Option('Weyl · radial free fall', 'fall'))
@@ -265,9 +267,13 @@ export function manifoldUI(insert: Insert) {
       : Array.from({ length: n }, (_, i) => (i === 1 ? 0.85 : 0)).join(',')
     w.value = Array.from({ length: n }, (_, i) => Number(i === 0)).join(',')
     mode.options[2].disabled = n !== 4
-    const cloud = n === 4 && ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)
+    const cloud =
+      n === 4 &&
+      (launches.has(ex.value) || ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value))
     mode.selectedIndex = cloud ? 2 : 0
-    if (cloud) v.value = ex.value === 'fall' ? '0,0,0,' + Math.sqrt(1.5) : '0,0,0,1'
+    if (cloud)
+      v.value =
+        launches.get(ex.value) ?? (ex.value === 'fall' ? '0,0,0,' + Math.sqrt(1.5) : '0,0,0,1')
     lastMode = -1
     modeChange()
   }
@@ -282,17 +288,20 @@ export function manifoldUI(insert: Insert) {
     v.disabled = mode.selectedIndex === 1
     q('[data-dur]').textContent = mode.selectedIndex === 1 ? 'Radius' : 'Interval'
     duration.value =
-      mode.selectedIndex !== 1 && ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)
-        ? ex.value === 'fall'
-          ? '11'
-          : '1'
-        : mode.selectedIndex === 1
-          ? '0.2'
-          : view.value === 'orbit'
-            ? '60'
-            : view.value === 'sphere'
-              ? '7.5'
-              : '2'
+      mode.selectedIndex !== 1 && launches.has(ex.value)
+        ? String(travel)
+        : mode.selectedIndex !== 1 &&
+            ['fall', 'metric-mixed', 'metric-isotropic'].includes(ex.value)
+          ? ex.value === 'fall'
+            ? '11'
+            : '1'
+          : mode.selectedIndex === 1
+            ? '0.2'
+            : view.value === 'orbit'
+              ? '60'
+              : view.value === 'sphere'
+                ? '7.5'
+                : '2'
     trace()
   }
   function run() {
@@ -550,6 +559,19 @@ export function manifoldUI(insert: Insert) {
   document.getElementById('bench')!.addEventListener('tidal-lesson', (event) => {
     editorOnly(false)
     load((event as CustomEvent<string>).detail)
+    open()
+  })
+  q('[data-sculpt]').onclick = () =>
+    document
+      .getElementById('bench')!
+      .dispatchEvent(new CustomEvent('metric-sculpt', { detail: -1 }))
+  document.getElementById('bench')!.addEventListener('sculpted-field', (event) => {
+    const { source, velocity } = (event as CustomEvent<ReturnType<typeof relief>>).detail
+    const id = 'relief-' + (launches.size + 1)
+    launches.set(id, velocity.join(','))
+    ex.add(new Option('Sculpted metric ' + launches.size, id))
+    editorOnly(false)
+    load(id, source)
     open()
   })
   load('metric-round')

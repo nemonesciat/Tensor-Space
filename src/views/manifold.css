@@ -168,3 +168,41 @@
 #metricLab .kit > .controls .geoSplit {
   display: flex;
 }
+
+#reliefLab .kit {
+  container-type: inline-size;
+}
+#reliefLab .reliefColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+  gap: 16px;
+}
+#reliefLab .reliefColumns > div {
+  min-width: 0;
+}
+#reliefLab canvas {
+  position: static;
+  cursor: crosshair;
+  margin: 6px 0;
+}
+#reliefLab [data-cloud] {
+  cursor: grab;
+}
+#reliefLab output {
+  font:
+    14px/1.6 Consolas,
+    monospace;
+}
+#reliefLab button[aria-pressed='true'] {
+  color: #90fbe0;
+  background: #173c40;
+  border-color: #38a592;
+}
+@container (max-width:720px) {
+  #reliefLab .reliefColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #reliefLab [data-cloud] {
+    max-width: 320px;
+  }
+}
