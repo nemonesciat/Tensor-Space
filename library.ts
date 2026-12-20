@@ -1,9 +1,12 @@
 import { lessons, type Lesson } from './lessons.ts'
 const $ = (id: string) => document.getElementById(id)!
-const starters = ['walk', 'w', 'inside']
+const starters = ['order', 'walk', 'inside']
 function art(id: string) {
   let shapes = ''
-  if (id === 'walk') {
+  if (id === 'order') {
+    shapes =
+      '<path d="M38 19C64 19 48 36 73 36M38 54C64 54 48 36 73 36M97 36H127"/><rect x="13" y="9" width="25" height="20" rx="4"/><rect x="13" y="44" width="25" height="20" rx="4"/><rect x="73" y="25" width="24" height="22" rx="4" fill="#74edd133"/>'
+  } else if (id === 'walk') {
     shapes =
       '<circle cx="68" cy="36" r="32"/><ellipse cx="68" cy="36" rx="19" ry="32"/><ellipse cx="68" cy="36" rx="32" ry="13"/><path d="M68 4Q45 12 49 44Q66 55 87 44Q89 12 68 4" fill="#65efcc33" stroke-width="2.4"/>'
   } else if (id === 'five') {
@@ -102,7 +105,7 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
           (starter ? art(l.id) : '') +
           '<small>' +
           (starter
-            ? ['Walk · Geometry', 'Hands on · Three legs', 'Step inside · Model'][i]
+            ? ['Create · Workbench', 'Walk · Geometry', 'Step inside · Model'][i]
             : l.group) +
           '</small><b>' +
           l.name +
@@ -175,6 +178,7 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
   }
   $('leaveLibrary').onclick = () => dialog.close()
   for (const id of [
+    'benchTab',
     'modelTab',
     'network',
     'spaces',

@@ -686,7 +686,14 @@ test('named data columns supply variables and weighted functionals', () => {
 })
 test('standalone file contains all static workbench controls', () => {
   const html = fs.readFileSync('Tensor Space.html', 'utf8').split('<script>')[0]
-  for (const path of ['model-ui.ts', 'ambient-ui.ts', 'walk-ui.ts', 'library.ts', 'vertex.ts']) {
+  for (const path of [
+    'model-ui.ts',
+    'ambient-ui.ts',
+    'bench-ui.ts',
+    'walk-ui.ts',
+    'library.ts',
+    'vertex.ts',
+  ]) {
     const src = fs.readFileSync(path, 'utf8')
     for (const [, name] of src.matchAll(/(?:\$|input|f)\('([a-zA-Z][\w]+)'\)/g)) {
       if (name !== 'smith') assert.ok((html + src).includes('id="' + name + '"'), name)
@@ -965,4 +972,101 @@ test('both walk diagrams give finite SVG at every stop without a graphics contex
           assert.equal(svg.match(/<g transform/g).length, 2)
         }
       }
+})
+import { operations, programs, project, reconnect, runProgram } from './schematic.ts'
+const outputs = (s, t = 0.5) => Object.fromEntries(runProgram(s, t).map((n) => [n.name, n.value]))
+test('all schematic lessons execute across the slider and preserve their identities', () => {
+  assert.deepEqual(
+    Object.keys(programs).sort(),
+    lessons
+      .filter((l) => l.kind === 'bench')
+      .map((l) => l.id)
+      .sort(),
+  )
+  for (const t of [-2, -1.1, 0, 0.5, 1.6, 2]) {
+    const dual = outputs(programs.duality, t)
+    assert.ok(Math.abs(dual.error[0]) < 1e-12)
+    const p = outputs(programs.projector, t)
+    assert.deepEqual(p.once, p.twice)
+    const pulse = outputs(programs.pulse, t)
+    assert.ok(Math.abs(pulse.volume[0] - 1) < 1e-12)
+    const x = outputs(programs.contraction, t)
+    assert.deepEqual(x.out, [-1, 0, t])
+    assert.deepEqual(x.check, x.out)
+    const a = outputs(programs.order, t),
+      b = outputs(programs.order.replace('compose(R, S)', 'compose(S, R)'), t)
+    assert.ok(Math.abs(a.out[1] - b.out[1] - t) < 1e-12)
+  }
+})
+test('each basis pair reads the correct entry of the three-index alternating tensor', () => {
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++) {
+      const v = (k) => [0, 1, 2].map((r) => Number(r === k)).join(',')
+      const x = outputs(
+        programs.contraction
+          .replace('t,0,1', v(i))
+          .replace('b = vector(0,1,0)', 'b = vector(' + v(j) + ')'),
+      )
+      const expected = [0, 0, 0]
+      if (i !== j) expected[3 - i - j] = (i + 1) % 3 === j ? 1 : -1
+      assert.deepEqual(x.out, expected)
+      assert.deepEqual(x.check, expected)
+    }
+})
+test('typed rewiring updates the program, follows forward references, rejects cycles', () => {
+  const source =
+    'result = apply(A, x) # follow A\nx = vector(1,2,3)\ny = vector(3,2,1)\nA = stretch(1,2,3)'
+  const changed = reconnect(source, 0, 'result', 1, 'y')
+  assert.match(changed, /apply\(A, y\) # follow A/)
+  assert.deepEqual(outputs(changed).result, [3, 4, 3])
+  assert.throws(() => reconnect(source, 0, 'result', 1, 'A'), /Expected vector/)
+  assert.throws(() => reconnect(source, 0, 'result', 1, 'result'), /Cycle/)
+  assert.throws(() => reconnect(source, 0, 'result', 2, 'x'))
+  assert.deepEqual(outputs(source).result, [1, 4, 9])
+})
+test('function calls, nested scalar syntax and operator library', () => {
+  const v = outputs(
+    'g(u) = u^2+t\ne = 7\nr = g(max(1e-3,2))\nA = stretch(1,2,4)\nB = inverse(A)\nC = transpose(B)\nx = vector(r,0,0)\ny = scale(2,x)\nz = add(x,y)\na = norm(z)\nb = trace(C)\nc = scalar(a+b)',
+  )
+  assert.equal(operations.size, 22)
+  assert.deepEqual(v.c, [15.25])
+})
+test('reject malformed schematics, unsafe expressions, singular maps and invalid files', () => {
+  for (const s of [
+    '',
+    'x = 1\nx = 2',
+    'x = unknown',
+    'x = y\ny = x',
+    'pi = 3',
+    'x = sin(0); process.exit()',
+    'x = globalThis',
+    'x = 1/0',
+    'x = vector(1,2)',
+    'A = stretch(1,0,1)\nB = inverse(A)',
+    'A = vector(1,2,3)\ny = pair(A,A)',
+    'x = constructor(1)',
+    'x = sqrt(-1)',
+  ])
+    assert.throws(() => runProgram(s, 0))
+  const raw = {
+    format: 'tensor-space.schematic/1',
+    source: programs.contraction,
+    t: 1,
+    layout: { out: [31, 40] },
+    cached: [999],
+  }
+  const scene = project(JSON.parse(JSON.stringify(raw)))
+  assert.deepEqual(scene.layout.out, [31, 40])
+  assert.ok(!('cached' in scene))
+  assert.deepEqual(outputs(scene.source, scene.t).out, [-1, 0, 1])
+  for (const patch of [{ t: 3 }, { format: 'bad' }, { layout: { out: [1, '2'] } }, { source: 4 }])
+    assert.throws(() => project({ ...raw, ...patch }))
+})
+test('user functions are rewirable, with preview domains independent of call sites', () => {
+  const code = 'f(u) = 1/u\ng(u) = u^2\na = 2\nb = f(a)'
+  assert.deepEqual(outputs(code, 0).b, [0.5])
+  const next = reconnect(code, 0, 'b', 0, 'g')
+  assert.deepEqual(outputs(next, 0).b, [4])
+  assert.throws(() => reconnect(code, 0, 'b', 0, 'a'), /Expected function/)
+  assert.throws(() => runProgram(code.replace('f(a)', 'f(0)'), 0), /Undefined/)
 })

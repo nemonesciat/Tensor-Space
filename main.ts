@@ -1,3 +1,4 @@
+import { benchUI } from './bench-ui.ts'
 import { networkField } from './ambient.ts'
 import { modelUI } from './model-ui.ts'
 import { preset as curvePreset } from './curvature.ts'
@@ -1063,9 +1064,20 @@ const loadModel = modelUI(
   },
   !!renderer,
 )
+const loadBench = benchUI(
+  renderer
+    ? (matrix) => {
+        $('modelTab').click()
+        loadModel('computed', matrix)
+      }
+    : undefined,
+)
 lab.preset(1)
 library((l) => {
-  if (l.kind === 'model' || l.kind === 'walk') {
+  if (l.kind === 'bench') {
+    $('benchTab').click()
+    loadBench(l.id)
+  } else if (l.kind === 'model' || l.kind === 'walk') {
     $('modelTab').click()
     loadModel(l.id)
   } else if (l.t) {

@@ -527,3 +527,41 @@ add(
   'The three right angles on the sphere give an excess of 90°. Parallel transport around this loop turns the arrow by that amount. The plane has zero excess.',
   { kind: 'walk' },
 )
+for (const [id, name, question, action, why] of [
+  [
+    'order',
+    'Shear and rotate',
+    'Does the order of two maps matter?',
+    'Select M, swap the order and compare out. Move t through zero.',
+    'Both maps preserve volume. At t = 0 the shear is the identity and the two products agree.',
+  ],
+  [
+    'contraction',
+    'Contract a cross product',
+    'Can a three-index tensor become a map?',
+    'Select M and explore it in ambient space. Compare out with check.',
+    'Fixing a gives the map b ↦ a × b. Its image lies in the plane perpendicular to a.',
+  ],
+  [
+    'duality',
+    'Pull back a functional',
+    'Which way does a covector travel?',
+    'Change the vector and run. Compare left and right.',
+    'Evaluating α on Av agrees with evaluating the pulled-back functional on v.',
+  ],
+  [
+    'projector',
+    'Build a projection',
+    'Can two wires build a projector?',
+    'Compare once and twice. Change 0.5 to 1 in both entries of alpha.',
+    'The square of v ⊗ α is α(v) times the original operator.',
+  ],
+  [
+    'pulse',
+    'Volume wave',
+    'Can stretching preserve volume?',
+    'Move t and watch gain and volume. Edit wave and run.',
+    'The reciprocal scale cancels the first scale whenever gain is nonzero.',
+  ],
+])
+  add('Workbench', id, name, question, action, why, { kind: 'bench' })

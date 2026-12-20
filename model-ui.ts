@@ -516,10 +516,18 @@ export function modelUI(
           result.vertices.map((v) => [...v.p, ...v.q, v.w].join(',')).join('\n'),
       )
   }
-  return (id: string) => {
+  return (id: string, computed?: number[]) => {
     walk(id === 'walk', id === 'walk')
     if (id === 'walk') return
-    if (id === 'inside') {
+    if (computed) {
+      if (apply({ ...models.mobius, tensor: computed.map(String) }, undefined, true)) {
+        changeView(true)
+        input('amount3').value = '1'
+        volume?.(current)
+        $('home3').click()
+        $('modelTitle').textContent = 'Workbench map · snapshot'
+      }
+    } else if (id === 'inside') {
       changeView(true)
       if (inside) $('room3').click()
     } else {

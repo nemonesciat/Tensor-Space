@@ -1,0 +1,71 @@
+<div id="bench" hidden>
+  <div class="benchBar">
+    <strong>Schematic</strong>
+    <select id="benchExamples" aria-label="Load a schematic">
+      <option value="">Examples…</option>
+      <option value="order">Shear and rotate</option>
+      <option value="duality">Duality</option>
+      <option value="projector">Projection</option>
+      <option value="contraction">Cross product</option>
+      <option value="pulse">Volume wave</option>
+    </select>
+    <button id="addNode">＋ Add</button><button id="arrangeNodes">Arrange</button>
+    <button id="benchUndo">Undo</button><button id="benchRedo">Redo</button>
+    <span class="grow"></span><label for="benchT">t</label
+    ><input id="benchT" type="range" min="-2" max="2" step=".01" /><output
+      id="benchNumber"
+    ></output>
+    <button id="saveBench">Save project</button><button id="openBench">Open</button
+    ><input hidden type="file" accept=".json" id="benchFile" />
+  </div>
+  <div id="benchStatus" role="status"></div>
+  <div id="benchPanels">
+    <div id="benchGraph">
+      <div id="sheet">
+        <svg id="cables" aria-hidden="true"></svg>
+        <div id="benchCards"></div>
+      </div>
+    </div>
+    <div id="benchDock">
+      <div class="benchBar">
+        <strong>Source</strong><span class="grow"></span
+        ><button id="dockBench" title="Move inspector to the other side">⇄ Dock</button
+        ><button class="on" id="runBench">Run</button>
+      </div>
+      <textarea spellcheck="false" aria-label="Schematic source" id="benchSource"></textarea>
+      <div class="benchBar">
+        <small>Ctrl + Enter to run</small><span class="grow"></span
+        ><button id="discardBench">Revert draft</button>
+      </div>
+      <div id="nodeInfo"></div>
+      <button id="enterMap">Explore in ambient space →</button>
+      <details>
+        <summary>How to build a schematic</summary>
+        <p>
+          Drag a title to move a node. Click an output dot, then a numbered input to replace its
+          argument. Click the output again to cancel. Select a title to inspect or edit a node.
+          Shift+A opens the function library.
+        </p>
+        <p>
+          Use one definition per line. Scalar expressions accept t, pi, + − * / ^ and functions such
+          as sin, exp and sqrt. Define a function with wave(u) = sin(pi*u) and call it on its own
+          line with g = wave(t). Tensor arguments use object names. All coordinates are real and
+          three-dimensional.
+        </p>
+      </details>
+    </div>
+  </div>
+  <dialog id="benchAdd">
+    <div class="benchBar">
+      <strong>Add an operation</strong><span class="grow"></span
+      ><button id="closeAdd">Close</button>
+    </div>
+    <input
+      id="findOp"
+      type="search"
+      placeholder="Find a function or a type…"
+      aria-label="Search operations"
+    />
+    <div id="ops"></div>
+  </dialog>
+</div>

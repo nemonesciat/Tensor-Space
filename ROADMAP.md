@@ -9,10 +9,12 @@ Build the common mathematical data model in sequence. Develop independent views 
 | Stage | Shared work | Features to develop together | Demonstration |
 | --- | --- | --- | --- |
 | 0.6 · Intrinsic geometry, started | Versioned walk records and deterministic sampling at any distance | Parallel transport, traveler’s map, compass, timeline and curvature measurements | Reverse the spherical octant loop and compare it with a plane. Save at B and reproduce the same bearing on reload. |
-| 0.7 · Scene editor | Typed objects, stable identifiers, dependency graph, undo and migration from existing files | Node editor, scene hierarchy and synchronized inspectors | Connect a shear and a rotation. Swap their order, inspect both outputs and reject a mismatched port before evaluation. |
+| 0.7 · Scene editor, started | Typed objects, stable identifiers, dependency graph, undo and migration from existing files | Node editor, scene hierarchy and synchronized inspectors | Connect a shear and a rotation. Swap their order, inspect both outputs and reject a mismatched port before evaluation. |
 | 0.8 · Authoring | Expressions, parameter tracks and explicit constraints | Field brushes, reusable functions, timeline keyframes and measurement plots | Paint a local twist, replay it from its definition and identify a singular frame. |
 | 0.9 · Proofs and arithmetic | Immutable claims, hypotheses, branch history and witness records | Arithmetic microscope, prime-power refinement, proof branching and independent replay | Tie two inputs, locate a lost output, then exhibit a witness on the independent branch. Reject a tampered replay. |
 | 1.0 · Extensions and verification | Stable file formats, capability declarations and compatibility checks | Module kit, book editions, Lean correspondence and project exchange | Reopen an external lesson offline with version checks. Distinguish an absent dependency from a failed proof. |
+
+The [0.7 workbench](WORKBENCH.md) runs a typed diagram from named definitions. It supports scalar functions, real maps, covectors, bilinear tensors, a movable inspector, graph editing and project files. The first connection to the geometry editor copies a computed matrix into Ambient Space. Live cross-workspace dependencies, reusable subgraphs and migration of legacy projects remain open.
 
 ### Next integration test
 

@@ -4,10 +4,11 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 54 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 59 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
+| Can I program a tensor diagram? | Start with **Shear and rotate** in [Workbench](WORKBENCH.md). Select M and swap the order. |
 | Which outputs require unequal inputs? | Open **Squares and products**, scroll to the grid and choose **Find a difference**. Apply a witness and check the two slices. |
 | Can an arrow change direction without turning locally? | Choose **Walk a geodesic triangle**. Press Play, then switch from Sphere to Plane at the finish. |
 | What would a twist look like from inside? | Choose **Inside a tensor field**. Drag to look, move with W A S D, turn on **Original grid** and vary **Deformation**. Compare with **Outside**. |
@@ -30,6 +31,10 @@ To reopen a particular example, append `#ripple`, `#mobius`, `#w` or `#five` to 
 
 A network leg has dimension three. Three legs is a separate exact integer 2 × 2 × 2 experiment. Each flattening singles out one slot and groups the other two as columns. Its matrix rank need not equal tensor rank. A nonzero Smith factor with valuation e at p first appears modulo pᵉ⁺¹. A zero factor stays zero at every precision. Model uses floating-point samples. A plot can suggest a conjecture, while a proof needs a checkable argument.
 
+## Program a schematic
+
+Open **Workbench** or use the lesson links `#order`, `#pulse`, `#duality`, `#projector` and `#contraction`. Edit the source and run it, or connect an output dot to a numbered input. Save the project separately from the original network. [The language guide](WORKBENCH.md) lists all operations and explains how to carry a computed map into Ambient Space.
+
 ## Travel around a triangle
 
 Open **Examples → Walk a geodesic triangle** or append `#walk` to the local URL. The walk runs without WebGL. Pause at B and C, then look at **Traveler’s map**. This map preserves distances and directions from the traveler. It can distort distances between other points.
@@ -50,6 +55,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.6 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.7 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

@@ -1,0 +1,246 @@
+body.schematic main,
+body.schematic #fields,
+body.schematic #save,
+body.schematic #load,
+body.schematic #prime {
+  display: none !important;
+}
+body.schematic #tabs .on:not(#benchTab) {
+  background: none;
+  color: var(--dim);
+}
+#bench {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.benchBar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+}
+#bench button,
+#bench select {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+#bench strong {
+  font-size: 16px;
+}
+#benchStatus {
+  font-size: 13px;
+  color: #a5c1d8;
+  padding: 7px 14px;
+  background: #102134;
+}
+#benchStatus.problem {
+  background: #42262c;
+  color: #ffcfac;
+}
+#benchT {
+  accent-color: var(--mint);
+  width: 120px;
+}
+#benchNumber {
+  width: 46px;
+  font: 14px Consolas;
+}
+#benchPanels {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+#benchPanels.flipped {
+  flex-direction: row-reverse;
+}
+#benchGraph {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: radial-gradient(#263447 1px, transparent 1px) 0 0/18px 18px;
+}
+#sheet {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+#cables {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+}
+#benchDock {
+  width: clamp(310px, 27vw, 460px);
+  overflow: auto;
+  padding: 0 14px 22px;
+  background: #101b29;
+  border-inline: 1px solid #304054;
+}
+#benchDock .benchBar {
+  padding-inline: 0;
+}
+#benchSource {
+  width: 100%;
+  height: 205px;
+  resize: vertical;
+  background: #080f1a;
+  color: #c6e9ff;
+  line-height: 1.6;
+  font:
+    15px/1.55 Consolas,
+    monospace;
+  border: 1px solid #384e65;
+  border-radius: 9px;
+  padding: 10px;
+  white-space: pre;
+  overflow: auto;
+}
+#benchDock p,
+#benchDock summary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #bdd0e1;
+}
+#benchDock summary {
+  margin-top: 14px;
+  cursor: pointer;
+  color: var(--mint);
+}
+#nodeInfo {
+  border-top: 1px solid #2d4358;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+#nodeInfo pre {
+  font:
+    16px/1.6 Consolas,
+    monospace;
+  color: #e4f6ff;
+  white-space: pre-wrap;
+  background: #091423;
+  padding: 10px;
+  border-radius: 8px;
+}
+#nodeInfo label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+#nodeInfo button {
+  margin: 5px 5px 0 0;
+}
+#nodeInfo select {
+  max-width: 55%;
+}
+#bench .mathCard {
+  position: absolute;
+  width: 178px;
+  background: #111f30;
+  border: 1px solid #3a5066;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px #0004;
+  overflow: hidden;
+}
+#bench .mathCard.chosen {
+  border-color: var(--kind);
+  box-shadow: 0 0 0 2px #90b3dc33;
+  z-index: 1;
+}
+#bench .mathCard button,
+.nodeValue {
+  display: block;
+  border: 0;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  width: 100%;
+  padding: 0 10px;
+  height: 24px;
+  background: transparent;
+  border-radius: 0;
+  font:
+    13px Consolas,
+    monospace;
+}
+#bench .mathCard button:hover {
+  background: #2b4259;
+}
+#bench .mathCard .nodeHead {
+  height: 38px;
+  background: #1b3044;
+  color: var(--kind);
+  font-weight: bold;
+  cursor: move;
+  touch-action: none;
+  padding-right: 32px;
+}
+#bench .mathCard .sendPort {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 30px;
+  height: 38px;
+  color: var(--kind);
+  padding: 0;
+  text-align: center;
+  font-size: 17px;
+}
+#bench .mathCard .sendPort.armed {
+  color: #0d1721;
+  background: var(--kind);
+}
+.nodeValue {
+  color: #f1f5ff;
+  padding-top: 4px;
+}
+#benchAdd {
+  width: min(510px, 94vw);
+  max-height: 78dvh;
+  overflow: auto;
+}
+#findOp,
+#ops button {
+  width: 100%;
+  text-align: left;
+  margin: 4px 0;
+  white-space: normal;
+}
+#findOp {
+  padding: 9px;
+}
+@media (max-width: 800px) {
+  #benchPanels,
+  #benchPanels.flipped {
+    flex-direction: column;
+    overflow: auto;
+  }
+  #benchGraph {
+    flex: none;
+    height: 48dvh;
+  }
+  #benchDock {
+    width: 100%;
+    overflow: visible;
+  }
+}
+body.schematic #tabs #benchTab.on {
+  color: var(--mint);
+  background: #193538;
+}
+@media (max-width: 1500px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 65px;
+    padding: 7px 10px;
+  }
+}
