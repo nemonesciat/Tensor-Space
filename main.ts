@@ -1087,7 +1087,10 @@ const loadBench = benchUI(
 installToolboxes()
 lab.preset(1)
 library((l) => {
-  if (l.kind === 'bench') {
+  if (l.kind === 'manifold') {
+    $('benchTab').click()
+    $('showManifold').click()
+  } else if (l.kind === 'bench') {
     $('benchTab').click()
     loadBench(l.id)
   } else if (l.kind === 'model' || l.kind === 'walk') {

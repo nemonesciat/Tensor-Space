@@ -37,7 +37,7 @@ function download(name: string, content: string, type = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
 
-export function tsrUI(insert: Insert) {
+export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
   const { q } = lab(
     'tsrLab',
     'TensorScript',
@@ -170,6 +170,11 @@ export function tsrUI(insert: Insert) {
   function run() {
     clear('')
     try {
+      if (/^\s*frame\s+/m.test(source.value)) {
+        openGeometry(source.value)
+        score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
       if (isFieldSource(source.value)) {
         renderFields(q('.fieldView'), source, compileFields(source.value), score)
         for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true

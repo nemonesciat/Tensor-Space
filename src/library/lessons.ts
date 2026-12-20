@@ -633,6 +633,15 @@ add(
 
 add(
   'Workbench',
+  'manifold',
+  'Manifold laboratory',
+  'How does a metric determine curvature?',
+  'Play the sphere path. Choose S, then compare the hyperbolic half-plane and flat polar chart.',
+  'The unit sphere has scalar curvature 2. The hyperbolic plane has −2. Polar coordinates have nonzero connection coefficients even on a flat plane.',
+  { kind: 'manifold' },
+)
+add(
+  'Workbench',
   'typed',
   'Metric duals · typed sheets',
   'What changes when we raise a slot?',

@@ -69,7 +69,7 @@ export function lab(id: string, title: string, html: string, width = 710) {
       q('[role=status]').textContent = insert(source())
     }
   }
-  return { root, panel, q, sliders, play, stop, snapshot }
+  return { root, panel, q, sliders, play, stop, snapshot, open: () => trigger.click() }
 }
 export function plot(canvas: HTMLCanvasElement, h: number) {
   canvas.width = 1280

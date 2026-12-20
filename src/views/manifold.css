@@ -1,0 +1,95 @@
+#metricLab .geoCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+}
+#metricLab .geoCols > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#metricLab .geoCols [hidden] {
+  display: none;
+}
+#metricLab .geoCols textarea {
+  width: 100%;
+  min-height: 210px;
+  border: 1px solid #334b65;
+  border-radius: 8px;
+}
+#metricLab [data-nodes] button.upstream {
+  border-color: #ffbd72;
+}
+#metricLab [data-nodes] button.on {
+  color: #041c25;
+  background: #75e3d3;
+}
+#metricLab [data-grid] {
+  display: grid;
+  max-height: 210px;
+  overflow: auto;
+  gap: 3px;
+  margin: 10px 0;
+}
+#metricLab [data-inspect] {
+  min-width: 0;
+}
+#metricLab [data-grid] button {
+  min-width: 0;
+  font:
+    13px Consolas,
+    monospace;
+  padding: 7px 2px;
+  overflow: hidden;
+}
+#metricLab [data-grid] button:hover,
+#metricLab [data-grid] button:focus {
+  border-color: #ffc86f;
+}
+#metricLab [data-inspect] {
+  border: 1px solid #304860;
+  border-radius: 9px;
+  padding: 10px;
+  background: #0b1623;
+  overflow-wrap: anywhere;
+}
+#metricLab output {
+  display: block;
+  margin-bottom: 9px;
+  font: 14px Consolas;
+}
+#metricLab .legend {
+  color: #70ffe0;
+  font-size: 13px;
+}
+#metricLab .legend span {
+  color: #61e3ff;
+}
+#metricLab .legend b,
+#metricLab [data-warning] {
+  color: #ffbe68;
+}
+#metricLab .geoParams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 7px;
+}
+#metricLab .geoParams input {
+  min-width: 0;
+  width: 100%;
+  padding: 7px;
+  border-radius: 5px;
+}
+#metricLab summary {
+  color: #8addda;
+  cursor: pointer;
+}
+#metricLab .kit {
+  container-type: inline-size;
+}
+@container (max-width: 795px) {
+  #metricLab .geoCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
