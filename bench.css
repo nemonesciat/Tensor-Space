@@ -244,3 +244,111 @@ body.schematic #tabs #benchTab.on {
     padding: 7px 10px;
   }
 }
+#groupBar {
+  background: #101f30;
+  padding-block: 6px;
+}
+#scopeName {
+  font: 14px Consolas;
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+#bench .mathCard.marked {
+  outline: 2px dashed #ffc482;
+  outline-offset: 3px;
+}
+#bench .mathCard.compound .nodeHead {
+  background: #283451;
+}
+#bench dialog {
+  width: min(620px, 94vw);
+  max-height: 86dvh;
+  overflow: auto;
+  line-height: 1.5;
+}
+#bench #expandDialog {
+  width: min(790px, 95vw);
+}
+#groupList label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0;
+  text-transform: none;
+  color: #d5e3fa;
+  letter-spacing: normal;
+  font: 14px Consolas;
+  overflow-wrap: anywhere;
+}
+#groupList,
+#definitions {
+  margin: 12px 0;
+  max-height: 42vh;
+  overflow: auto;
+}
+#groupName {
+  padding: 10px;
+  width: 100%;
+}
+#groupError,
+#libraryResult {
+  color: #ffc482;
+}
+#definitions pre,
+#unfolded {
+  padding: 12px;
+  background: #0c1422;
+  border-radius: 8px;
+  color: #a8e9de;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 15px/1.6 Consolas;
+}
+#termList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin-top: 15px;
+}
+#termList span {
+  font: 16px Consolas;
+  padding: 12px;
+  background: #23344a;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+}
+#termList .matched {
+  color: #7b99ad;
+  text-decoration: line-through;
+}
+#termList .nextPair {
+  border-color: #ffbd75;
+  background: #493929;
+  color: #ffdbac;
+}
+#proofState {
+  color: var(--mint);
+}
+#bench #expandMap {
+  background: #20463f;
+  color: #86f5d6;
+  border-color: #408573;
+}
+#collection input,
+#collection select {
+  padding: 8px;
+  max-width: 100%;
+}
+#collection .benchBar {
+  padding-inline: 0;
+}
+#collection hr {
+  border: 0;
+  border-top: 1px solid #345064;
+  margin: 18px 0;
+}
+#collection small {
+  display: block;
+  color: #afc2d8;
+}

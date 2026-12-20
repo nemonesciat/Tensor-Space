@@ -565,3 +565,21 @@ for (const [id, name, question, action, why] of [
   ],
 ])
   add('Workbench', id, name, question, action, why, { kind: 'bench' })
+add(
+  'Workbench',
+  'jacobi',
+  'The Jacobi identity',
+  'Do the three nested brackets cancel?',
+  'Select J and choose Expand. Distribute, then cancel the highlighted pairs. Double-click any bracket to edit its definition.',
+  'Each of the six orderings of A, B and C appears twice with opposite signs. Associativity and distributivity suffice.',
+  { kind: 'bench' },
+)
+add(
+  'Workbench',
+  'commutator',
+  'Build a commutator',
+  'Can a diagram become a function?',
+  'Choose Group, check ab, ba and difference, and name the group Commutator. Find it in Add.',
+  'A and B become typed inputs. The output is AB − BA. Every instance shares one definition.',
+  { kind: 'bench' },
+)

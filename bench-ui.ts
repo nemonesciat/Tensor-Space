@@ -1,3 +1,5 @@
+import { blocks } from './schematic.ts'
+import { expand, groupNodes, exportLibrary, importLibrary } from './compounds.ts'
 import {
   runProgram,
   operations,
@@ -38,6 +40,227 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     wire = ''
   const past: Scene[] = [],
     future: Scene[] = []
+  let path: string[] = []
+  const marked = new Set<string>()
+  const modal = (id: string) => $(id) as HTMLDialogElement
+  for (const close of root.querySelectorAll<HTMLButtonElement>('[data-close]'))
+    close.onclick = () => close.closest('dialog')!.close()
+  function enter(n: NodeResult) {
+    if (!clean() || !n.inner) return
+    path.push(n.name)
+    selected = n.output!
+    wire = ''
+    render()
+    graph.scrollTo(0, 0)
+  }
+  $('upGroup').onclick = () => {
+    if (!clean()) return
+    selected = path.pop()!
+    wire = ''
+    render()
+    const p = positions.get(selected)
+    if (p) graph.scrollTo(Math.max(0, p[0] - graph.clientWidth / 2), Math.max(0, p[1] - 60))
+  }
+  $('groupNodes').onclick = () => {
+    if (!clean() || path.length) return
+    const list = $('groupList')
+    list.replaceChildren()
+    for (const n of nodes) {
+      const label = el('label')
+      const box = document.createElement('input')
+      box.type = 'checkbox'
+      box.value = n.name
+      box.checked = marked.size ? marked.has(n.name) : n.name === selected
+      label.append(box, n.name + ' = ' + n.body)
+      list.append(label)
+    }
+    input('groupName').value = ''
+    $('groupError').textContent = ''
+    modal('makeGroup').showModal()
+    input('groupName').focus()
+  }
+  $('confirmGroup').onclick = () => {
+    try {
+      const keys = Array.from(
+        $('groupList').querySelectorAll<HTMLInputElement>('input:checked'),
+        (v) => v.value,
+      )
+      const name = input('groupName').value.trim()
+      const text = groupNodes(scene.source, scene.t, keys, name)
+      if (change(text)) {
+        modal('makeGroup').close()
+        select(nodes.find((n) => n.op.split('.')[0] === name)!.name)
+        status(
+          'Created ' +
+            name +
+            '. Double-click its title to enter. Use Add to create another instance.',
+        )
+      }
+    } catch (e) {
+      $('groupError').textContent = (e as Error).message
+    }
+  }
+  const packPrefix = 'tensor-space.library/1/'
+  const packList = $('localPacks') as HTMLSelectElement
+  function refreshPacks() {
+    packList.replaceChildren()
+    try {
+      for (const key of Object.keys(localStorage)
+        .filter((k) => k.startsWith(packPrefix))
+        .sort())
+        packList.add(new Option(key.slice(packPrefix.length), key))
+    } catch {
+      $('libraryResult').textContent = 'Device storage is unavailable. Use Export library instead.'
+    }
+    input('insertPack').disabled = input('forgetPack').disabled = !packList.options.length
+    $('forgetPack').textContent = 'Remove'
+  }
+  $('keepPack').onclick = () => {
+    try {
+      const name = input('packName').value.trim()
+      if (!name) throw Error('Name your collection first.')
+      const key = packPrefix + name
+      if (localStorage.getItem(key) !== null)
+        throw Error('Choose a new name to preserve the existing collection.')
+      localStorage.setItem(key, exportLibrary(scene.source))
+      refreshPacks()
+      packList.value = key
+      $('libraryResult').textContent = 'Saved ' + name + ' on this device.'
+    } catch (e) {
+      $('libraryResult').textContent = (e as Error).message
+    }
+  }
+  packList.onchange = () => {
+    $('forgetPack').textContent = 'Remove'
+  }
+  $('forgetPack').onclick = () => {
+    if ($('forgetPack').textContent === 'Remove') {
+      $('forgetPack').textContent = 'Confirm removal'
+      return
+    }
+    try {
+      if (packList.value.startsWith(packPrefix)) localStorage.removeItem(packList.value)
+      refreshPacks()
+      $('libraryResult').textContent = 'Removed the local copy. The project is unchanged.'
+    } catch (e) {
+      $('libraryResult').textContent = (e as Error).message
+    }
+  }
+  $('insertPack').onclick = () => {
+    try {
+      const text = importLibrary(
+        scene.source,
+        scene.t,
+        JSON.parse(localStorage.getItem(packList.value) ?? 'null'),
+      )
+      if (change(text)) {
+        modal('collection').close()
+        status('Inserted definitions. Open Add to use them.')
+      }
+    } catch (e) {
+      $('libraryResult').textContent = (e as Error).message
+    }
+  }
+  $('myLibrary').onclick = () => {
+    if (!clean()) return
+    const list = $('definitions')
+    list.replaceChildren()
+    const lines = scene.source.split('\n')
+    for (const b of blocks(scene.source).library.values())
+      list.append(el('pre', lines.slice(b.start - 1, b.end).join('\n')))
+    if (!list.children.length)
+      list.textContent = 'No compound functions yet. Start with Group or load the Jacobi example.'
+    $('libraryResult').textContent = ''
+    input('packName').value = ''
+    refreshPacks()
+    modal('collection').showModal()
+  }
+  $('exportDefs').onclick = () => {
+    try {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(
+        new Blob([exportLibrary(scene.source)], { type: 'application/json' }),
+      )
+      a.download = 'tensor-functions.json'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+    } catch (e) {
+      $('libraryResult').textContent = (e as Error).message
+    }
+  }
+  $('importDefs').onclick = () => input('defsFile').click()
+  input('defsFile').onchange = async () => {
+    const file = input('defsFile').files?.[0]
+    input('defsFile').value = ''
+    if (!file) return
+    try {
+      if (file.size > 100000) throw Error('Library exceeds 100 KB.')
+      const text = importLibrary(scene.source, scene.t, JSON.parse(await file.text()))
+      if (change(text)) {
+        modal('collection').close()
+        status('Imported. Open Add to call your functions.')
+      }
+    } catch (e) {
+      $('libraryResult').textContent = (e as Error).message
+    }
+  }
+  $('expandMap').onclick = () => {
+    if (!clean()) return
+    try {
+      const proof = expand(nodes, selected)
+      $('expandTitle').textContent = 'Expand · ' + selected
+      $('unfolded').textContent = proof.text
+      let step = -1
+      function updateProof() {
+        const list = $('termList')
+        list.replaceChildren()
+        if (step >= 0) {
+          const done = new Set(proof.pairs.slice(0, step).flat())
+          proof.terms.forEach((term, i) => {
+            const token = el(
+              'span',
+              (term.sign > 0 ? '+ ' : '− ') + term.word.join(' · '),
+              done.has(i) ? 'matched' : proof.pairs[step]?.includes(i) ? 'nextPair' : '',
+            )
+            list.append(token)
+          })
+        }
+        const end = step === proof.pairs.length
+        $('proofState').textContent =
+          step < 0
+            ? 'Use distributivity to separate the ordered products.'
+            : end
+              ? proof.remaining.length
+                ? proof.remaining.length +
+                  ' terms remain. Cancellation alone does not establish zero.'
+                : 'Zero by exact cancellation. All ' +
+                  proof.terms.length +
+                  ' terms paired using associativity and distributivity.'
+              : step +
+                ' of ' +
+                proof.pairs.length +
+                ' pairs cancelled. Match identical words with opposite signs.'
+        $('stepPair').textContent = step < 0 ? 'Distribute products' : 'Cancel highlighted pair'
+        input('stepPair').disabled = input('finishPairs').disabled = end
+      }
+      $('stepPair').onclick = () => {
+        step++
+        updateProof()
+      }
+      $('finishPairs').onclick = () => {
+        step = proof.pairs.length
+        updateProof()
+      }
+      $('restartPairs').onclick = () => {
+        step = -1
+        updateProof()
+      }
+      updateProof()
+      modal('expandDialog').showModal()
+    } catch (e) {
+      fail(e)
+    }
+  }
   function status(
     text = 'Click an output dot, then an input to rewire. Drag a node by its title.',
     error = false,
@@ -131,6 +354,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       source.setSelectionRange(start, start + lines[n.line - 1].length)
     }
     box.append(edit)
+    $('expandMap').hidden = n.kind !== 'map'
+    if (n.inner) {
+      const open = el('button', 'Enter ' + n.op)
+      open.onclick = () => enter(n)
+      box.append(open)
+    }
     if (n.op === 'compose') {
       const swap = el('button', 'Swap order')
       swap.onclick = () => {
@@ -153,7 +382,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function connect(n: NodeResult, i: number, from: string) {
     if (!clean()) return
     try {
-      change(reconnect(scene.source, scene.t, n.name, i, from))
+      change(reconnect(scene.source, scene.t, n.name, i, from, path))
     } catch (e) {
       fail(e)
     }
@@ -205,6 +434,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   function select(name: string) {
     selected = name
+    $('expandMap').textContent = 'Expand ' + name
     for (const card of $('benchCards').children)
       card.classList.toggle('chosen', (card as HTMLElement).dataset.name === name)
     lines()
@@ -212,6 +442,18 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   function render() {
     nodes = runProgram(scene.source, scene.t)
+    marked.clear()
+    for (let i = 0; i < path.length; i++) {
+      const inner = nodes.find((n) => n.name === path[i])?.inner
+      if (!inner) {
+        path = path.slice(0, i)
+        break
+      }
+      nodes = inner
+    }
+    $('upGroup').hidden = !path.length
+    $('scopeName').textContent = ['Project', ...path].join(' / ')
+    $('groupNodes').hidden = $('addNode').hidden = $('arrangeNodes').hidden = !!path.length
     if (!nodes.some((n) => n.name === selected)) selected = nodes.at(-1)!.name
     source.value = scene.source
     input('benchT').value = String(scene.t)
@@ -225,10 +467,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     for (const n of nodes) {
       const row = rows.get(n.depth) ?? 0
       rows.set(n.depth, row + 1)
-      const pos: [number, number] = scene.layout[n.name] ?? [28 + n.depth * 242, 28 + row * 154]
+      const pos: [number, number] = (path.length ? undefined : scene.layout[n.name]) ?? [
+        28 + n.depth * 242,
+        28 + row * 154,
+      ]
       positions.set(n.name, pos)
       const card = el('div', '', 'mathCard')
       card.dataset.name = n.name
+      if (n.inner) card.classList.add('compound')
       card.style.setProperty('--kind', color[n.kind])
       const place = () => {
         const [x, y] = positions.get(n.name)!
@@ -241,9 +487,18 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       head.title = n.name + ' = ' + n.body
       out.title = 'Connect ' + n.name + ' · ' + n.kind
       out.setAttribute('aria-label', out.title)
-      head.onclick = () => select(n.name)
+      head.onclick = (e) => {
+        if (e.shiftKey && !path.length) {
+          if (marked.has(n.name)) marked.delete(n.name)
+          else marked.add(n.name)
+          card.classList.toggle('marked', marked.has(n.name))
+          status(marked.size + ' selected · Ctrl+G to group')
+        } else select(n.name)
+      }
+      if (n.inner) head.ondblclick = () => enter(n)
       head.onpointerdown = (e) => {
         if (e.button !== 0) return
+        if (e.shiftKey || path.length) return
         select(n.name)
         const start = positions.get(n.name)!,
           x = e.clientX,
@@ -303,7 +558,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           }
           card.append(port)
         })
-      else card.append(el('button', '9 entries · inspect', 'inPort'))
+      else card.append(el('button', n.inputs.length + ' inputs · inspect', 'inPort'))
       if (n.inputs.length > 3) (card.lastChild as HTMLElement).onclick = () => select(n.name)
       cards.append(card)
     }
@@ -312,9 +567,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   function load(key: string) {
     if (!Object.hasOwn(programs, key)) return
-    selected = 'M'
+    path = []
+    selected = key === 'jacobi' ? 'J' : key === 'commutator' ? 'difference' : 'M'
     commit(seed(programs[key as keyof typeof programs]))
-    graph.scrollTo(0, 0)
+    graph.scrollTo(key === 'jacobi' ? graph.scrollWidth : 0, 0)
+    if (key === 'jacobi')
+      status(
+        'J is selected. Expand J to see its twelve terms. Double-click any compound title to step inside.',
+      )
   }
   function run() {
     change(source.value)
@@ -370,7 +630,23 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   function catalog() {
     const list = $('ops')
     list.replaceChildren()
-    for (const [key, spec] of operations) {
+    const choices = [...operations].map(([key, { out, help, inputs }]) => ({
+      key,
+      out: String(out),
+      help,
+      inputs,
+    }))
+    for (const def of blocks(scene.source).library.values()) {
+      for (const out of def.outputs)
+        choices.unshift({
+          key: def.name + (def.outputs.length > 1 ? '.' + out : ''),
+          out,
+          help: 'Compound · ' + def.params.map((p) => p.name + ': ' + p.kind).join(', '),
+          inputs: def.params.map((p) => p.kind),
+        })
+    }
+    for (const spec of choices) {
+      const key = spec.key
       const description = key + ' → ' + spec.out + ' · ' + spec.help
       if (!description.toLowerCase().includes(input('findOp').value.toLowerCase())) continue
       const b = el('button', description) as HTMLButtonElement
@@ -385,7 +661,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (b.disabled) b.textContent += ' Needs ' + spec.inputs.join(', ') + '.'
       b.onclick = () => {
         let i = 1
-        while (nodes.some((n) => n.name === 'n' + i)) i++
+        while (nodes.some((n) => n.name === 'n' + i) || blocks(scene.source).library.has('n' + i))
+          i++
         const name = 'n' + i
         dialog.close()
         if (change(scene.source + '\n' + name + ' = ' + key + '(' + args.join(', ') + ')')) {
@@ -407,6 +684,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   input('findOp').oninput = catalog
   $('closeAdd').onclick = () => dialog.close()
   window.addEventListener('keydown', (e) => {
+    if (root.hidden || path.length || document.querySelector('dialog[open]')) return
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'g') {
+      e.preventDefault()
+      $('groupNodes').click()
+      return
+    }
     if (
       !root.hidden &&
       !document.querySelector('dialog[open]') &&
@@ -437,7 +720,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     if (!file) return
     try {
       if (file.size > 100000) throw Error('Project exceeds 100 KB.')
-      if (commit(JSON.parse(await file.text()))) graph.scrollTo(0, 0)
+      const parsed = project(JSON.parse(await file.text()))
+      path = []
+      if (commit(parsed)) graph.scrollTo(0, 0)
     } catch (e) {
       fail(e)
     }

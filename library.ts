@@ -1,9 +1,9 @@
 import { lessons, type Lesson } from './lessons.ts'
 const $ = (id: string) => document.getElementById(id)!
-const starters = ['order', 'walk', 'inside']
+const starters = ['jacobi', 'walk', 'inside']
 function art(id: string) {
   let shapes = ''
-  if (id === 'order') {
+  if (id === 'jacobi') {
     shapes =
       '<path d="M38 19C64 19 48 36 73 36M38 54C64 54 48 36 73 36M97 36H127"/><rect x="13" y="9" width="25" height="20" rx="4"/><rect x="13" y="44" width="25" height="20" rx="4"/><rect x="73" y="25" width="24" height="22" rx="4" fill="#74edd133"/>'
   } else if (id === 'walk') {

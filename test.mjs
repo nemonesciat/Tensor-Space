@@ -1028,7 +1028,7 @@ test('function calls, nested scalar syntax and operator library', () => {
   const v = outputs(
     'g(u) = u^2+t\ne = 7\nr = g(max(1e-3,2))\nA = stretch(1,2,4)\nB = inverse(A)\nC = transpose(B)\nx = vector(r,0,0)\ny = scale(2,x)\nz = add(x,y)\na = norm(z)\nb = trace(C)\nc = scalar(a+b)',
   )
-  assert.equal(operations.size, 22)
+  assert.equal(operations.size, 24)
   assert.deepEqual(v.c, [15.25])
 })
 test('reject malformed schematics, unsafe expressions, singular maps and invalid files', () => {
@@ -1069,4 +1069,101 @@ test('user functions are rewirable, with preview domains independent of call sit
   assert.deepEqual(outputs(next, 0).b, [4])
   assert.throws(() => reconnect(code, 0, 'b', 0, 'a'), /Expected function/)
   assert.throws(() => runProgram(code.replace('f(a)', 'f(0)'), 0), /Undefined/)
+})
+import { expand, groupNodes, exportLibrary, importLibrary } from './compounds.ts'
+import { bracket } from './schematic.ts'
+test('Jacobi expansion keeps noncommutative words and cancels 12 terms in six pairs', () => {
+  for (const t of [0, 0.3, 1, 2]) {
+    const nodes = runProgram(programs.jacobi, t)
+    const proof = expand(nodes, 'J')
+    assert.equal(proof.terms.length, 12)
+    assert.equal(proof.pairs.length, 6)
+    assert.equal(proof.remaining.length, 0)
+    assert.equal(new Set(proof.pairs.flat()).size, 12)
+    assert.deepEqual(proof.pairs.map(([i]) => proof.terms[i].word.join('')).sort(), [
+      'ABC',
+      'ACB',
+      'BAC',
+      'BCA',
+      'CAB',
+      'CBA',
+    ])
+    for (const [i, j] of proof.pairs) {
+      assert.deepEqual(proof.terms[i].word, proof.terms[j].word)
+      assert.equal(proof.terms[i].sign, -proof.terms[j].sign)
+    }
+    assert.ok(nodes.at(-1).value.every((x) => Math.abs(x) < 1e-12))
+  }
+  const changed = programs.jacobi.replace('minus(xy,yx)', 'plus(xy,yx)')
+  assert.equal(expand(runProgram(changed, 0.3), 'J').remaining.length, 12)
+  const flat = runProgram(programs.commutator, 0)
+  assert.ok(flat.find((n) => n.name === 'difference').value.every((x) => x === 0))
+  assert.equal(expand(flat, 'difference').remaining.length, 2)
+})
+test('grouping infers typed boundaries and leaves connected outputs in place', () => {
+  const next = groupNodes(programs.commutator, 1, ['ab', 'ba', 'difference'], 'Bracket')
+  assert.match(next, /def Bracket\(A:map, B:map\) -> difference/)
+  const multi = groupNodes(programs.commutator, 1, ['ab', 'ba'], 'Products')
+  for (const t of [-1, 0, 0.42, 2]) {
+    const old = outputs(programs.commutator, t)
+    assert.deepEqual(outputs(next, t).difference, old.difference)
+    assert.deepEqual(outputs(multi, t), old)
+    assert.equal(expand(runProgram(next, t), 'difference').remaining.length, 2)
+  }
+  const v = 'x = vector(1,2,3)\na = 2*t\nb = scale(a,x)\nc = norm(b)'
+  assert.deepEqual(outputs(groupNodes(v, 1, ['b'], 'Multiplier')), outputs(v))
+  assert.throws(() => groupNodes(v, 1, ['x', 'c'], 'Cycle'), /Cycle/)
+  assert.throws(() => groupNodes(v, 1, ['x'], 'add'))
+})
+test('nested compounds share definitions, allow scoped edits and replay after import', () => {
+  const nested =
+    bracket +
+    '\ndef Twice(x:map,y:map) -> result\nfirst = Commutator(x,y)\nresult = Commutator(x,first)\nend'
+  const base = 'A = shear(t)\nB = stretch(1,2,3)'
+  const text = nested + '\n' + base + '\nM = Twice(A,B)\nN = Twice(B,A)'
+  const graph = runProgram(text, 1)
+  assert.equal(graph.at(-1).inner.at(-1).inner.at(-1).op, 'minus')
+  assert.deepEqual(
+    expand(graph, 'M').terms.map((x) => x.word.join('')),
+    ['AAB', 'ABA', 'ABA', 'BAA'],
+  )
+  const edited = reconnect(text, 1, 'yx', 0, 'x', ['M', 'first'])
+  for (const n of runProgram(edited, 1).slice(-2))
+    assert.equal(n.inner.at(-1).inner.find((x) => x.name === 'yx').args[0], 'x')
+  const pack = JSON.parse(exportLibrary(text))
+  const restored = importLibrary(base, 1, pack) + '\nM = Twice(A,B)'
+  assert.deepEqual(outputs(restored, 1).M, outputs(text, 1).M)
+  assert.throws(() => importLibrary(text, 1, pack))
+  assert.throws(() =>
+    importLibrary(text, 1, { ...pack, definitions: pack.definitions + '\nx = 9' }),
+  )
+})
+test('compound definitions reject recursion, type mismatches, bad outputs and excessive expansion', () => {
+  const src = bracket + '\nA = shear(1)\nB = rotate(1)\nQ = Commutator(A,B)'
+  assert.throws(() => runProgram(src.replace('compose(x,y)', 'Commutator(x,y)'), 1), /Recursive/)
+  assert.throws(
+    () => runProgram(src.replace('B = rotate(1)', 'B = vector(1,2,3)'), 1),
+    /Expected map/,
+  )
+  assert.throws(() => runProgram(src.replace('-> result', '-> missing'), 1))
+  assert.throws(() => runProgram(src.replace('Commutator(A,B)', 'Commutator(A)'), 1))
+  const repeated = [
+    'x0 = shear(1)',
+    ...Array.from({ length: 10 }, (_, i) => 'x' + (i + 1) + ' = plus(x' + i + ',x' + i + ')'),
+  ].join('\n')
+  assert.throws(() => expand(runProgram(repeated, 1), 'x10'), /Expansion/)
+})
+test('portable bracket library and single-node Jacobi project replay identically', () => {
+  const read = (name) => JSON.parse(fs.readFileSync('examples/' + name, 'utf8'))
+  const saved = project(read('jacobi.schematic.json'))
+  const imported = importLibrary(
+    'A = shear(t)\nB = rotate(1)\nC = stretch(2,1,3)\nJ = Jacobi(A,B,C)',
+    0.5,
+    read('brackets.library.json'),
+  )
+  for (const text of [saved.source, imported]) {
+    const proof = expand(runProgram(text, 0.5), 'J')
+    assert.deepEqual(proof.terms, expand(runProgram(programs.jacobi, 0.5), 'J').terms)
+    assert.equal(proof.remaining.length, 0)
+  }
 })

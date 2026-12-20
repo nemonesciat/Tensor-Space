@@ -1,0 +1,4 @@
+{
+  "format": "tensor-space.library/1",
+  "definitions": "def Commutator(x:map, y:map) -> result\n  xy = compose(x,y)\n  yx = compose(y,x)\n  result = minus(xy,yx)\nend\ndef Twice(a:map, b:map) -> out\n  first = Commutator(a,b)\n  out = Commutator(a,first)\nend\ndef Jacobi(a:map, b:map, c:map) -> total\n  bc = Commutator(b,c)\n  ca = Commutator(c,a)\n  ab = Commutator(a,b)\n  first = Commutator(a,bc)\n  second = Commutator(b,ca)\n  third = Commutator(c,ab)\n  both = plus(first,second)\n  total = plus(both,third)\nend"
+}

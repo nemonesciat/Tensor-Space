@@ -3,6 +3,8 @@
     <strong>Schematic</strong>
     <select id="benchExamples" aria-label="Load a schematic">
       <option value="">Examples…</option>
+      <option value="jacobi">Jacobi identity</option>
+      <option value="commutator">Build a commutator</option>
       <option value="order">Shear and rotate</option>
       <option value="duality">Duality</option>
       <option value="projector">Projection</option>
@@ -17,6 +19,12 @@
     ></output>
     <button id="saveBench">Save project</button><button id="openBench">Open</button
     ><input hidden type="file" accept=".json" id="benchFile" />
+  </div>
+  <div class="benchBar" id="groupBar">
+    <button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
+    <button id="groupNodes">Group · Ctrl+G</button>
+    <button id="expandMap">Expand</button>
+    <span class="grow"></span><button id="myLibrary">My functions</button>
   </div>
   <div id="benchStatus" role="status"></div>
   <div id="benchPanels">
@@ -55,6 +63,55 @@
       </details>
     </div>
   </div>
+  <dialog id="makeGroup">
+    <h2>Create a compound</h2>
+    <p>
+      Choose nodes to share. Incoming wires become typed parameters. Results used outside the group
+      stay connected.
+    </p>
+    <input id="groupName" aria-label="Compound name" placeholder="Name, e.g. Commutator" />
+    <div id="groupList"></div>
+    <p role="alert" id="groupError"></p>
+    <button id="confirmGroup" class="on">Create</button> <button data-close>Cancel</button>
+  </dialog>
+  <dialog id="collection">
+    <h2>My functions</h2>
+    <p>
+      Each project includes its definitions. Export them together to reuse them in other projects.
+      Importing adds definitions and refuses name collisions.
+    </p>
+    <div id="definitions"></div>
+    <button id="exportDefs">Export library</button> <button id="importDefs">Import library</button>
+    <input id="defsFile" hidden type="file" accept=".json" />
+    <hr />
+    <label for="packName">Named collections on this device</label>
+    <div class="benchBar">
+      <input id="packName" maxlength="60" placeholder="Collection name" /><button id="keepPack">
+        Keep a copy
+      </button>
+    </div>
+    <div class="benchBar">
+      <select id="localPacks" aria-label="Saved collections"></select
+      ><button id="insertPack">Insert</button><button id="forgetPack">Remove</button>
+    </div>
+    <small>Local storage depends on the browser. Export a library file for a portable copy.</small>
+    <p id="libraryResult" role="status"></p>
+    <button data-close>Close</button>
+  </dialog>
+  <dialog id="expandDialog">
+    <div class="benchBar">
+      <strong id="expandTitle"></strong><span class="grow"></span><button data-close>Close</button>
+    </div>
+    <p>
+      Unfold the selected map. Products keep their order. Each letter or named factor stands for a
+      map.
+    </p>
+    <div id="unfolded"></div>
+    <div id="termList"></div>
+    <p id="proofState" aria-live="polite"></p>
+    <button id="stepPair" class="on">Distribute products</button>
+    <button id="finishPairs">Cancel all</button> <button id="restartPairs">Restart</button>
+  </dialog>
   <dialog id="benchAdd">
     <div class="benchBar">
       <strong>Add an operation</strong><span class="grow"></span

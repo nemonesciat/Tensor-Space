@@ -1,6 +1,6 @@
 import { expression } from './model.ts'
 import { apply, product, determinant, transpose, inverse } from './spaces.ts'
-type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear'
+export type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear'
 type Op = { out: Kind; inputs: Kind[]; help: string; run: (...args: number[][]) => number[] }
 const matrix = (v: number[]) => [v.slice(0, 3), v.slice(3, 6), v.slice(6)]
 const op = (out: Kind, inputs: Kind[], help: string, run: Op['run']): Op => ({
@@ -61,6 +61,8 @@ export const operations = new Map<string, Op>(
       0,
       1,
     ]),
+    plus: op('map', ['map', 'map'], 'Add linear maps.', (a, b) => a.map((x, i) => x + b[i])),
+    minus: op('map', ['map', 'map'], 'Subtract linear maps.', (a, b) => a.map((x, i) => x - b[i])),
     compose: op('map', ['map', 'map'], 'A after B. The second map acts first.', (a, b) =>
       product(matrix(a), matrix(b)).flat(),
     ),
@@ -89,7 +91,36 @@ export const operations = new Map<string, Op>(
     inverse: op('map', ['map'], 'Invert a well-conditioned map.', (a) => inverse(matrix(a)).flat()),
   }),
 )
+export const bracket = [
+  'def Commutator(x:map, y:map) -> result',
+  '  xy = compose(x,y)',
+  '  yx = compose(y,x)',
+  '  result = minus(xy,yx)',
+  'end',
+].join('\n')
 export const programs = {
+  jacobi: [
+    bracket,
+    'A = shear(t)',
+    'B = rotate(1)',
+    'C = stretch(2,1,3)',
+    'bc = Commutator(B,C)',
+    'ca = Commutator(C,A)',
+    'ab = Commutator(A,B)',
+    'first = Commutator(A,bc)',
+    'second = Commutator(B,ca)',
+    'third = Commutator(C,ab)',
+    'both = plus(first,second)',
+    'J = plus(both,third)',
+  ].join('\n'),
+  commutator: [
+    'A = shear(t)',
+    'B = rotate(1)',
+    'ab = compose(A,B)',
+    'ba = compose(B,A)',
+    'difference = minus(ab,ba)',
+    'size = trace(difference)',
+  ].join('\n'),
   contraction: [
     'X = matrix(0,0,0, 0,0,1, 0,-1,0)',
     'Y = matrix(0,0,-1, 0,0,0, 1,0,0)',
@@ -149,6 +180,8 @@ export type NodeResult = {
   line: number
   help: string
   body: string
+  inner?: NodeResult[]
+  output?: string
   formal?: string
 }
 type Definition = { name: string; line: number; body: string; formal?: string }
@@ -170,111 +203,234 @@ function split(s: string) {
 }
 const id = /^[a-zA-Z]\w{0,31}$/
 const builtins = 'pi t sin cos tan sinh cosh tanh sqrt abs exp log atan atan2 min max'.split(' ')
-export function runProgram(source: string, t: number) {
-  if (typeof source !== 'string' || source.length > 16000 || !Number.isFinite(t) || Math.abs(t) > 2)
-    throw Error('Use at most 16,000 characters and −2 ≤ t ≤ 2.')
-  const defs = new Map<string, Definition>(),
-    results = new Map<string, NodeResult>(),
-    active = new Set<string>()
+type Block = {
+  name: string
+  params: { name: string; kind: Kind }[]
+  outputs: string[]
+  start: number
+  end: number
+  body: string[]
+}
+export function blocks(source: string) {
+  const library = new Map<string, Block>(),
+    main: string[] = []
+  let block: Block | undefined
   source.split('\n').forEach((text, i) => {
     const row = text.split('#')[0].trim()
-    if (!row) return
-    const m = row.match(/^([a-zA-Z]\w{0,31})(?:\(([a-zA-Z]\w{0,31})\))?\s*=\s*(.+)$/)
-    if (!m || row.length > 512) throw Error('Line ' + (i + 1) + ' needs a short name = expression.')
-    const [, name, formal, body] = m
-    if (
-      defs.has(name) ||
-      builtins.includes(name) ||
-      operations.has(name) ||
-      (formal && builtins.includes(formal))
-    )
-      throw Error('Line ' + (i + 1) + ' has a duplicate or reserved name.')
-    defs.set(name, { name, formal, body, line: i + 1 })
+    if (/^def\s/.test(row)) {
+      const m = row.match(/^def\s+(\w+)\(([^)]*)\)\s*->\s*(.+)$/)
+      if (
+        block ||
+        !m ||
+        !id.test(m[1]) ||
+        library.has(m[1]) ||
+        operations.has(m[1]) ||
+        builtins.includes(m[1])
+      )
+        throw Error('Invalid or duplicate definition on line ' + (i + 1))
+      const params = m[2].trim()
+        ? m[2].split(',').map((pair) => {
+            const [name, kind, ...rest] = pair.split(':').map((x) => x.trim())
+            if (
+              rest.length ||
+              !id.test(name) ||
+              builtins.includes(name) ||
+              operations.has(name) ||
+              !['map', 'scalar', 'vector', 'covector', 'bilinear'].includes(kind)
+            )
+              throw Error('Expected a typed input on line ' + (i + 1))
+            return { name, kind: kind as Kind }
+          })
+        : []
+      const outputs = m[3].split(',').map((x) => x.trim())
+      if (
+        new Set(params.map((p) => p.name)).size !== params.length ||
+        new Set(outputs).size !== outputs.length ||
+        !outputs.every((o) => id.test(o))
+      )
+        throw Error('Invalid input or result names')
+      block = { name: m[1], params, outputs, start: i + 1, end: 0, body: [] }
+      main.push('')
+    } else if (block) {
+      main.push('')
+      if (row === 'end') {
+        block.end = i + 1
+        library.set(block.name, block)
+        block = undefined
+      } else block.body.push(text)
+    } else main.push(text)
   })
-  if (!defs.size || defs.size > 48) throw Error('Use 1–48 definitions.')
-  function visit(name: string): NodeResult {
-    const cached = results.get(name)
-    if (cached) return cached
-    const d = defs.get(name)
-    if (!d) throw Error('Unknown object ' + name)
-    if (active.has(name)) throw Error('Cycle through ' + name)
-    active.add(name)
-    try {
-      const deps = new Set<string>()
-      function ref(key: string, kind: Kind) {
-        const n = visit(key)
-        if (n.kind !== kind) throw Error(key + ' is a ' + n.kind + '. Expected ' + kind + '.')
-        deps.add(key)
-        return n
-      }
-      function numeric(s: string) {
-        const env: Record<string, number> = { t }
-        for (const key of s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z]\w*/g) ?? [])
-          if (defs.has(key)) env[key] = ref(key, 'scalar').value[0]
-        const value = expression(s, Object.keys(env))(env)
-        if (!Number.isFinite(value)) throw Error('Undefined scalar input.')
-        return [value]
-      }
-      const call = d.body.match(/^([a-zA-Z]\w*)\s*\((.*)\)$/)
-      let key = 'scalar',
-        spec = operations.get(key)!,
-        args = [d.body]
-      if (d.formal) {
-        const evaluate = expression(d.body, [d.formal, 't'])
-        key = 'function'
-        spec = op('function', [], 'Real function. Preview evaluated at t when defined.', () => {
-          const preview = evaluate({ [d.formal!]: t, t })
-          return Number.isFinite(preview) ? [preview] : []
-        })
-        args = []
-      } else if (call && (operations.has(call[1]) || defs.get(call[1])?.formal)) {
-        key = call[1]
-        args = split(call[2])
-        if (operations.has(key)) spec = operations.get(key)!
-        else {
-          const fn = ref(key, 'function')
-          const evaluate = expression(fn.body, [fn.formal!, 't'])
-          args.unshift(key)
+  if (block) throw Error('Missing end for ' + block.name)
+  return { library, main }
+}
+export function runProgram(source: string, t: number): NodeResult[] {
+  if (typeof source !== 'string' || source.length > 16000 || !Number.isFinite(t) || Math.abs(t) > 2)
+    throw Error('Use at most 16,000 characters and −2 ≤ t ≤ 2.')
+  const { library, main } = blocks(source)
+  let budget = 1024
+  function evaluateScope(
+    rows: string[],
+    offset: number,
+    params: NodeResult[],
+    stack: string[],
+  ): NodeResult[] {
+    const defs = new Map<string, Definition>(),
+      results = new Map<string, NodeResult>(),
+      active = new Set<string>()
+    for (const p of params) results.set(p.name, p)
+    rows.forEach((text, index) => {
+      const i = index + offset
+      const row = text.split('#')[0].trim()
+      if (!row) return
+      const m = row.match(/^([a-zA-Z]\w{0,31})(?:\(([a-zA-Z]\w{0,31})\))?\s*=\s*(.+)$/)
+      if (!m || row.length > 512)
+        throw Error('Line ' + (i + 1) + ' needs a short name = expression.')
+      const [, name, formal, body] = m
+      if (
+        defs.has(name) ||
+        results.has(name) ||
+        library.has(name) ||
+        builtins.includes(name) ||
+        operations.has(name) ||
+        (formal && builtins.includes(formal))
+      )
+        throw Error('Line ' + (i + 1) + ' has a duplicate or reserved name.')
+      defs.set(name, { name, formal, body, line: i + 1 })
+    })
+    if (!defs.size || defs.size > 48) throw Error('Use 1–48 definitions.')
+    function visit(name: string): NodeResult {
+      const cached = results.get(name)
+      if (cached) return cached
+      const d = defs.get(name)
+      if (!d) throw Error('Unknown object ' + name)
+      if (active.has(name)) throw Error('Cycle through ' + name)
+      if (--budget < 0) throw Error('Exceeded 1024 evaluated nodes.')
+      active.add(name)
+      try {
+        const deps = new Set<string>()
+        function ref(key: string, kind: Kind) {
+          const n = visit(key)
+          if (n.kind !== kind) throw Error(key + ' is a ' + n.kind + '. Expected ' + kind + '.')
+          deps.add(key)
+          return n
+        }
+        function numeric(s: string) {
+          const env: Record<string, number> = { t }
+          for (const key of s.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z]\w*/g) ?? [])
+            if (defs.has(key) || results.has(key)) env[key] = ref(key, 'scalar').value[0]
+          const value = expression(s, Object.keys(env))(env)
+          if (!Number.isFinite(value)) throw Error('Undefined scalar input.')
+          return [value]
+        }
+        const call = d.body.match(/^([a-zA-Z]\w*(?:\.\w+)?)\s*\((.*)\)$/)
+        const block = call && library.get(call[1].split('.')[0])
+        let inner: NodeResult[] | undefined, output: string | undefined
+        let key = 'scalar',
+          spec = operations.get(key)!,
+          args = [d.body]
+        if (d.formal) {
+          const evaluate = expression(d.body, [d.formal, 't'])
+          key = 'function'
+          spec = op('function', [], 'Real function. Preview evaluated at t when defined.', () => {
+            const preview = evaluate({ [d.formal!]: t, t })
+            return Number.isFinite(preview) ? [preview] : []
+          })
+          args = []
+        } else if (call && block) {
+          if (stack.includes(block.name) || stack.length >= 10)
+            throw Error('Recursive or overly deep compound ' + block.name)
+          key = call[1]
+          output = key.split('.')[1] ?? block.outputs[0]
+          if (!block.outputs.includes(output)) throw Error('Unknown result ' + output)
+          args = call[2].trim() ? split(call[2]) : []
           spec = op(
             'scalar',
-            ['function', 'scalar'],
-            'Evaluate ' + key + ' at its input.',
-            (_, [u]) => [evaluate({ [fn.formal!]: u, t })],
+            block.params.map((p) => p.kind),
+            block.name + ' → ' + output,
+            (...values) => {
+              const bindings = block.params.map((p, i): NodeResult => ({
+                ...p,
+                line: block.start,
+                body: p.name,
+                op: 'input',
+                value: values[i],
+                inputs: [],
+                args: [],
+                depth: 0,
+                deps: [],
+                help: 'Input to ' + block.name,
+              }))
+              inner = evaluateScope(block.body, block.start, bindings, [...stack, block.name])
+              for (const label of block.outputs) {
+                const n = inner.find((r) => r.name === label)
+                if (!n || n.kind === 'function')
+                  throw Error('Expected result ' + label + ' in ' + block.name)
+              }
+              const n = inner.find((r) => r.name === output)!
+              spec.out = n.kind
+              return n.value
+            },
           )
+        } else if (call && (operations.has(call[1]) || defs.get(call[1])?.formal)) {
+          key = call[1]
+          args = split(call[2])
+          if (operations.has(key)) spec = operations.get(key)!
+          else {
+            const fn = ref(key, 'function')
+            const evaluate = expression(fn.body, [fn.formal!, 't'])
+            args.unshift(key)
+            spec = op(
+              'scalar',
+              ['function', 'scalar'],
+              'Evaluate ' + key + ' at its input.',
+              (_, [u]) => [evaluate({ [fn.formal!]: u, t })],
+            )
+          }
         }
+        if (args.length !== spec.inputs.length)
+          throw Error(key + ' needs ' + spec.inputs.length + ' inputs.')
+        const value = spec.run(
+          ...args.map((arg, i) =>
+            spec.inputs[i] === 'scalar' ? numeric(arg) : ref(arg, spec.inputs[i]).value,
+          ),
+        )
+        if (!value.every(Number.isFinite)) throw Error('Undefined result. Check the domain.')
+        const depth = Math.max(0, ...Array.from(deps, (k) => results.get(k)!.depth + 1))
+        const result = {
+          ...d,
+          inner,
+          output,
+          op: key,
+          kind: spec.out,
+          args,
+          inputs: spec.inputs,
+          value,
+          deps: [...deps],
+          depth,
+          help: spec.help,
+        }
+        results.set(name, result)
+        return result
+      } catch (e) {
+        const msg = (e as Error).message
+        throw Error(msg.startsWith('Line ') ? msg : 'Line ' + d.line + ' · ' + name + ' · ' + msg)
       }
-      if (args.length !== spec.inputs.length)
-        throw Error(key + ' needs ' + spec.inputs.length + ' inputs.')
-      const value = spec.run(
-        ...args.map((arg, i) =>
-          spec.inputs[i] === 'scalar' ? numeric(arg) : ref(arg, spec.inputs[i]).value,
-        ),
-      )
-      if (!value.every(Number.isFinite)) throw Error('Undefined result. Check the domain.')
-      const depth = Math.max(0, ...Array.from(deps, (k) => results.get(k)!.depth + 1))
-      const result = {
-        ...d,
-        op: key,
-        kind: spec.out,
-        args,
-        inputs: spec.inputs,
-        value,
-        deps: [...deps],
-        depth,
-        help: spec.help,
-      }
-      results.set(name, result)
-      return result
-    } catch (e) {
-      const msg = (e as Error).message
-      throw Error(msg.startsWith('Line ') ? msg : 'Line ' + d.line + ' · ' + name + ' · ' + msg)
     }
+    return [...params, ...Array.from(defs.keys(), visit)]
   }
-  return Array.from(defs.keys(), visit)
+  return evaluateScope(main, 0, [], [])
 }
-export function reconnect(source: string, t: number, target: string, port: number, from: string) {
-  const graph = runProgram(source, t),
-    node = graph.find((n) => n.name === target)
+export function reconnect(
+  source: string,
+  t: number,
+  target: string,
+  port: number,
+  from: string,
+  path: string[] = [],
+) {
+  let graph = runProgram(source, t)
+  for (const key of path) graph = graph.find((n) => n.name === key)?.inner ?? []
+  const node = graph.find((n) => n.name === target)
   if (!node || !node.inputs[port] || !id.test(from) || !graph.some((n) => n.name === from))
     throw Error('Choose an existing input and output.')
   const lines = source.split('\n'),

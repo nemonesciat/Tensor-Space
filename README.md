@@ -4,7 +4,7 @@ An offline workbench for exploring tensor geometry, arithmetic and visual proofs
 
 ## Start with a question
 
-Open **Examples** and search the 59 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
+Open **Examples** and search the 61 guided experiments. Try the suggestion on the card, make a prediction and choose **Explain**. **Reset** reloads that example. **Next** takes you to another experiment.
 
 | Question | Where to begin |
 | --- | --- |
@@ -31,6 +31,10 @@ To reopen a particular example, append `#ripple`, `#mobius`, `#w` or `#five` to 
 
 A network leg has dimension three. Three legs is a separate exact integer 2 × 2 × 2 experiment. Each flattening singles out one slot and groups the other two as columns. Its matrix rank need not equal tensor rank. A nonzero Smith factor with valuation e at p first appears modulo pᵉ⁺¹. A zero factor stays zero at every precision. Model uses floating-point samples. A plot can suggest a conjecture, while a proof needs a checkable argument.
 
+## Build a reusable argument
+
+Open **The Jacobi identity** (`#jacobi`). Choose **Expand J**, distribute the products and cancel opposite terms. Edit the shared bracket to see which cancellations fail. In **Build a commutator** (`#commutator`), Shift-click node titles and press Ctrl+G to create a typed function of your own. See the [compound node guide](WORKBENCH.md#compound-nodes).
+
 ## Program a schematic
 
 Open **Workbench** or use the lesson links `#order`, `#pulse`, `#duality`, `#projector` and `#contraction`. Edit the source and run it, or connect an output dot to a numbered input. Save the project separately from the original network. [The language guide](WORKBENCH.md) lists all operations and explains how to carry a computed map into Ambient Space.
@@ -55,6 +59,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.7 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.8 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)

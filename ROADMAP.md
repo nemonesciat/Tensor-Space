@@ -16,6 +16,8 @@ Build the common mathematical data model in sequence. Develop independent views 
 
 The [0.7 workbench](WORKBENCH.md) runs a typed diagram from named definitions. It supports scalar functions, real maps, covectors, bilinear tensors, a movable inspector, graph editing and project files. The first connection to the geometry editor copies a computed matrix into Ambient Space. Live cross-workspace dependencies, reusable subgraphs and migration of legacy projects remain open.
 
+The 0.8 workbench adds typed compounds, nested inspection, shared definitions and portable libraries. The Jacobi example brings the proof studio forward. It checks cancellation in ordered products of maps. Field brushes, a general timeline and solver constraints remain planned.
+
 ### Next integration test
 
 Use the walk as the first reusable scene. Feed a surface and three flags into a geodesic route. Feed the route and an initial vector into parallel transport. Let a timeline query that result at a distance. The diagram, traveler’s map, compass and proof panel should read the same sample. A change to the camera must leave the route intact. A change to the metric must invalidate every dependent measurement.
