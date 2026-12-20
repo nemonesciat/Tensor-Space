@@ -1,3 +1,4 @@
+import { studioFile, check } from '../project/archive.ts'
 import { zeroPairs } from '../schematic/compounds.ts'
 import { Vector3 as V } from 'three'
 import katex from 'katex'
@@ -59,6 +60,7 @@ export function probeUI(pause: () => void, split: SplitView) {
     scale = 1,
     chain = true
   let drag: { id: number; x: number; y: number; probe: boolean; scale: number } | undefined
+  let component = -1
   const point = new V(1, 0.8, 0.5)
   function paint() {
     const w = canvas.clientWidth,
@@ -249,6 +251,20 @@ export function probeUI(pause: () => void, split: SplitView) {
     if (!cancellations && terms.length > 1 && total.length() > 1e-10)
       arrow(origin, total, '#ff658a')
     for (const { start, end, color } of arrows) arrow(start, end, color)
+    if (chosen.kind === 'map' && component >= 0 && component < 9) {
+      const i = Math.floor(component / 3),
+        j = component % 3
+      const contribution = chosen.value[component] * point.getComponent(j)
+      const v = new V().setComponent(i, contribution)
+      arrow(origin, v, '#ffce63')
+      text(
+        v,
+        chosen.name + (i + 1) + (j + 1) + ' p' + (j + 1) + ' = ' + fmt(contribution),
+        '#ffce63',
+        8,
+        -14,
+      )
+    }
     dot(origin, 3, white)
     text(origin, 'O', '#b0c0dc', -15, 16)
     dot(point, 9, '#ebfcff55')
@@ -410,9 +426,50 @@ export function probeUI(pause: () => void, split: SplitView) {
     zoom = Math.max(1e-12, Math.min(1000, zoom * Math.exp(-e.deltaY * 0.001)))
     paint()
   }
+  studioFile.register(
+    'camera',
+    () => ({
+      yaw,
+      pitch,
+      zoom,
+      lockedSize,
+      chain,
+      mode: shapeSelect.selectedIndex,
+      probe: point.toArray(),
+    }),
+    (v) => {
+      check(
+        Array.isArray(v.probe) &&
+          v.probe.length === 3 &&
+          [...v.probe, v.yaw, v.pitch, v.zoom, v.lockedSize].every(Number.isFinite) &&
+          v.zoom >= 1e-12 &&
+          v.zoom <= 1000 &&
+          v.lockedSize >= 0 &&
+          typeof v.chain === 'boolean' &&
+          [0, 1, 2].includes(v.mode),
+      )
+      return () => {
+        yaw = v.yaw
+        pitch = v.pitch
+        zoom = v.zoom
+        point.fromArray(v.probe)
+        shapeSelect.selectedIndex = v.mode
+        lock(!!v.lockedSize)
+        lockedSize = v.lockedSize
+        sumMode(v.chain)
+        update()
+      }
+    },
+  )
   new ResizeObserver(paint).observe(canvas)
   return {
-    normal: () => frame(yaw,pitch).front.toArray(),
+    highlight: (index: number) => {
+      if (component !== index) {
+        component = index
+        paint()
+      }
+    },
+    normal: () => frame(yaw, pitch).front.toArray(),
     snapshot: () => ({
       probe: point.toArray(),
       yaw: ((yaw * 180) / Math.PI) % 360,

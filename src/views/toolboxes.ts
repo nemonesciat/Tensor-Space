@@ -11,6 +11,45 @@ export function constrain(b: Bounds, width: number, height: number) {
   }
 }
 let z = 50
+const windows = new Map<
+  string,
+  { panel: HTMLElement; open: () => void; close: () => void; position: (b: Bounds) => void }
+>()
+export function windowLayout() {
+  return Array.from(windows, ([id, { panel }]) => ({
+    id,
+    x: parseFloat(panel.style.left),
+    y: parseFloat(panel.style.top),
+    w: parseFloat(panel.style.width),
+    h: parseFloat(panel.style.height),
+  })).filter((v) => windows.get(v.id)!.panel.classList.contains('floating'))
+}
+export function showWindow(id: string) {
+  windows.get(id)?.open()
+}
+export function closeWindows() {
+  for (const p of windows.values()) p.close()
+}
+export function prepareWindows(list: ReturnType<typeof windowLayout>) {
+  if (
+    !Array.isArray(list) ||
+    list.length > windows.size ||
+    new Set(list.map((v) => v.id)).size !== list.length ||
+    list.filter((v) => ['diagramWindow', 'probePane'].includes(v.id)).length > 1
+  )
+    throw Error('Invalid window set')
+  for (const v of list)
+    if (!windows.has(v.id) || ![v.x, v.y, v.w, v.h].every(Number.isFinite) || v.w <= 0 || v.h <= 0)
+      throw Error('Invalid window')
+  return () => {
+    closeWindows()
+    for (const v of list) {
+      const p = windows.get(v.id)!
+      p.open()
+      p.position(v)
+    }
+  }
+}
 const panels = new Map<HTMLElement, () => void>()
 export function dockPanel(panel: HTMLElement) {
   panels.get(panel)?.()
@@ -108,6 +147,16 @@ export function toolbox(
     save()
   }
   panels.set(panel, close)
+  if (panel.id && !['matrixEditor', 'matrixLab'].includes(panel.id))
+    windows.set(panel.id, {
+      panel,
+      open,
+      close,
+      position: (b) => {
+        place(b)
+        save()
+      },
+    })
   launch.onclick = () => {
     if (active() && standalone) {
       front()

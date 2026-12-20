@@ -46,7 +46,10 @@
     ><input hidden type="file" accept=".json" id="benchFile" multiple />
   </div>
   <div class="benchBar" id="groupBar">
-    <button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
+    <button id="showObjects">Objects</button>
+<select id="workspacePreset" aria-label="Workspace preset">
+<option>Workspace…</option><option>Modeling</option><option>Differential geometry</option><option>Physics</option><option>Proof construction</option><option>Publication</option></select>
+<button id="upGroup" hidden>← Parent</button><b id="scopeName">Project</b>
     <button id="groupNodes">Group · Ctrl+G</button>
     <button id="expandMap">Expand</button>
     <span class="grow"></span

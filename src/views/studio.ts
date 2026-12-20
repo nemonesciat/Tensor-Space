@@ -1,3 +1,4 @@
+import { studioFile, check } from '../project/archive.ts'
 import katex from 'katex'
 import {
   advance,
@@ -8,7 +9,7 @@ import {
   frameAt,
   fresh,
   type History,
-  type readProof,
+  readProof,
 } from '../proofs/timeline.ts'
 import { formula } from '../schematic/probe.ts'
 import type { NodeResult, project } from '../schematic/schematic.ts'
@@ -16,7 +17,7 @@ import type { NodeResult, project } from '../schematic/schematic.ts'
 const $ = (id: string) => document.getElementById(id)!
 const field = (id: string) => $(id) as HTMLInputElement
 const button = (id: string) => $(id) as HTMLButtonElement
-export function studio() {
+export function studio(current: () => ReturnType<typeof project>) {
   const dialog = $('expandDialog') as HTMLDialogElement,
     rhs = $('proofRight') as HTMLSelectElement,
     route = $('proofRoute') as HTMLSelectElement
@@ -24,6 +25,32 @@ export function studio() {
     name = field('routeName'),
     board = $('pairBoard')
   const memory = new Map<string, History>()
+  studioFile.register(
+    'derivations',
+    () => {
+      const scene = current()
+      return Array.from(memory, ([key, history]) => {
+        const [source, path, left, right] = JSON.parse(key)
+        return {
+          format: 'tensor-space.proof/1',
+          scene: { ...scene, source },
+          path,
+          left,
+          right,
+          history,
+        }
+      }).filter((record) => record.scene.source === scene.source)
+    },
+    (records) => {
+      check(Array.isArray(records) && records.length <= 32)
+      const saved = records.map(readProof)
+      return () => {
+        memory.clear()
+        for (const { scene, path, c, history } of saved)
+          memory.set(JSON.stringify([scene.source, path, c.left, c.right]), history)
+      }
+    },
+  )
   let timer = 0
   function stop() {
     clearInterval(timer)

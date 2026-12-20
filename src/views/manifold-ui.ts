@@ -1,3 +1,4 @@
+import { studioFile, text } from '../project/archive.ts'
 import { travel, type relief } from '../tensorscript/fields/relief.ts'
 import { tidalView } from './tides-ui.ts'
 import { geometry, type Result } from '../tensorscript/fields/geometry.ts'
@@ -349,6 +350,20 @@ export function manifoldUI(insert: Insert) {
     drafts.set(key, src.value)
     run()
   }
+  studioFile.register(
+    'manifold',
+    () => src.value,
+    (raw) => {
+      text(raw)
+      return () => {
+        pause()
+        drafts.clear()
+        ex.value = 'custom'
+        src.value = raw
+        src.dispatchEvent(new Event('input'))
+      }
+    },
+  )
   src.oninput = () => {
     drafts.set(ex.value, src.value)
     clear()

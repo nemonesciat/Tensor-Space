@@ -1,3 +1,4 @@
+import { studioFile, check } from '../project/archive.ts'
 import { experiments, duration, evolve, inverse, snapshot } from '../physics/spin.ts'
 import { spinPlot } from './spin-plot.ts'
 import { toolbox } from './toolboxes.ts'
@@ -183,5 +184,42 @@ export function spinUI(insert: (code: string) => string) {
     edit(0)
   }
   select.onchange = get('spinRestore').onclick = restore
+  studioFile.register(
+    'spin',
+    () => ({ ps, current, t, preset: select.selectedIndex }),
+    (v) => {
+      check(
+        Array.isArray(v.ps) &&
+          v.ps.length > 0 &&
+          v.ps.length <= 12 &&
+          v.ps.every(
+            (p) =>
+              Number.isFinite(p.duration) &&
+              p.duration > 0 &&
+              p.duration <= 2 &&
+              Array.isArray(p.field) &&
+              p.field.length === 3 &&
+              p.field.every((n) => Number.isFinite(n) && Math.abs(n) <= 2),
+          ),
+      )
+      check(
+        Number.isInteger(v.preset) &&
+          !!experiments[v.preset] &&
+          Number.isInteger(v.current) &&
+          !!v.ps[v.current] &&
+          Number.isFinite(v.t) &&
+          v.t >= 0 &&
+          v.t <= duration(v.ps) + 1e-8,
+      )
+      return () => {
+        stop()
+        ps = v.ps
+        current = v.current
+        select.selectedIndex = v.preset
+        panel.querySelector('.spinTip')!.textContent = experiments[v.preset].tip
+        edit(v.t)
+      }
+    },
+  )
   restore()
 }

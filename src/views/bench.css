@@ -1607,7 +1607,7 @@ body.schematic #tabs #benchTab.on {
 }
 #tsrLab .dimCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(70px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
   gap: 5px;
   margin-top: 8px;
 }
@@ -1616,30 +1616,75 @@ body.schematic #tabs #benchTab.on {
   min-width: 0;
   padding: 6px 4px;
   gap: 4px;
-  background: linear-gradient(to top, #1d4a50 var(--magnitude,0%), #112336 var(--magnitude,0%));
+  background: linear-gradient(to top, #1d4a50 var(--magnitude, 0%), #112336 var(--magnitude, 0%));
 }
-#tsrLab .dimCards [aria-pressed=true] {border-color:#7ee9cf}
-#tsrLab .dimCards small {color:#7ee9cf}
-#tsrLab .dimCards [data-issue=true] small {color:#ffb489}
-#tsrLab .dimCards code, #tsrLab .dimGrid button {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tsrLab .dimBoard {display:flex;gap:18px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
-#tsrLab .dimBoard > div {display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
-#tsrLab .dimBoard .dimGrid {width:min(184px,100%);gap:3px}
-#tsrLab .dimGrid button {min-width:0;padding:0;aspect-ratio:1;max-height:40px;font:12px monospace;border-radius:4px;color:#98b2c9}
-#tsrLab .dimGrid [data-sign=positive] {background:#73dfce;color:#082334}
-#tsrLab .dimGrid [data-sign=negative] {background:#ffbc83;color:#35200d}
-#tsrLab .dimBoard code {color:#7ee9cf;font-size:16px}
-#tsrLab .dimGrid [aria-pressed=true] {outline:2px solid #ffcf80;outline-offset:0}
+#tsrLab .dimCards [aria-pressed='true'] {
+  border-color: #7ee9cf;
+}
+#tsrLab .dimCards small {
+  color: #7ee9cf;
+}
+#tsrLab .dimCards [data-issue='true'] small {
+  color: #ffb489;
+}
+#tsrLab .dimCards code,
+#tsrLab .dimGrid button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#tsrLab .dimBoard {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 12px 0 4px;
+  flex-wrap: wrap;
+}
+#tsrLab .dimBoard > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#tsrLab .dimBoard .dimGrid {
+  width: min(184px, 100%);
+  gap: 3px;
+}
+#tsrLab .dimGrid button {
+  min-width: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  max-height: 40px;
+  font: 12px monospace;
+  border-radius: 4px;
+  color: #98b2c9;
+}
+#tsrLab .dimGrid [data-sign='positive'] {
+  background: #73dfce;
+  color: #082334;
+}
+#tsrLab .dimGrid [data-sign='negative'] {
+  background: #ffbc83;
+  color: #35200d;
+}
+#tsrLab .dimBoard code {
+  color: #7ee9cf;
+  font-size: 16px;
+}
+#tsrLab .dimGrid [aria-pressed='true'] {
+  outline: 2px solid #ffcf80;
+  outline-offset: 0;
+}
 
-#bench .nodeValue[role="button"] {
+#bench .nodeValue[role='button'] {
   cursor: pointer;
   color: #92efd9;
 }
-#bench .nodeValue[role="button"]:hover {
+#bench .nodeValue[role='button']:hover {
   background: #1c4048;
 }
-#bench .nodeValue[role="button"]::before {
-  content: "↗ ";
+#bench .nodeValue[role='button']::before {
+  content: '↗ ';
   color: #92efd9;
 }
 #matrixEditor .matrixBody {
@@ -1726,59 +1771,97 @@ body.schematic #tabs #benchTab.on {
   gap: 6px;
   flex-wrap: wrap;
 }
-#matrixEditor [role="status"] {
+#matrixEditor [role='status'] {
   color: #ffce8c;
   font-size: 13px;
 }
 #matrixEditor [hidden] {
   display: none !important;
 }
-#tsrLab .numericSteps[hidden],#tsrLab .traceValue[hidden],#tsrLab .send[hidden]{display:none}
-#tsrLab .symbolReplay:not(:empty){
-  padding:12px;
-  background:#091827;
-  border:1px solid #315660;
-  border-radius:10px;
+#tsrLab .numericSteps[hidden],
+#tsrLab .traceValue[hidden],
+#tsrLab .send[hidden] {
+  display: none;
 }
-#tsrLab .wordProgress, #tsrLab .wordPath{
- display:flex;
- align-items:center;
- gap:6px;
- flex-wrap:wrap;
- color:#acbdd2;
- font-size:12px;
- margin:10px 0;
+#tsrLab .symbolReplay:not(:empty) {
+  padding: 12px;
+  background: #091827;
+  border: 1px solid #315660;
+  border-radius: 10px;
 }
-#tsrLab .wordProgress progress{flex:1;min-width:80px;accent-color:#72dfcf;height:8px}
-#tsrLab .words{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(134px,1fr));
- gap:6px;
- overflow:auto;
- max-height:260px;
+#tsrLab .wordProgress,
+#tsrLab .wordPath {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #acbdd2;
+  font-size: 12px;
+  margin: 10px 0;
 }
-#tsrLab .words button{
- font:14px ui-monospace,monospace;
- color:#84ebd9;
- background:#102637;
- text-align:left;
- padding:10px 6px;
- transition:opacity .3s,background .3s;
- overflow-wrap:anywhere;
+#tsrLab .wordProgress progress {
+  flex: 1;
+  min-width: 80px;
+  accent-color: #72dfcf;
+  height: 8px;
 }
-#tsrLab .words button small{display:inline-block;width:23px;font-size:10px;color:#9cb2c7}
-#tsrLab .words button[data-sign=negative]{color:#ffc18d}
-#tsrLab .words button.match{background:#283353;border-color:#9a9efa}
-#tsrLab .words button.gone{opacity:.45;text-decoration:line-through}
-#tsrLab .words button[aria-pressed=true]{box-shadow:inset 0 -2px #80edd8}
-#tsrLab .wordPath button{font-size:11px;padding:4px 6px}
-#tsrLab .wordResult{color:#95eee2;overflow-wrap:anywhere;max-height:96px;overflow:auto;margin:8px 0}
+#tsrLab .words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  gap: 6px;
+  overflow: auto;
+  max-height: 260px;
+}
+#tsrLab .words button {
+  font:
+    14px ui-monospace,
+    monospace;
+  color: #84ebd9;
+  background: #102637;
+  text-align: left;
+  padding: 10px 6px;
+  transition:
+    opacity 0.3s,
+    background 0.3s;
+  overflow-wrap: anywhere;
+}
+#tsrLab .words button small {
+  display: inline-block;
+  width: 23px;
+  font-size: 10px;
+  color: #9cb2c7;
+}
+#tsrLab .words button[data-sign='negative'] {
+  color: #ffc18d;
+}
+#tsrLab .words button.match {
+  background: #283353;
+  border-color: #9a9efa;
+}
+#tsrLab .words button.gone {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+#tsrLab .words button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px #80edd8;
+}
+#tsrLab .wordPath button {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+#tsrLab .wordResult {
+  color: #95eee2;
+  overflow-wrap: anywhere;
+  max-height: 96px;
+  overflow: auto;
+  margin: 8px 0;
+}
 #matrixEditor .matrixPreview svg {
-  display:block;
-  width:100%;
-  background:#081522;
-  border-radius:8px;
-  margin:10px 0;
+  display: block;
+  width: 100%;
+  background: #081522;
+  border-radius: 8px;
+  margin: 10px 0;
 }
 
 #cameraDialog > div {
@@ -1807,16 +1890,110 @@ body.schematic #tabs #benchTab.on {
 }
 
 #diagramWindow {
- display:flex;
- flex-direction:column;
- min-width:0;
- min-height:0;
- flex:1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
 }
-#benchSurface:has(#diagramWindow.floating) #plotHandle {display:none}
-#benchSurface:has(#diagramWindow.floating) #probePane {flex:1}
-#bench #diagramWindow.floating #benchGraph {min-height:0}
-#bench #workspaceLayout {max-width:min(245px,85vw);color:#93ead9}
-@media (min-width:801px) and (max-width:1650px) and (max-height:925px){
- #diagramWindow:not(.floating){min-height:212px}
+#benchSurface:has(#diagramWindow.floating) #plotHandle {
+  display: none;
+}
+#benchSurface:has(#diagramWindow.floating) #probePane {
+  flex: 1;
+}
+#bench #diagramWindow.floating #benchGraph {
+  min-height: 0;
+}
+#bench #workspaceLayout {
+  max-width: min(245px, 85vw);
+  color: #93ead9;
+}
+@media (min-width: 801px) and (max-width: 1650px) and (max-height: 925px) {
+  #diagramWindow:not(.floating) {
+    min-height: 212px;
+  }
+}
+
+#projectDialog {
+  width: min(530px, 94vw);
+  color: #e3f4ff;
+  background: #101e30;
+  border: 1px solid #42718b;
+  border-radius: 14px;
+  padding: 24px;
+  line-height: 1.6;
+}
+#projectDialog::backdrop {
+  background: #050a14ba;
+}
+#projectDialog [role='status'],
+#componentDetail {
+  color: #ffd68a;
+  overflow-wrap: anywhere;
+}
+#objectExplorer .kit {
+  padding: 14px;
+}
+#objectExplorer .kit button,
+#objectExplorer input {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+#objectExplorer h4 {
+  color: #85f5d7;
+  margin: 16px 0 8px;
+}
+#bench #objectExplorer .kit button.on {
+  border-color: #55eaca;
+  background: #163e41;
+}
+#probePane.objectMode :is(#probeTools, #probeWorld, #probeData) {
+  display: none !important;
+}
+#objectBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+}
+#objectBody h3 {
+  color: #9feadf;
+}
+#componentLink {
+  padding: 8px 14px;
+  color: #ffce63;
+  background: #162334;
+}
+.componentGrid {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  overflow: auto;
+  padding: 4px;
+}
+#bench .componentGrid button {
+  font:
+    14px Consolas,
+    monospace;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+}
+#bench .componentGrid .chosenCell {
+  outline: 2px solid #ffd86a;
+  outline-offset: 1px;
+}
+#bench .expressionLine {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-family: Consolas, monospace;
+}
+#bench .mathCard.inputLink {
+  border-color: #dea957;
 }

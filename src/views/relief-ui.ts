@@ -1,8 +1,9 @@
+import { studioFile, check } from '../project/archive.ts'
 import { fieldPaint } from './field-paint.ts'
 import { gramView } from './gram-view.ts'
 import { lab, fmt, type Insert } from './lab-kit.ts'
 import { scene, terrain, paths, type Scene } from './relief-plot.ts'
-import { travel, type Pin } from '../tensorscript/fields/relief.ts'
+import { relief, travel, type Pin } from '../tensorscript/fields/relief.ts'
 import { drawSphere } from './sphere-draw.ts'
 
 export function reliefUI(insert: Insert) {
@@ -406,6 +407,61 @@ export function reliefUI(insert: Insert) {
     } else if (!m) load(0)
     open()
   })
+  studioFile.register(
+    'sculptor',
+    () => ({
+      pins: m ? pins : [initial],
+      active,
+      raised,
+      yaw,
+      pitch,
+      zoom,
+      tick: +tick.value,
+      preset: preset.selectedIndex,
+      field: !fieldBox.hidden,
+      gram: !gramBox.hidden,
+      wide: q('[data-bundle]').classList.contains('wideCloud'),
+    }),
+    (raw) => {
+      check(
+        Array.isArray(raw.pins) &&
+          raw.pins.length <= 3 &&
+          Number.isInteger(raw.active) &&
+          raw.active >= 0 &&
+          raw.active < Math.max(1, raw.pins.length),
+      )
+      relief(raw.pins)
+      check(
+        [raw.yaw, raw.pitch, raw.zoom].every(Number.isFinite) &&
+          raw.zoom >= 0.125 &&
+          raw.zoom <= 100 &&
+          Number.isInteger(raw.tick) &&
+          raw.tick >= 0 &&
+          raw.tick <= 192 &&
+          [raw.field, raw.gram, raw.wide, raw.raised].every((v) => typeof v === 'boolean') &&
+          Number.isInteger(raw.preset) &&
+          raw.preset >= 0 &&
+          raw.preset < preset.options.length,
+      )
+      return () => {
+        history.length = 0
+        pins = raw.pins
+        active = raw.active
+        raised = raw.raised
+        yaw = raw.yaw
+        pitch = raw.pitch
+        zoom = raw.zoom
+        tick.value = String(raw.tick)
+        preset.selectedIndex = raw.preset
+        q('[data-top]').setAttribute('aria-pressed', String(!raised))
+        showField(raw.field)
+        showGram(raw.gram)
+        if (raw.wide !== q('[data-bundle]').classList.contains('wideCloud'))
+          q('[data-wide]').click()
+        rebuild()
+      }
+    },
+  )
   new MutationObserver(() => {
     if (panel.hidden) pause()
     else if (!m) load(0)

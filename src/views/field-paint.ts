@@ -1,3 +1,4 @@
+import { studioFile, check } from '../project/archive.ts'
 import { scalarDerivatives } from '../tensorscript/fields/differential.ts'
 import type { Scene } from './relief-plot.ts'
 
@@ -188,6 +189,36 @@ export function fieldPaint(box: HTMLElement, refresh: () => void) {
     tool.selectedIndex = color.selectedIndex = 0
     previous = undefined
   }
+  studioFile.register(
+    'paint',
+    () => ({ spots, x, y, color: color.selectedIndex }),
+    (raw) => {
+      check(
+        Array.isArray(raw.spots) &&
+          raw.spots.length <= 8 &&
+          [0, 1].includes(raw.color) &&
+          [raw.x, raw.y].every(Number.isFinite) &&
+          Math.abs(raw.x) <= 4 &&
+          Math.abs(raw.y) <= 3,
+      )
+      for (const b of raw.spots)
+        check(
+          [b.x, b.y, b.sign, b.width ?? 1].every(Number.isFinite) &&
+            Math.abs(b.x) <= 4 &&
+            Math.abs(b.y) <= 3 &&
+            Math.abs(b.sign) <= 3 &&
+            (b.width ?? 1) >= 0.25 &&
+            (b.width ?? 1) <= 2,
+        )
+      return () => {
+        reset()
+        spots = raw.spots
+        x = raw.x
+        y = raw.y
+        color.selectedIndex = raw.color
+      }
+    },
+  )
   reset()
   q('[data-start]').onclick = () => {
     reset()

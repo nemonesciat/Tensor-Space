@@ -1,3 +1,4 @@
+import { studioFile, text } from '../project/archive.ts'
 import {
   compileFields,
   fieldReport,
@@ -243,6 +244,17 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       clear((e as Error).message)
     }
   }
+  studioFile.register(
+    'script',
+    () => source.value,
+    (raw) => {
+      text(raw)
+      return () => {
+        source.value = raw
+        source.dispatchEvent(new Event('input'))
+      }
+    },
+  )
   source.oninput = () => clear('Source changed. Run to refresh the trace.')
   source.onkeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

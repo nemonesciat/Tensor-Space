@@ -1,6 +1,9 @@
-import {sheetsUI} from './sheets-ui.ts'
-import {reliefUI} from './relief-ui.ts'
-import {feedbackUI} from './feedback-ui.ts'
+import { indices } from '../project/components.ts'
+import { objectView } from './object-view.ts'
+import { studioFile, check, text } from '../project/archive.ts'
+import { sheetsUI } from './sheets-ui.ts'
+import { reliefUI } from './relief-ui.ts'
+import { feedbackUI } from './feedback-ui.ts'
 import { manifoldUI } from './manifold-ui.ts'
 import { signature } from '../schematic/typed.ts'
 import { spectrumPanel } from './spectrum-ui.ts'
@@ -297,7 +300,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('libraryResult').textContent = (e as Error).message
     }
   }
-  const openStudio = studio()
+  const openStudio = studio(() => scene)
   $('expandMap').onclick = () => {
     if (!clean()) return
     try {
@@ -405,6 +408,24 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     })
   }
   $('newSheet').onclick = () => openSheet()
+  function focusObject(name: string) {
+    if (!nodes.some((n) => n.name === name)) return
+    select(name)
+    const p = positions.get(name)!
+    graph.scrollTo(Math.max(0, p[0] - graph.clientWidth / 2), Math.max(0, p[1] - 65))
+  }
+  root.addEventListener('object-enter', () => {
+    const n = nodes.find((n) => n.name === selected)
+    if (n?.inner) enter(n)
+  })
+  const viewport = objectView((index) => {
+    paintProbe.highlight(index)
+    const n = nodes.find((n) => n.name === selected)
+    const detail = document.getElementById('componentDetail')
+    if (detail && n)
+      detail.textContent =
+        index < 0 ? '' : n.name + '[' + indices(n, index) + '] = ' + n.value[index]
+  })
   function inspect() {
     const box = $('nodeInfo'),
       n = nodes.find((n) => n.name === selected)!
@@ -447,6 +468,15 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         )
         .join('\n\n')
     box.append(title, el('p', n.help), values)
+    const detail = el('div', '')
+    detail.id = 'componentDetail'
+    box.append(detail)
+    viewport(nodes, n, path, focusObject)
+    root.dispatchEvent(
+      new CustomEvent('object-change', {
+        detail: { list: nodes, path, selected, choose: focusObject },
+      }),
+    )
     if (n.kind === 'map' && !path.length) {
       const edit = el('button', '↗ Matrix editor', 'on')
       edit.onclick = () => editMatrix(n)
@@ -635,6 +665,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       card.classList.toggle('chosen', (card as HTMLElement).dataset.name === name)
     }
     lines()
+    const deps = nodes.find((n) => n.name === selected)?.deps ?? []
+    for (const card of $('benchCards').querySelectorAll<HTMLElement>('.mathCard'))
+      card.classList.toggle('inputLink', deps.includes(card.dataset.name!))
+    for (const wire of $('cables').querySelectorAll<SVGPathElement>('path'))
+      wire.classList.toggle('traced', wire.dataset.to === selected)
     inspect()
   }
   function render() {
@@ -1090,5 +1125,43 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('benchTab').onclick = () => show(true)
   for (const id of ['modelTab', 'spaces', 'network', 'branchTab', 'curvature', 'proofTab'])
     $(id).addEventListener('click', () => show(false))
+  studioFile.register(
+    'schematic',
+    () => ({
+      scene,
+      path,
+      selected,
+      draft: nodes.length ? source.value : scene.source,
+      timeline: !$('motion').hidden,
+    }),
+    (raw) => {
+      const checked = project(raw.scene)
+      text(raw.draft)
+      check(Array.isArray(raw.path) && raw.path.length <= 64 && typeof raw.timeline === 'boolean')
+      let level = runProgram(checked.source, checked.t)
+      for (const key of raw.path) {
+        const inner = level.find((n) => n.name === key)?.inner
+        check(inner, 'Unknown compound')
+        level = inner
+      }
+      check(
+        level.some((n) => n.name === raw.selected),
+        'Unknown selected node',
+      )
+      return () => {
+        motion.stop()
+        motion.open(false)
+        past.length = future.length = 0
+        path = raw.path
+        selected = raw.selected
+        if (!commit(checked, false)) throw Error('Invalid schematic')
+        motion.open(raw.timeline)
+        inspect()
+        source.value = raw.draft
+        if (raw.draft !== scene.source) source.dispatchEvent(new Event('input'))
+      }
+    },
+  )
+  viewport.register()
   return load
 }

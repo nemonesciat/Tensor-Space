@@ -1,3 +1,5 @@
+import { studioFile } from '../project/archive.ts'
+import { modelData, readModel } from '../project/model.ts'
 import { walkUI } from './walk-ui.ts'
 import { ambientView } from './ambient-ui.ts'
 import * as T from 'three'
@@ -437,7 +439,7 @@ export function modelUI(
   $('modelTab').onclick = () => {
     activate(true)
     if (!webgl) walk(true)
-    else if (!result) load('mobius')
+    else if (!result) apply(current, points, true, false)
   }
   for (const id of ['branchTab', 'curvature', 'network', 'spaces', 'proofTab'])
     $(id).addEventListener('click', () => activate(false))
@@ -517,6 +519,23 @@ export function modelUI(
           result.vertices.map((v) => [...v.p, ...v.q, v.w].join(',')).join('\n'),
       )
   }
+  studioFile.register(
+    'model',
+    () => modelData(current, points),
+    (raw) => {
+      const saved = readModel(raw)
+      return () => {
+        if (webgl && result) {
+          if (!apply(saved.model, saved.points, true, false)) throw Error('Model restore failed.')
+        } else {
+          current = saved.model
+          points = saved.points
+          fill(current)
+        }
+        undo.length = 0
+      }
+    },
+  )
   return (id: string, computed?: number[]) => {
     walk(id === 'walk', id === 'walk')
     if (id === 'walk') return

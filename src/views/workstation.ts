@@ -28,7 +28,7 @@ export function workstation() {
   get('benchTab').title = get('saveBench').title =
     'Save schematic stores the Workbench schematic. Export lab results separately.'
   get('modelTab').title = 'Model has its own plugin export.'
-  get('proofTab').title = 'Separate proof workspace.'
+  get('proofTab').title = 'Project… includes the bilinear proof sheet.'
   const diagram = get('diagramWindow'),
     plot = get('probePane')
   const trigger = document.createElement('button')

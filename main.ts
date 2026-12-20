@@ -1,3 +1,7 @@
+import { projectUI } from './src/views/project-ui.ts'
+import { studioFile } from './src/project/archive.ts'
+import { validate as validateSpaces } from './src/views/lab.ts'
+import { validateCurve } from './src/geometry/curvature.ts'
 import { workstation } from './src/views/workstation.ts'
 import { launchJourney } from './src/workshops/feedback.ts'
 import { installToolboxes } from './src/views/toolboxes.ts'
@@ -859,7 +863,7 @@ function refresh() {
         : '<i class="swatch" style="background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)"></i>Phase 0 → 2π'
   ;($('undo') as HTMLButtonElement).disabled = !historyStack.length
 }
-function restore(s: string) {
+function restore(s: string, validateOnly = false) {
   const d = JSON.parse(s),
     ns: Tensor[] = d.nodes
   if (
@@ -902,6 +906,12 @@ function restore(s: string) {
       throw Error()
   }
   if (d.vertex !== undefined) validateVertex(d.vertex)
+  if (validateOnly) {
+    validateSpaces(d.spaces)
+    validateCurve(d.curvature)
+    validateVertex(d.vertex)
+    return
+  }
   lab.restore(d.spaces)
   curves.restore(d.curvature)
   vertex.restore(d.vertex)
@@ -1086,8 +1096,29 @@ const loadBench = benchUI(
       }
     : undefined,
 )
+studioFile.register(
+  'network',
+  () => JSON.parse(snapshot()),
+  (raw) => {
+    const data = JSON.stringify(raw)
+    restore(data, true)
+    return () => {
+      restore(data)
+      historyStack.length = 0
+    }
+  },
+)
 installToolboxes()
 workstation()
+projectUI(
+  () => nodes.map((n) => n.id),
+  (id) => {
+    if (!nodes.some((n) => n.id === id)) return
+    selected = id
+    $(renderer ? 'network' : 'spaces').click()
+    refresh()
+  },
+)
 lab.preset(1)
 library((l) => {
   if (l.kind === 'feedback') {

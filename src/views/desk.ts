@@ -1,3 +1,4 @@
+import { studioFile } from '../project/archive.ts'
 import { leanReader } from './lean-ui.ts'
 import { exampleSheet, replay, rings, type Sheet } from '../geometry/diagonal.ts'
 const $ = (id: string) => document.getElementById(id)!
@@ -213,5 +214,13 @@ export function desk() {
     }
     file.value = ''
   }
+  studioFile.register(
+    'proof',
+    () => sheet,
+    (raw) => {
+      replay(raw)
+      return () => set(raw)
+    },
+  )
   paint()
 }

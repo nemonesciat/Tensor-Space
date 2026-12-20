@@ -1,3 +1,4 @@
+import { studioFile } from '../project/archive.ts'
 import { Vector3 as V } from 'three'
 import { journey, defaultWalk, readWalk, type Walk } from '../geometry/journey.ts'
 const $ = (id: string) => document.getElementById(id)!
@@ -329,5 +330,17 @@ export function walkUI() {
   }
   $('walk3').onclick = () => show(true)
   $('exitWalk').onclick = () => show(false)
+  studioFile.register(
+    'walk',
+    () => w,
+    (raw) => {
+      const saved = readWalk(raw)
+      return () => {
+        stop()
+        w = saved
+        sync()
+      }
+    },
+  )
   return show
 }

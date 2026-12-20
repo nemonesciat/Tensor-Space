@@ -1,3 +1,4 @@
+import { studioFile, check } from '../project/archive.ts'
 import { cell, coords, diffuse, edges, sheetSource, type Seam } from '../algebra/sheets.ts'
 import { lab, fmt } from './lab-kit.ts'
 
@@ -176,6 +177,57 @@ export function sheetsUI() {
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 4000)
   }
+  studioFile.register(
+    'sheets',
+    () => ({
+      index,
+      values,
+      initial,
+      steps,
+      seam: seam.value,
+      dim: dim.value,
+      rate: +rate.value,
+      gap: +gap.value,
+    }),
+    (raw) => {
+      check(
+        [raw.initial, raw.values].every(
+          (a) =>
+            Array.isArray(a) &&
+            a.length === 256 &&
+            a.every((v) => Number.isFinite(v) && Math.abs(v) <= 10.00001),
+        ),
+      )
+      check(
+        Number.isInteger(raw.index) &&
+          raw.index >= 0 &&
+          raw.index < 256 &&
+          Number.isSafeInteger(raw.steps) &&
+          raw.steps >= 0 &&
+          ['open', 'wrap', 'flip'].includes(raw.seam) &&
+          ['2', '3', '4'].includes(raw.dim) &&
+          [raw.rate, raw.gap].every(Number.isFinite) &&
+          raw.rate >= 0 &&
+          raw.rate <= 0.125 &&
+          raw.gap >= 18 &&
+          raw.gap <= 80,
+      )
+      return () => {
+        pause()
+        index = raw.index
+        values = raw.values
+        initial = raw.initial
+        steps = raw.steps
+        seam.value = raw.seam
+        dim.value = raw.dim
+        rate.value = String(raw.rate)
+        gap.value = String(raw.gap)
+        tool.selectedIndex = 0
+        links = edges(raw.seam as Seam, +raw.dim)
+        paint()
+      }
+    },
+  )
   new MutationObserver(() => {
     if (panel.hidden) pause()
   }).observe(panel, { attributeFilter: ['hidden'] })
