@@ -251,3 +251,51 @@
   overflow-wrap: anywhere;
   color: #a6f9e4;
 }
+
+#reliefLab .ranges input[type='number'] {
+  flex: 0 0 76px;
+  min-width: 0;
+  width: 76px;
+}
+#reliefLab .wideCloud {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+#reliefLab .wideCloud [data-cloud] {
+  max-width: min(100%, 78dvh);
+}
+@container (max-width:720px) {
+  #reliefLab .wideCloud {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #reliefLab .wideCloud > div:last-child {
+    order: -1;
+  }
+}
+
+#reliefLab [data-fieldbox] input[type='number'] {
+  width: 72px;
+  min-width: 0;
+}
+
+#sheetLab .kit {
+  container-type: inline-size;
+}
+#sheetLab .reliefColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+}
+#sheetLab canvas {
+  margin: 8px 0;
+  cursor: crosshair;
+}
+#sheetLab output {
+  display: block;
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+@container (max-width:680px) {
+  #sheetLab .reliefColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

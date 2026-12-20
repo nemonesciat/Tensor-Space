@@ -40,3 +40,19 @@ The gold ray starts at (−3.2, 0) with unit spatial speed. The graph below show
 2. Switch to Δg f. Choose Paint peak or Paint well and click the upper map. Teal and amber represent positive and negative values of the selected quantity. Flatten removes all metric pins. Compare the two Laplacians, then Undo to restore the pins.
 3. Save probe .tsr captures the current point. Paste into My source in the Manifold Laboratory. Save .tsr below the ray plot and Open in Manifold Laboratory instead use the geodesic launch point. Keep Scalar field open to include the field in those exports. The two spectator coordinates do not enter f. Each probe is a numerical evaluation.
 4. In the laboratory select Sphere · height and Laplacian. Compare L with −2f as the point moves. Inspect dual and df, then H and D. The check node compares two traces that share the same Hessian.
+
+## Camera and precision controls · 0.55
+
+Use the number fields beside the pin sliders. Strength and Width affect the next peak or well. A spot of magnitude A and width b contributes ±A exp(−r²/b²). Width ranges from 0.25 to 2. The fixed map samples can miss a narrow extremum, so use the white point to inspect local values.
+
+In Free-fall cloud, drag to orbit and use the wheel or −/+ to zoom. Enlarge allocates more room to the cloud. Fit now sets magnification using the current separation. Later frames may extend past the canvas. Reset view restores the reference camera with one scale for the entire trajectory. Camera changes leave physical measurements alone.
+
+## Stitched sheets
+
+[Open the workshop](https://nemonesciat.github.io/Tensor-Space/sheets-055.html#stitched). Each tile is an xy sheet. Move across columns for z, down rows for w. Select a cell to open its cube at fixed w. Layer spacing changes only the drawing. Paint and Erase act on one cell at a time.
+
+Start with Pulse and press Step. Look at the lower left corner of the first sheet. With the flipped join, the pulse at (3,0,0,0) reaches (0,3,0,0). Rewind and choose a straight join. Now it reaches (0,0,0,0). Open faces block this transfer. Switch the dimension selector to decouple adjacent cubes or layers. Rewind restores values while keeping the current coupling choices.
+
+Each step adds r times the sum of neighbor differences to each site using the old array. The graph has at most eight neighbors per site, so 0 ≤ r ≤ 1/8 gives a convex combination. Every edge contributes equal and opposite increments at its endpoints. Total sum is conserved up to floating-point rounding. Editing starts a new experiment.
+
+Save T exports a four-slot TensorScript array in w,z,y,x order with x fastest. The sites are discrete samples of a scalar field. Array order alone implies no geometric tensor transformation law. The seam and evolution settings stay in Tensor Space.

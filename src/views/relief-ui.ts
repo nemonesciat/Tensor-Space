@@ -17,10 +17,11 @@ export function reliefUI(insert: Insert) {
  <div class="ranges"></div>
  <div data-fieldbox hidden></div>
  <div data-gram hidden></div>
- <div class="reliefColumns"><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
+ <div class="reliefColumns" data-bundle><div><canvas data-chart width="1600" height="1114" aria-label="Editable metric with eleven geodesics and signed separation graph"></canvas>
  <div class="controls"><button data-play class="prep">Play</button><input class="grow" aria-label="Proper time" data-tick type="range" min="0" max="192" value="132"><button data-focus-time>First focus</button><button data-end>End</button></div>
  <p>Height shows mean log length φ. Ellipses are local metric unit circles. <b style="color:#62efd7">Teal K &gt; 0</b> focuses nearby paths. <b style="color:#ffae61">Amber K &lt; 0</b> spreads them. The graph tracks signed separation J along the gold path.</p>
- </div><div><strong>Free-fall cloud</strong><canvas data-cloud width="800" height="600" aria-label="Cloud in a parallel frame. Drag to orbit."></canvas>
+ </div><div><strong>Free-fall cloud</strong>
+ <div class="controls"><button data-smaller aria-label="Zoom out">−</button><button data-bigger aria-label="Zoom in">+</button><button data-fit>Fit now</button><button data-wide>Enlarge</button><button data-camera>Reset view</button></div><small data-scale></small><canvas data-cloud width="800" height="600" aria-label="Cloud in a parallel frame. Drag to orbit."></canvas>
  <output data-reading></output><p data-note></p><button data-insert>Insert separation map</button></div></div>
  <div class="controls"><button class="prep" data-send>Open in Manifold Laboratory</button><button data-save>Save .tsr</button></div>
  <details><summary>Live TensorScript · metric and curvature</summary><pre data-code style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
@@ -71,6 +72,7 @@ export function reliefUI(insert: Insert) {
     pitch = 0.26,
     m: Scene,
     scale = 1,
+    zoom = 1,
     playing = false
   const history: Pin[][] = []
   const remember = () => {
@@ -81,11 +83,23 @@ export function reliefUI(insert: Insert) {
   const sliders = keys.map((key, i) => {
     const label = document.createElement('label'),
       s = document.createElement('input'),
-      out = document.createElement('span')
+      out = document.createElement('input')
     s.type = 'range'
     s.min = ['-.4', '.55', '-3.5', '-2.5', '0', '-180'][i]
     s.max = ['.4', '1.6', '3.5', '2.5', '.25', '180'][i]
     s.step = i === 5 ? '1' : '.01'
+    out.type = 'number'
+    out.min = s.min
+    out.max = s.max
+    out.step = s.step
+    out.setAttribute('aria-label', 'Pin ' + key)
+    out.onchange = () => {
+      if (out.value && out.validity.valid && pins.length) {
+        remember()
+        pins[active][key] = out.valueAsNumber
+      }
+      rebuild()
+    }
     label.append(['Height', 'Width', 'x', 'y', 'Stretch', 'Axis °'][i], s, out)
     q('.ranges').append(label)
     let pending = false
@@ -123,10 +137,11 @@ export function reliefUI(insert: Insert) {
       ],
       yaw,
       pitch,
-      scale,
+      scale * zoom,
       '#66ebd3',
       true,
     )
+    q('[data-scale]').textContent = fmt(zoom) + '× · wheel to zoom · drag to orbit'
     q('[data-reading]').textContent =
       'τ ' +
       fmt(p.s) +
@@ -159,7 +174,8 @@ export function reliefUI(insert: Insert) {
     q('[data-remove]').disabled = pin.disabled = !pins.length
     for (const { key, s, out } of sliders) {
       s.disabled = !pins.length
-      out.textContent = pins.length ? (s.value = String(pins[active][key] ?? 0)) : '—'
+      out.disabled = !pins.length
+      out.value = pins.length ? (s.value = String(pins[active][key] ?? 0)) : ''
     }
     m = scene(pins, raised)
     scale = 110 / Math.max(1, ...m.central.map((p) => Math.abs(p.j)))
@@ -299,6 +315,27 @@ export function reliefUI(insert: Insert) {
     } else p.height = limit(start.height + (y - b) / 200, 0.4)
     rebuild()
   }
+  function magnify(z: number) {
+    zoom = Math.max(0.125, Math.min(100, z))
+    paint()
+  }
+  cloud.onwheel = (e) => {
+    e.preventDefault()
+    magnify(zoom * Math.exp(-0.002 * e.deltaY))
+  }
+  q('[data-smaller]').onclick = () => magnify(zoom / 1.3)
+  q('[data-bigger]').onclick = () => magnify(zoom * 1.3)
+  q('[data-fit]').onclick = () =>
+    magnify(115 / (scale * Math.max(1, Math.abs(m.central[+tick.value].j))))
+  q('[data-wide]').onclick = () => {
+    const wide = q('[data-bundle]').classList.toggle('wideCloud')
+    q('[data-wide]').textContent = wide ? 'Compact' : 'Enlarge'
+  }
+  q('[data-camera]').onclick = () => {
+    yaw = 0.55
+    pitch = 0.26
+    magnify(1)
+  }
   cloud.onpointerdown = (e) => {
     cloud.setPointerCapture(e.pointerId)
     x = e.clientX
@@ -348,13 +385,11 @@ export function reliefUI(insert: Insert) {
   }
   q('[data-send]').onclick = () => {
     pause()
-    document
-      .getElementById('bench')!
-      .dispatchEvent(
-        new CustomEvent('sculpted-field', {
-          detail: { ...m.field, source: q('[data-code]').textContent },
-        }),
-      )
+    document.getElementById('bench')!.dispatchEvent(
+      new CustomEvent('sculpted-field', {
+        detail: { ...m.field, source: q('[data-code]').textContent },
+      }),
+    )
   }
   q('[data-save]').onclick = () => {
     const a = document.createElement('a')

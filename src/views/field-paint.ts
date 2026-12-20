@@ -1,10 +1,10 @@
 import { scalarDerivatives } from '../tensorscript/fields/differential.ts'
 import type { Scene } from './relief-plot.ts'
 
-export type Brush = { x: number; y: number; sign: number }
+export type Brush = { x: number; y: number; sign: number; width?: number }
 type Plane = Scene['field']
 export function painted(plane: Plane, brushes: Brush[]) {
-  // Gaussian spots of unit width. The corresponding .tsr uses generic expression jets.
+  // Gaussian spots with adjustable width. The corresponding .tsr uses generic expression jets.
   function at(x: number, y: number) {
     let v = 0,
       dx = 0,
@@ -13,15 +13,18 @@ export function painted(plane: Plane, brushes: Brush[]) {
       xy = 0,
       yy = 0
     for (const b of brushes) {
-      const u = x - b.x,
+      let u = x - b.x,
         w = y - b.y,
-        a = b.sign * Math.exp(-u * u - w * w)
+        q = 1 / (b.width ?? 1) ** 2,
+        a = b.sign * Math.exp(-q * (u * u + w * w))
       v += a
+      u *= q
+      w *= q
       dx -= 2 * u * a
       dy -= 2 * w * a
-      xx += (4 * u * u - 2) * a
+      xx += (4 * u * u - 2 * q) * a
       xy += 4 * u * w * a
-      yy += (4 * w * w - 2) * a
+      yy += (4 * w * w - 2 * q) * a
     }
     const g = plane.sample(x, y)
     const inv = [g.G, -g.F, -g.F, g.E].map((z) => z / Math.exp(4 * g.phi))
@@ -30,7 +33,19 @@ export function painted(plane: Plane, brushes: Brush[]) {
     return { ...f, ...scalarDerivatives(f, inv, gamma) }
   }
   const formula =
-    brushes.map((b) => b.sign + '*exp(-((x-(' + b.x + '))^2+(y-(' + b.y + '))^2))').join('+') || '0'
+    brushes
+      .map(
+        (b) =>
+          b.sign +
+          '*exp(-((x-(' +
+          b.x +
+          '))^2+(y-(' +
+          b.y +
+          '))^2)*' +
+          1 / (b.width ?? 1) ** 2 +
+          ')',
+      )
+      .join('+') || '0'
   const source = [
     plane.source,
     'f = scalarfield(g; ' + formula + ')',
@@ -108,12 +123,15 @@ export function fieldPaint(box: HTMLElement, refresh: () => void) {
   box.innerHTML = `<div class="controls"><strong>Scalar field</strong>
  <select aria-label="Field tool" data-tool><option>Probe</option><option>Paint peak</option><option>Paint well</option></select>
  <select aria-label="Field colors" data-color><option>Color by f</option><option>Color by Δg f</option></select>
+ <label>Strength <input type="number" min=".1" max="3" step=".1" value="1" data-strength></label><label>Width <input type="number" min=".25" max="2" step=".05" value="1" data-width></label>
  <button data-back>Undo spot</button><button data-erase>Clear field</button><button data-start>Reset field</button></div>
  <div class="reliefColumns"><div><canvas width="1440" height="960" data-map aria-label="Scalar field and metric gradient, x from −4 to 4 and y from −8/3 to 8/3"></canvas>
  <small>Drag to probe. Click to stamp up to eight spots. Teal is positive, amber negative. Arrows show gradient direction with compressed length.</small></div>
  <div><strong>At the white point</strong><output></output><button data-snapshot>Save probe .tsr</button><p>Gold shows the flat gradient. Violet shows the metric gradient. Lower its index to recover df. Turn Axis above and watch which quantities stay fixed.</p>
  <small>Save .tsr includes the field. The Manifold Laboratory follows it along the central ray from launch.</small></div></div>`
   const q = (s: string) => box.querySelector<HTMLButtonElement>(s)!
+  const strength = box.querySelector<HTMLInputElement>('[data-strength]')!,
+    width = box.querySelector<HTMLInputElement>('[data-width]')!
   const canvas = box.querySelector('canvas')!,
     c = canvas.getContext('2d')!
   const layer = document.createElement('canvas')
@@ -160,6 +178,7 @@ export function fieldPaint(box: HTMLElement, refresh: () => void) {
     refresh()
   }
   function reset() {
+    strength.value = width.value = '1'
     spots = [
       { x: 0.8, y: 0.45, sign: 1 },
       { x: -1.25, y: -0.6, sign: -1 },
@@ -197,7 +216,16 @@ export function fieldPaint(box: HTMLElement, refresh: () => void) {
       3,
     )
     if (stamp && tool.selectedIndex && spots.length < 8) {
-      spots.push({ x, y, sign: tool.selectedIndex === 1 ? 1 : -1 })
+      for (const input of [strength, width]) {
+        input.required = true
+        if (!input.reportValidity()) return
+      }
+      spots.push({
+        x,
+        y,
+        width: +width.value,
+        sign: (tool.selectedIndex === 1 ? 1 : -1) * Number(strength.value),
+      })
       invalidate()
     } else probe()
   }

@@ -208,6 +208,7 @@ test('painted field matches emitted TensorScript for a full brush palette and ti
   const spots = Array.from({ length: 8 }, (_, i) => ({
     x: i * 0.63 - 2,
     y: i * 0.2 - 0.5,
+    width: 0.25 + i * 0.2,
     sign: i % 2 ? -1 : 1,
   }))
   for (const plane of [scene([], false).field, scene(pins, false).field]) {
@@ -239,4 +240,26 @@ test('painted field matches emitted TensorScript for a full brush palette and ti
     }
     assert.equal(geometry(painted(plane, []).source).nodes.at(-1).data[0], 0)
   }
+})
+
+import { cell, coords, edges, diffuse, sheetSource } from '../src/algebra/sheets.ts'
+test('sheet seams and axis couplings transfer mass to exactly the indicated neighbors', () => {
+  const seed = Array(256).fill(0)
+  seed[3] = 1
+  for (let i = 0; i < 256; i++) assert.equal(cell(...coords(i)), i)
+  for (const dim of [2, 3, 4])
+    for (const seam of ['open', 'wrap', 'flip']) {
+      const links = edges(seam, dim)
+      const next = diffuse(seed, links, 0.1)
+      assert.equal(next[0], seam === 'wrap' ? 0.1 : 0)
+      assert.equal(next[12], seam === 'flip' ? 0.1 : 0)
+      assert.equal(next[19], dim >= 3 ? 0.1 : 0)
+      assert.equal(next[67], dim === 4 ? 0.1 : 0)
+      assert.deepEqual(geometry(sheetSource(next)).nodes[0].data, next)
+      let a = seed
+      for (let i = 0; i < 80; i++) a = diffuse(a, links, 0.125)
+      assert.ok(Math.min(...a) >= -1e-15)
+      assert.ok(Math.abs(a.reduce((x, y) => x + y, 0) - 1) < 1e-12)
+    }
+  assert.throws(() => diffuse(seed, [], 0.2))
 })

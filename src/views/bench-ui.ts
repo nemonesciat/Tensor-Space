@@ -1,3 +1,4 @@
+import {sheetsUI} from './sheets-ui.ts'
 import {reliefUI} from './relief-ui.ts'
 import {feedbackUI} from './feedback-ui.ts'
 import { manifoldUI } from './manifold-ui.ts'
@@ -384,6 +385,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   tsrUI(insertExample, openManifold)
   feedbackUI(insertExample)
   reliefUI(insertExample)
+  sheetsUI()
   boundsUI()
   const showPair = pairUI(insertExample)
   fieldUI(insertExample)

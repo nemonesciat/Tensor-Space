@@ -793,3 +793,13 @@ add(
   'The differential records change along each vector. The metric converts it to the gradient. The Laplace–Beltrami operator traces the covariant Hessian. Flatten removes metric pins and keeps your field.',
   { kind: 'relief', preset: 7 },
 )
+
+add(
+  'Workbench',
+  'stitched',
+  'Stitched sheets · four axes',
+  'Can a neighbor be on the opposite edge?',
+  'Step once. Follow the gold outlines, then rewind and change how the x faces join.',
+  'The 256 scalar samples form an order-four array. A seam changes adjacency. Pairwise transfer conserves the total.',
+  { kind: 'sheets' },
+)
