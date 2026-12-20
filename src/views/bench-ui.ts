@@ -1,3 +1,4 @@
+import { spinUI } from './spin-ui.ts'
 import { observationUI } from './observation-ui.ts'
 import { physicsUI } from './physics-ui.ts'
 import { insertPhysics } from '../library/physics.ts'
@@ -306,7 +307,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   const change = (text: string) => commit({ ...scene, source: text })
   observationUI()
-  const refreshPhysics = physicsUI((code) => {
+  function insertExample(code: string) {
     if (path.length) return 'Return to Project before inserting.'
     if (!clean() || !change(insertPhysics(scene.source, code))) return $('benchStatus').textContent!
     const name = nodes.at(-1)!.name
@@ -314,7 +315,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     const pos = positions.get(name)!
     graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
-  })
+  }
+  spinUI(insertExample)
+  const refreshPhysics = physicsUI(insertExample)
   function openSheet(node?: NodeResult) {
     if (path.length || !clean()) return
     sheetEditor(scene.source, scene.t, nodes, node, (code, key) => {

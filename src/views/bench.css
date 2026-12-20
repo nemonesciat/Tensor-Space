@@ -1248,3 +1248,58 @@ body.schematic #tabs #benchTab.on {
   color: #87efde;
   font-size: 20px;
 }
+
+#spinLab canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: radial-gradient(circle at 25% 50%, #152f49, #070f1d 65%);
+  border: 1px solid #2a445e;
+  border-radius: 10px;
+  touch-action: none;
+  cursor: grab;
+}
+#spinLab .spinRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#spinLab input {
+  accent-color: #64e7d4;
+  min-width: 55px;
+  flex: 1;
+}
+#spinLab .amplitudes {
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  color: #9dfff2;
+}
+#spinLab #spinField {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 6px 22px;
+}
+#spinField label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#spinField span {
+  min-width: 42px;
+  text-align: right;
+}
+#spinLab button[aria-pressed='true'],
+#spinLab #spinPlay {
+  color: #83efdd;
+  border-color: #3db4a2;
+  background: #163e40;
+}
+#spinLab #spinInsert {
+  color: #9aeede;
+}
+#spinLab output {
+  min-width: 60px;
+}

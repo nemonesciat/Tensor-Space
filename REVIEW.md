@@ -69,3 +69,7 @@ Review assumptions, the real representation of Pauli Y and repeated insertion in
 ## 0.25 · Adaptive observation
 
 Check the distinction between sample arrays and valuation profiles. Compare measured cells with deductions, rewind and branch. The three paths are finite computations. See OBSERVATION.md for conventions and the independent ATG checker.
+
+## 0.26 · Spin lab
+
+Compare the 2π and 4π endpoints in the first experiment. Check the reference-arm assumption and the distinction between the operator and the Bloch rotation. The test suite checks analytic cases, pulse inversion, orthogonality, spinor projections and repeated Workbench insertion. See SPIN.md.

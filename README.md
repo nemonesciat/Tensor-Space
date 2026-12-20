@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Spin lab](SPIN.md) · Workbench → Spin lab. Compose Hamiltonian pulses, compare the Bloch sphere with a coherent reference and insert the current operators.
+
 [Adaptive observation](OBSERVATION.md) · Workbench → Observe. Replay 17 questions or choose your own branch.
 
 **Workbench → Physics** · Search 19 editable examples across relativity, quantum mechanics, Hamiltonians, mechanics and multivariate models. Preview at the current t and insert into the project. Sheet indices start at one. Pauli Y uses four real coordinates for two complex amplitudes.
@@ -92,6 +94,6 @@ Run `npm run site` to build a local static bundle. Open `site/lessons.html` for 
 
 ## Development
 
-This is the 0.25 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
+This is the 0.26 development build. With Node 24, run `npm ci` and `npm run verify` to type-check, rebuild the standalone file and run the tests.
 
 [Wiki hub](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space) · [Tutorial](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-tutorial) · [Model guide](MODELING.md) · [Roadmap](ROADMAP.md) · [Earlier versions and detailed controls](HISTORY.md) · [Independent assessment](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki/Tensor-Space-as-a-tool-an-assessment) · [Third-party notices](THIRD-PARTY.md)
