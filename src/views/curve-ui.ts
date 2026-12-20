@@ -1,3 +1,4 @@
+import { spheres, sphereSettings } from './sphere-ui.ts'
 import { proof, pathViewer } from '../proofs/proof.ts'
 import { bundleView } from '../geometry/deviation.ts'
 import { signs } from '../geometry/curvature.ts'
@@ -141,6 +142,7 @@ export function curveLab(remember: () => void) {
   installTips()
   proof($('proof'))
   pathViewer($('exterior'))
+  const spherePrefs = sphereSettings()
   const prefs = { light: true, progress: 560 }
   const mode = $('geometryMode') as HTMLSelectElement
   mode.onchange = () => {
@@ -289,6 +291,7 @@ export function curveLab(remember: () => void) {
       l = idx[3]
     const plot = sectionPlot(m, sum, lorentz ? [0, 1, 2, 1] : idx, angle, lorentz)
     root.innerHTML = `
+ <article class="wide" id="sphereLab"></article>
  ${lorentz ? '<article class="wide" id="bundles"></article>' : ''}
  <article><label>Covariant curvature · Λ²</label><h3>${layers.every(Boolean) ? 'Riemann tensor' : 'Selected sum'} on six coordinate planes</h3>
  <div class="curveflex">${names.map((name, n) => '<button data-layer="' + n + '" aria-pressed="' + layers[n] + '" class="' + (layers[n] ? 'on' : '') + '" data-tip="' + help[n] + '">' + (layers[n] ? '✓ ' : '') + name + '</button>').join('')}<button id="allparts">All</button></div>
@@ -334,6 +337,10 @@ export function curveLab(remember: () => void) {
  <p>All four plane grids share one colour scale. In this orthonormal frame, E = Ric − (S/4)g and full S = ${f(scalar)}. Here ⊙ denotes the Kulkarni–Nomizu product.</p>
  <div class="formula">R = W + ½ (E ⊙ g) + (S/24) (g ⊙ g)</div>
  <p>The Ricci term removes the scalar trace before lifting back to four indices. The Weyl term has zero contraction. The scalar term contributes S/12 to each sectional curvature.</p></article>`
+    spheres($('sphereLab'), sum, parts, lorentz, spherePrefs, layers, (mask) => {
+      state.layers = mask
+      render()
+    })
     if (lorentz) bundleView($('bundles'), sum, parts, prefs)
     const slider = $('angleK') as HTMLInputElement
     slider.oninput = () => {
@@ -425,6 +432,7 @@ export function curveLab(remember: () => void) {
         lorentz: state.lorentz,
         m: preset(samples.selectedIndex - 1, state.lorentz),
       }
+      Object.assign(spherePrefs, sphereSettings())
       samples.selectedIndex = 0
       render()
     }
@@ -433,6 +441,7 @@ export function curveLab(remember: () => void) {
     get: () => state,
     restore: (data?: ReturnType<typeof initial>) => {
       state = data === undefined ? initial() : validateCurve(data)
+      Object.assign(spherePrefs, sphereSettings())
       activate(state.open)
     },
   }

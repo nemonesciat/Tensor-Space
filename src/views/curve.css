@@ -236,3 +236,56 @@ body.curving #tabs .on:not(#curvature) {
   margin: 3px 0;
   font-family: Georgia, serif;
 }
+
+#sphereLab .sphereRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#sphereLab .sphereRow h3 {
+  margin: 0;
+}
+#sphereLab .mini {
+  margin: 14px 0;
+}
+#sphereLab canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+#sphereLab canvas:active {
+  cursor: grabbing;
+}
+#sphereLab canvas:focus-visible {
+  outline: 2px solid #69edd1;
+}
+#sphereLab output,
+#sphereLab small {
+  display: block;
+  font:
+    13px/1.7 Consolas,
+    monospace;
+}
+#sphereLab small {
+  color: #b5c9da;
+}
+#sphereLab summary {
+  cursor: pointer;
+  color: #78edd9;
+  margin-top: 6px;
+}
+#sphereLab pre {
+  overflow: auto;
+}
+#sphereLab .sphereRow span {
+  font: 13px Consolas;
+  min-width: 135px;
+}
+#sphereLab .sphereRow input {
+  min-width: 110px;
+}

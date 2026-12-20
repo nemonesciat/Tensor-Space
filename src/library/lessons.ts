@@ -347,7 +347,7 @@ for (const [i, [id, name, q, action, why]] of [
 for (const [i, [id, name, q, why]] of [
   [
     'mixed',
-    'Mixed curvature',
+    'Mixed curvature · tidal spheres',
     'How does Ricci contract four slots?',
     'Hover a Ricci entry to see the terms contributing to its sum.',
   ],
@@ -359,7 +359,7 @@ for (const [i, [id, name, q, why]] of [
   ],
   [
     'weyl',
-    'Weyl light beam',
+    'Weyl · sphere and light beam',
     'Can a beam change shape with zero Ricci?',
     'Weyl gives trace-free tidal distortion even though the Ricci contribution vanishes.',
   ],
@@ -382,8 +382,8 @@ for (const [i, [id, name, q, why]] of [
     name,
     q,
     [2, 4].includes(i)
-      ? 'Press Reset, then Play. Compare the three panels.'
-      : 'Select a plane pair and inspect its decomposition.',
+      ? 'Choose Start sphere, then Play. Drag to orbit. Below, compare the light beam.'
+      : 'Compare Weyl and Ricci on the spheres, then select a plane pair below.',
     why,
     { kind: 'curvature', preset: i + 1 },
   )
