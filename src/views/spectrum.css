@@ -1,0 +1,50 @@
+#spectra .controls:first-child {
+  justify-content: space-between;
+  font-size: 17px;
+  margin-top: 0;
+}
+#spectra .slots,
+#spectra .stats {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+}
+#spectra .slots section {
+  padding: 12px;
+  background: #091626;
+  border: 1px solid #27445a;
+  border-radius: 9px;
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+#spectra .slots input {
+  width: 100%;
+  min-width: 0;
+}
+#bench #spectra .bars button[aria-pressed='false'] {
+  background: linear-gradient(to top, #824e31 var(--height), #101d2d var(--height));
+  color: #ffcc91;
+}
+#bench #spectra .bars button[aria-pressed='true'] {
+  border-color: #53c9bb;
+}
+#spectra .slots code {
+  font: 12px monospace;
+  min-height: 2.4em;
+}
+#spectra .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  background: #163335;
+  border-radius: 8px;
+  margin: 14px 0;
+  padding: 12px;
+}
+#spectra .stats strong {
+  display: block;
+  font: 17px monospace;
+  margin-top: 5px;
+}
+#spectra [role='alert'] {
+  color: #ffad93;
+}

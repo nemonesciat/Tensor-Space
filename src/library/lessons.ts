@@ -633,6 +633,16 @@ add(
 
 add(
   'Workbench',
+  'spectrum',
+  'Tensor spectroscopy',
+  'How much does each direction contribute?',
+  'Choose M → Spectrum… Compare First slot only with Two per slot. Insert the sheets and vary t.',
+  'At t = 0.5 the first cut costs 1 in Frobenius norm. All three cuts together cost √5. Their separate squared losses overlap, so √7 is an upper bound.',
+  { kind: 'bench' },
+)
+
+add(
+  'Workbench',
   'projectionOrder',
   'Projection order',
   'When can we exchange two projections?',

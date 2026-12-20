@@ -1,5 +1,7 @@
 # Tensor Space development plan
 
+**0.45 · [Tensor spectroscopy](https://nemonesciat.github.io/Tensor-Space/#spectrum)** · Select M → Spectrum… to explore singular directions, compare predicted and measured loss, and insert a live reconstruction. [Experiment and bounds](SPECTRUM.md)
+
 **0.44 · [Projection order](https://nemonesciat.github.io/Tensor-Space/#projectionOrder)** · Choose M → History… to fork, reorder, bypass and replay projections. Compare outputs and export a TensorScript equality or counterexample. [History guide](PROJECTION-HISTORY.md) · [Saved comparison](examples/projection-order.json)
 
 ## Joint roadmap from 0.44
@@ -11,7 +13,7 @@ The aim is a mathematical workbench where a reader can turn an observation into 
 | Order | Research question | What to build and how to test it |
 | --- | --- | --- |
 | 1 | What survives a sequence of projections? | Shipped in 0.44 with named directions, branches, bypass, reorder, residual plots and saved comparisons. Exchange distinct slots, then find two noncommuting cuts on one slot. |
-| 2 | How many directions matter? | Singular spectra, subspaces, truncated reconstructions and multilinear ranks. Compare discarded squared norm with measured error. Mark nonunique frames at degeneracy. |
+| 2 | How many directions matter? | Shipped in 0.45. Compare a single cut with joint truncation, inspect tied directions and replay the reconstruction. [Worked example](SPECTRUM.md) |
 | 3 | Which transformations are legitimate? | Carry space, dual, variance, metric, units and orientation from TensorScript into sheets. Raise then lower a slot and reject a degenerate inverse or a null line without a complement. |
 | 4 | What changes when coordinates change? | TensorScript 0.12 charts, domains, Jacobians, pushforwards and pullbacks. Compare a field in Cartesian and polar coordinates on an overlap. Flag the singular origin. |
 | 5 | How does a field move? | Link integral curves, flows, Lie brackets, contractions, wedge products, exterior derivatives and Hodge duals. Replay Cartan’s formula and expose orientation assumptions. |

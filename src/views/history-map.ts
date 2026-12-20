@@ -9,6 +9,7 @@ export function historyMap(
   right: number[],
   delta: number[],
   witness: number,
+  labels = ['Current', 'Reference', 'Difference'],
 ) {
   root.replaceChildren()
   const cols = axes.sizes.at(-1)!,
@@ -75,7 +76,7 @@ export function historyMap(
     ;[left, right, delta].forEach((values, index) => {
       const pane = document.createElement('div'),
         grid = document.createElement('div')
-      pane.textContent = ['Current', 'Reference', 'Difference'][index]
+      pane.textContent = labels[index]
       grid.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)'
       pane.append(grid)
       panes.append(pane)

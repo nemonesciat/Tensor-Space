@@ -1,3 +1,4 @@
+import { analyze, reconstruct } from './spectrum.ts'
 import { readHistories, type History } from './history.ts'
 import { observerTides } from '../geometry/observer.ts'
 import { splitSlot } from './dissect.ts'
@@ -21,6 +22,8 @@ const sheetOps = [
   'alongSlot',
   'acrossSlot',
   'joinSheets',
+  'subtractSheets',
+  'compress',
   ...Object.keys(modifiers),
   'sheet',
   'entry',
@@ -160,6 +163,7 @@ export const programs = {
     'M = plus(Weyl,RicciPart)',
     'WeylTrace = trace(Weyl)',
   ].join('\n'),
+  spectrum: 'M = sheet(i:3,j:3,k:3; 0; 1,1,1=6; 2,2,2=3; 3,3,3=2*t; 1,2,3=2)',
   projectionOrder: 'M = sheet(i:2,j:2; 0; 1,1=1; 2,2=1)',
   dissection: [
     'R = sheet(i:2,j:3,k:2; 6*(i-1)+2*(j-1)+k-6)',
@@ -466,20 +470,36 @@ export function runProgram(source: string, t: number): NodeResult[] {
             args = split(call[2])
             axes = ref(args[0], 'tensor').axes!
             spec = op('tensor', ['tensor'], modifiers[key], (v) => modify(axes!, v, key))
-          } else if (key === 'alongSlot' || key === 'acrossSlot' || key === 'joinSheets') {
+          } else if (
+            key === 'alongSlot' ||
+            key === 'acrossSlot' ||
+            ['joinSheets', 'subtractSheets', 'compress'].includes(key)
+          ) {
             args = split(call[2])
             axes = ref(args[0], 'tensor').axes!
             if ((sheetBudget -= count(axes)) < 0)
               throw Error('Too many sheet components in this project.')
-            if (key === 'joinSheets') {
+            if (key === 'compress') {
+              spec = op(
+                'tensor',
+                ['tensor', ...numbers(axes.sizes.length)],
+                'Truncated HOSVD in Euclidean slot coordinates.',
+                (v, ...ks) => reconstruct(axes!, v, analyze(axes!, v), ks.flat()).values,
+              )
+            } else if (key === 'joinSheets' || key === 'subtractSheets') {
               const other = ref(args[1], 'tensor').axes!
               if (
                 String(axes.labels) !== String(other.labels) ||
                 String(axes.sizes) !== String(other.sizes)
               )
-                throw Error('Match sheet labels, order and dimensions before adding.')
-              spec = op('tensor', ['tensor', 'tensor'], 'Add corresponding components.', (a, b) =>
-                a.map((x, i) => x + b[i]),
+                throw Error('Match sheet labels, order and dimensions before combining.')
+              spec = op(
+                'tensor',
+                ['tensor', 'tensor'],
+                key === 'joinSheets'
+                  ? 'Add corresponding components.'
+                  : 'Subtract corresponding components.',
+                (a, b) => a.map((x, i) => (key === 'joinSheets' ? x + b[i] : x - b[i])),
               )
             } else {
               if (args.length < 3 || args.length > 14)

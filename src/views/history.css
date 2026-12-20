@@ -1,4 +1,4 @@
-#bench #cutHistory {
+#bench :is(#cutHistory, #spectra) {
   width: min(960px, 96vw);
   border-radius: 14px;
   padding: 20px;
@@ -6,43 +6,43 @@
   color: #dee9f5;
   border: 1px solid #396078;
 }
-#cutHistory::backdrop {
+:is(#cutHistory, #spectra)::backdrop {
   background: #020711bb;
 }
-#cutHistory .controls {
+:is(#cutHistory, #spectra) .controls {
   display: flex;
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
   margin: 10px 0;
 }
-#cutHistory .steps {
+:is(#cutHistory, #spectra) .steps {
   max-height: 230px;
   overflow: auto;
   background: #081422;
   padding: 5px 12px;
   border-radius: 8px;
 }
-#cutHistory strong,
-#cutHistory code,
-#cutHistory .result {
+:is(#cutHistory, #spectra) strong,
+:is(#cutHistory, #spectra) code,
+:is(#cutHistory, #spectra) .result {
   color: #76edde;
 }
-#cutHistory small {
+:is(#cutHistory, #spectra) small {
   color: #b6cbd9;
 }
-#cutHistory .steps small {
+:is(#cutHistory, #spectra) .steps small {
   flex: 1;
   overflow-wrap: anywhere;
 }
-#cutHistory input[type='range'] {
+:is(#cutHistory, #spectra) input[type='range'] {
   flex: 1;
 }
-#cutHistory .bars {
+:is(#cutHistory, #spectra) .bars {
   display: flex;
   gap: 5px;
 }
-#bench #cutHistory .bars button {
+#bench :is(#cutHistory, #spectra) .bars button {
   flex: 1;
   height: 68px;
   min-width: 0;
@@ -50,26 +50,26 @@
   font: 14px Consolas;
   background: linear-gradient(to top, #207685 var(--height), #091423 var(--height));
 }
-#cutHistory .selected {
+:is(#cutHistory, #spectra) .selected {
   outline: 2px solid #ffdc9f;
 }
-#cutHistory .heat {
+:is(#cutHistory, #spectra) .heat {
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(202px, 100%), 1fr));
   margin-bottom: 8px;
 }
-#cutHistory .heat > div {
+:is(#cutHistory, #spectra) .heat > div {
   background: #071320;
   padding: 9px;
   border-radius: 6px;
 }
-#cutHistory .heat > div > div {
+:is(#cutHistory, #spectra) .heat > div > div {
   display: grid;
   gap: 3px;
   margin-top: 6px;
 }
-#bench #cutHistory .heat button {
+#bench :is(#cutHistory, #spectra) .heat button {
   min-width: 0;
   padding: 2px;
   border-radius: 2px;
@@ -79,9 +79,9 @@
   overflow: hidden;
   font: 12px Consolas;
 }
-#cutHistory [role='status'] {
+:is(#cutHistory, #spectra) [role='status'] {
   color: #ffd28f;
 }
-#cutHistory input[maxlength] {
+:is(#cutHistory, #spectra) input[maxlength] {
   max-width: 180px;
 }

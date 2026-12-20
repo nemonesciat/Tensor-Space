@@ -1,3 +1,4 @@
+import { spectrumPanel } from './spectrum-ui.ts'
 import { historyPanel } from './history-ui.ts'
 import { shape as sheetShape } from '../schematic/sheets.ts'
 import { dissect } from './dissect-ui.ts'
@@ -479,7 +480,22 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           return ''
         })
       }
-      box.append(open, cut, history)
+      const spectrum = el('button', 'Spectrum…', 'on')
+      spectrum.onclick = () => {
+        motion.stop()
+        if (!clean()) return
+        const original = scene.source
+        spectrumPanel(n, original, scene.t, (code, key) => {
+          if (scene.source !== original || !clean()) return 'Project changed. Reopen Spectrum.'
+          if (!change(code)) return $('benchStatus').textContent!
+          select(key)
+          status(
+            'Reconstruction selected. Change t to recompute the subspaces or Undo to remove both sheets.',
+          )
+          return ''
+        })
+      }
+      box.append(open, spectrum, cut, history)
     }
     for (const [i, kind] of n.inputs.entries()) {
       const row = el('label', 'Input ' + (i + 1) + ' · ' + kind),
@@ -802,6 +818,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       $('fixedProbe').click()
       status(demo.action)
     }
+    if (key === 'spectrum')
+      status('Choose M → Spectrum… and compare First slot only with Two per slot.')
     if (key === 'projectionOrder')
       status('Select M → History… and try Different slots, then Same slot.')
     if (key === 'dissection')

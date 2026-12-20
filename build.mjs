@@ -24,7 +24,7 @@ fs.writeFileSync(
     .replace('<!--bench-->', () => fs.readFileSync('src/views/bench.html', 'utf8'))
     .replace('<!--probe-->', () => fs.readFileSync('src/views/probe.html', 'utf8'))
     .replace('/*bench*/', () =>
-      ['bench', 'tsr-fields', 'dissect', 'history']
+      ['bench', 'tsr-fields', 'dissect', 'history', 'spectrum']
         .map((name) => fs.readFileSync('src/views/' + name + '.css', 'utf8'))
         .join('\n'),
     )
