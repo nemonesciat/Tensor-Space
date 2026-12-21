@@ -2,7 +2,7 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.93-dev and TensorScript 0.50-dev. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.94-dev and TensorScript 0.51-dev. [Studio](docs/STUDIO.md) connects six Workbench views. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
 
 ### The first project a user should be able to finish
 
@@ -22,6 +22,8 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 **Exit test** · Link two windows and an independent copy. Move B in Atlas. Only the linked gluing calculation updates. Undo once, save and reopen with the link intact. Reject a malformed import without changing the open project. A camera orbit performs zero mathematical recomputations.
 
 ### S2 · Interchangeable editors and a movable studio
+
+**First S2 release** · Workbench objects now have sphere, chart, components, expression, dependency and measurement views. The linked probe is a direction on the unit sphere. Pins refer to a scoped name. The layout, floating groups and cameras are project data. See [the walkthrough and limits](docs/STUDIO.md). Next connect Atlas and Gluing field editors to this layout, migrate pins to durable IDs, add a searchable command palette and verify accessibility and pointer interactions on real screens.
 
 Treat Workbench as the project entrance. Give each area an editor selector, an object selector, a link or pin control and a local toolbar. Expose a searchable object tree grouped by type, collection, dependency or recent use. Support user ordering, filters, rename, hide, isolate and keyboard alternatives to dragging. A lab opens a saved arrangement of ordinary editors and tools.
 

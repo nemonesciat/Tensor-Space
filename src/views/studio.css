@@ -1,0 +1,331 @@
+#bench.studioMode :is(#benchPanels, #groupBar, #benchStatus:not(.problem)) {
+  display: none !important;
+}
+#studioDesk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: #070f1b;
+  color: #daeafa;
+  font-size: 13px;
+}
+#studioDesk [hidden],
+#studioDesk[hidden] {
+  display: none !important;
+}
+#studioDesk :is(button, select, input) {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 9px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 6px;
+}
+#studioDesk input {
+  color: #ecf8ff;
+  background: #0a1321;
+  border: 1px solid #30455d;
+  width: 130px;
+}
+#studioDesk :focus-visible {
+  outline: 2px solid #ffce82;
+  outline-offset: -2px;
+}
+#studioDesk small {
+  font: 11px/1.5 monospace;
+  letter-spacing: 0.02em;
+  color: #9db6cf;
+}
+#studioDesk b {
+  color: #7df3d9;
+  overflow-wrap: anywhere;
+}
+.sdBar,
+.sdLine,
+.sdTools,
+.sdTabs,
+.sdObject {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sdBar {
+  padding: 7px 12px;
+  background: #102032;
+  border-block: 1px solid #25384e;
+}
+.sdBar b {
+  margin-inline: 8px auto;
+}
+.sdMain {
+  display: flex;
+  flex: 1;
+  min-height: 245px;
+}
+.sdSide {
+  flex: 0 0 184px;
+  padding: 12px 8px;
+  background: #0b1625;
+  overflow: auto;
+  border-right: 1px solid #23374f;
+}
+#studioDesk .sdSide :is(input, select) {
+  width: 100%;
+  margin-bottom: 7px;
+}
+.sdObject {
+  margin: 4px 0;
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+#studioDesk .sdObject button {
+  background: transparent;
+  border-color: transparent;
+  padding: 6px;
+}
+#studioDesk .sdObject button:first-child {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: bold;
+}
+#studioDesk .sdObject button.on {
+  background: #163735;
+  color: #80ffe3;
+  border-color: #29605e;
+}
+#studioDesk .sdObject button:hover {
+  background: #20344a;
+}
+.sdObject small {
+  display: block;
+}
+.sdStage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.sdScroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 8px;
+}
+.sdPane,
+.sdSplit {
+  min-width: 300px;
+  min-height: 232px;
+  display: flex;
+  position: relative;
+}
+.sdScroll > :is(.sdSplit, .sdPane) {
+  height: 100%;
+}
+.sdSplit {
+  min-width: min-content;
+  min-height: min-content;
+}
+.sdGrip {
+  flex: 0 0 8px;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(#45637b, #45637b) center / 2px 32px no-repeat;
+}
+.sdSplit[style*='column'] > .sdGrip {
+  cursor: row-resize;
+  background-size: 32px 2px;
+}
+.sdGrip:hover {
+  background-color: #275053;
+}
+.sdPane,
+.sdFloat {
+  flex-direction: column;
+  border: 1px solid #263b53;
+  background: #0b1727;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sdPane:focus-within {
+  border-color: #4a887f;
+}
+.sdPane[data-drop]::after {
+  content: 'Dock · ' attr(data-drop);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: white;
+  background: #176b76cb;
+  border: 2px solid #68eacd;
+  font-size: 16px;
+}
+.sdTabs {
+  background: #112235;
+  flex-wrap: nowrap;
+  overflow: auto;
+  padding: 5px 6px;
+  flex-shrink: 0;
+}
+#studioDesk .sdTabs button {
+  background: none;
+  border-color: transparent;
+  color: #a3bcd4;
+  flex: none;
+  padding: 4px 7px;
+}
+#studioDesk .sdTabs button[draggable] {
+  cursor: grab;
+}
+#studioDesk .sdTabs button.on,
+#studioDesk .sdTabs button:hover {
+  background: #1e4249;
+  color: #91f6e7;
+}
+.sdTabs button:not([draggable]) {
+  margin-left: auto;
+}
+.sdTabs button:last-child {
+  margin-left: 0;
+}
+.sdTools {
+  padding: 6px;
+  border-bottom: 1px solid #23354b;
+  flex-wrap: nowrap;
+}
+#studioDesk .sdTools select {
+  flex: 1 1 0;
+  padding: 5px 3px;
+}
+.sdBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  line-height: 1.5;
+  background: radial-gradient(ellipse at top, #11233a, transparent 85%);
+}
+.sdLine {
+  gap: 9px;
+  margin-bottom: 6px;
+}
+.sdLine small {
+  margin-right: auto;
+}
+.sdVisual {
+  display: flex;
+  flex-direction: column;
+}
+#studioDesk canvas {
+  display: block;
+  flex: 1;
+  position: static;
+  width: 100%;
+  height: 0;
+  min-height: 100px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sdFoot,
+.sdValue,
+.sdMatrix,
+.sdFormula {
+  font: 12px/1.65 monospace;
+}
+.sdFoot {
+  color: #c8dff2;
+}
+.sdRamp {
+  color: #8aefd9;
+}
+.sdRamp:before {
+  content: '';
+  display: inline-block;
+  width: 50px;
+  height: 6px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #452080, #367ace, #49d597);
+  margin-right: 8px;
+}
+.sdValue {
+  display: block;
+  color: #ffd292;
+  margin-top: 9px;
+}
+.sdMatrix {
+  display: grid;
+  gap: 4px;
+}
+#studioDesk .sdMatrix button {
+  font: 13px monospace;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+}
+.sdGraph {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+  color: #85ddce;
+}
+.sdGraph > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+.sdGraph button {
+  overflow-wrap: anywhere;
+}
+.sdFormula {
+  padding: 14px;
+  background: #07111f;
+  color: #9ef3e5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sdStat {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #24364a;
+  padding: 8px;
+}
+.sdFloat {
+  box-sizing: border-box;
+  display: flex;
+  position: absolute;
+  box-shadow: 0 18px 56px #000a;
+  resize: both;
+  overflow: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-color: #52818f;
+}
+.sdFloat > .sdPane {
+  flex: 1;
+  min-width: 0;
+  min-height: 180px;
+  border: none;
+}
+.sdHandle {
+  padding: 8px;
+  cursor: move;
+  touch-action: none;
+  background: #1d394e;
+  color: #91ffec;
+}
+@media (max-width: 760px) {
+  .sdSide {
+    flex-basis: 126px;
+  }
+  .sdObject {
+    flex-wrap: wrap;
+  }
+  .sdMain {
+    min-width: 455px;
+  }
+}

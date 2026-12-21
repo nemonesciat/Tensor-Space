@@ -1,5 +1,5 @@
 {
-  "commit": "5b806d8ac2d4ca699a831838dbca85c704e6c1bd",
+  "commit": "05cfbfce130a05485d6511e0a04a1492248cd586",
   "hashes": {
     "core.ts": "38a5945f5e5ad40c4a6e78a9526a71beeccbbf9a1bf0acefa29f396cbb27cb29",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -22,6 +22,7 @@
     "language/abstract.ts": "7b595da336c46d85a886a640356e32775a7f50a6bd92581e348602cc50532d00",
     "abstract-lean.ts": "e78f76ed4f56b597507afd0441fa6fc9f5d4a62bde20aeee32fe461ed0fd18b5",
     "language/connection.ts": "22bdd73e69744bf6e1466ec3d161013eccce34c8d7364c92a81c6a0d95f9f30c",
+    "fields/views.ts": "5fb0bc1d1e9d9ea83177badcee2a549ca5205163f15a76ef2e5f6da8568a11a2",
     "fields/ports.ts": "f81032451187f1c79f9f17edaadb62a09d2fe6d6ecfae61ec1ba416bdabc7857",
     "fields/gluing.ts": "d6af8f1d541c8c5872521970f26ac1bb5409a6501faf837f1b7482021a191522",
     "gluing-examples.ts": "8b9682b1ec9b0abd98f2ad46021a508f774bbe07d5114337e4039f2532b6b494",

@@ -945,6 +945,16 @@ add(
 
 add(
   'Workbench',
+  'studio',
+  'One map, three views',
+  'Where does a linear map stretch the unit sphere most?',
+  'Select M, click the chart and turn the sphere. Pin a pane to S and vary t.',
+  'The chart and sphere sample the same input directions. Color shows output length divided by the component norm. The chart stretches the poles.',
+  { kind: 'studio' },
+)
+
+add(
+  'Workbench',
   'geodesicAtlas',
   'Geodesic Atlas and Cut Locus Laboratory',
   'When do local tensors glue?',

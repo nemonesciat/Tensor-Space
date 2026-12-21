@@ -31,6 +31,7 @@ import { spatialBoard } from './spatial-board.ts'
 import { viewActions, type Action } from './view-actions.ts'
 import { indices } from '../project/components.ts'
 import { objectView } from './object-view.ts'
+import { studioUI } from './studio-ui.ts'
 import { studioFile, check, text } from '../project/archive.ts'
 import { sheetsUI } from './sheets-ui.ts'
 import { reliefUI } from './relief-ui.ts'
@@ -1355,7 +1356,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   input('findOp').oninput = catalog
   $('closeAdd').onclick = () => dialog.close()
   window.addEventListener('keydown', (e) => {
-    if (root.hidden || path.length || document.querySelector('dialog[open]')) return
+    if (
+      root.hidden ||
+      root.classList.contains('studioMode') ||
+      path.length ||
+      document.querySelector('dialog[open]')
+    )
+      return
     if (
       e.defaultPrevented ||
       e.repeat ||
@@ -1581,6 +1588,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     },
     clean,
   )
+  studioUI(root, select, editMatrix)
   viewport.register()
   return load
 }

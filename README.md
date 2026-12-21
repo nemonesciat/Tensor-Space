@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Movable Studio · 0.94](https://nemonesciat.github.io/Tensor-Space/studio-094.html#studio) · Probe one map on a sphere, longitude chart and component grid. Drag tabs to regroup them or use **Arrange**. [Studio guide](docs/STUDIO.md) · [TensorScript view types](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)
+
 [Shared disk geometry · 0.93](https://nemonesciat.github.io/Tensor-Space/shared-093.html#geodesicAtlas) · Choose **Link Gluing**, move chart B and pin a comparison. [Workshop and transfer inventory](docs/SHARED-OBJECTS.md)
 
 [Guided studio roadmap](ROADMAP.md)

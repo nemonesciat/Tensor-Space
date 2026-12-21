@@ -65,6 +65,50 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     w.HTMLElement.prototype.hidePopover = function () {
       this.hidden = true
     }
+    el('launchDesk').click()
+    const desk = el('studioDesk')
+    const queryDesk = (s) => Array.from(desk.querySelectorAll(s))
+    const chooseDesk = (s, i, v) => {
+      const control = queryDesk(s)[i]
+      control.value = v
+      assert.equal(control.value, v)
+      control.dispatchEvent(new w.Event('change'))
+    }
+    const arrange = (v) => chooseDesk('.sdTools select:last-child', 0, v)
+    const names = () => queryDesk('.sdBody b:first-child').map((b) => b.textContent)
+    assert.deepEqual(names(), ['M', 'M', 'M'])
+    assert.equal(queryDesk('canvas').length, 2)
+    assert.equal(queryDesk('.sdMatrix button').length, 9)
+    const initialSource = el('benchSource').value
+    chooseDesk('[aria-label="Linked object"]', 0, 'Pin · S')
+    assert.deepEqual(names(), ['S', 'M', 'M'])
+    chooseDesk('[aria-label="Editor"]', 1, 'Expression')
+    assert.match(queryDesk('.sdFormula')[0].textContent, /compose/)
+    arrange('Split right')
+    assert.equal(queryDesk('.sdPane').length, 4)
+    arrange('Float')
+    assert.equal(queryDesk('.sdFloat').length, 1)
+    queryDesk('[aria-label="Layout name"]')[0].value = 'Compare'
+    queryDesk('.sdBar button')
+      .find((b) => b.textContent === 'Save layout')
+      .click()
+    chooseDesk('[aria-label="Choose layout"]', 0, 'Proof')
+    assert.equal(queryDesk('.sdFloat').length, 0)
+    chooseDesk('[aria-label="Choose layout"]', 0, '◆ Compare')
+    assert.equal(queryDesk('.sdFloat').length, 1)
+    queryDesk('.sdBar button')
+      .find((b) => b.textContent === 'Reset')
+      .click()
+    queryDesk('.sdObject button')
+      .find((b) => b.title === 'out')
+      .click()
+    assert.deepEqual(names(), ['out', 'out', 'out'])
+    queryDesk('.sdObject button')
+      .find((b) => b.title === 'M')
+      .click()
+    queryDesk('.sdBar button')[0].click()
+    assert.equal(desk.hidden, true)
+    assert.equal(el('benchSource').value, initialSource)
     el('spatialToggle').click()
     assert.ok(el('benchGraph').classList.contains('spatial'))
     assert.ok(card('M').style.transform.includes('scale'))
@@ -778,6 +822,7 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     fg('revert').click()
     project.querySelector('[data-write]').click()
     const studio = JSON.parse(await saved.text())
+    assert.equal(studio.sections.studioDesk.saved[0].name, 'Compare')
     assert.equal(studio.sections.diskRegistry.mode, 'linked')
     assert.equal(
       studio.sections.diskRegistry.atlas.input.revision,

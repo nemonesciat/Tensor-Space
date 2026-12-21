@@ -26,6 +26,7 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/views.ts',
   'fields/ports.ts',
   'fields/gluing.ts',
   'gluing-examples.ts',
