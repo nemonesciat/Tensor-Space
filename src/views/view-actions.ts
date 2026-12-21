@@ -96,6 +96,7 @@ export function viewActions(
   const directions: Action[] = ['XY', 'XZ', 'YZ', '−', '+'].map((key) => [key, () => camera(key)])
   const locate: Action = ['Find selection', center]
   action(sheet, locate)
+  action(sheet, ['Translate', byId('translateDiagram')])
   action(sheet, ['Home', home])
   action(sheet, ['Objects', byId('showObjects')])
   for (const a of directions) action(plot, a)
@@ -149,6 +150,7 @@ export function viewActions(
             },
           ])
       }
+      add('translateDiagram')
       add('expandMap')
       add('enterMap')
       if (!plotMode) list.push(locate)

@@ -2,7 +2,13 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.101-dev with TensorScript 0.54-dev at 6f23d45. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.102-dev with TensorScript 0.54-dev at 6f23d45 and the diagram checker pinned at 016e55e. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+
+### Diagrammatic translation and reasoning
+
+The [translator](docs/STUDIO.md#diagram-translator) now connects schematic contractions, editable typed diagrams, Einstein notation and TensorScript. Ordered port matches have replayable witnesses. Equal diagrams export polynomial claims for a separate Lean check. SVG and JSON retain editable data. LaTeX, TikZ and print serve publication.
+
+Next, extend the proof vocabulary to signed symmetries and sums, then support higher-rank Workbench sheets and stable IDs across projects. Preserve rewrite steps before normalization. For photo import, keep the original image, propose uncertain ports and crossings and require review before treating a drawing as an expression. Current transcription is manual.
 
 ### Next integration checkpoints
 

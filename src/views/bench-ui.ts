@@ -1,3 +1,4 @@
+import { diagramEditor } from './translator.ts'
 import { contextTools, checkedOperation } from './context-tools.ts'
 import { labTarget } from './lab-target.ts'
 import { tensorFile } from '../schematic/edit.ts'
@@ -476,6 +477,16 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     )
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
+  const translate = diagramEditor(
+    () => ({ nodes, selected, text: scene.source }),
+    (code, name) => {
+      if (path.length || !clean())
+        throw Error('Return to Project and run or revert the source draft first.')
+      if (!change(scene.source + '\n' + code)) throw Error($('benchStatus').textContent!)
+      focusObject(name)
+    },
+  )
+  $('translateDiagram').onclick = translate
   const openManifold = manifoldUI(insertExample)
   $('showManifold').onclick = () => openManifold()
   tsrUI(insertExample, openManifold)

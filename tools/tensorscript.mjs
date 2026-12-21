@@ -174,3 +174,8 @@ for (const file of [...files, 'experiments.ts']) {
     throw Error(file + ' differs from the pinned TensorScript source.')
 }
 console.log('TensorScript pin ' + pin.commit)
+
+// The diagram checker is versioned separately from the larger runtime snapshot.
+const diagram = JSON.parse(readFileSync(target + 'diagram-pin.json', 'utf8'))
+if (digest(readFileSync(target + 'diagram.ts', 'utf8')) !== diagram.sha256)
+  throw Error('Diagram checker differs from TensorScript ' + diagram.commit)

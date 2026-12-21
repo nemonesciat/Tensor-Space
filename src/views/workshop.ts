@@ -184,7 +184,15 @@ export function workshop(place?: (v: number[]) => void) {
   const actions = ids('addNode', 'benchUndo', 'benchRedo')
   make('File', file)
   make('Build', [
-    ...ids('newSheet', 'liveMenu', 'arrangeNodes', 'groupNodes', 'expandMap', 'myLibrary'),
+    ...ids(
+      'translateDiagram',
+      'newSheet',
+      'liveMenu',
+      'arrangeNodes',
+      'groupNodes',
+      'expandMap',
+      'myLibrary',
+    ),
     ...original.filter(
       (el) =>
         !file.includes(el as HTMLElement) &&

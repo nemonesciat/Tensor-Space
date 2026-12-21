@@ -67,6 +67,26 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     }
     const modes = Array.from(el('workshopStrip').querySelectorAll('.wsModes button'))
     const draft = el('benchSource').value
+    el('translateDiagram').click()
+    const editor = el('translator')
+    const diagramAction = (key) => editor.querySelector('[data-' + key + ']').click()
+    assert.equal(editor.hidden, false)
+    assert.match(editor.querySelector('[data-verdict]').textContent, /Equivalent/)
+    const dot = () => editor.querySelector('circle[fill="#67eadc"]')
+    dot().dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
+    assert.match(editor.querySelector('[data-verdict]').textContent, /Incompatible/)
+    diagramAction('undo')
+    diagramAction('send')
+    assert.match(el('benchSource').value, /Diagram1 = compose/)
+    el('benchUndo').click()
+    assert.equal(el('benchSource').value, draft)
+    el('translateDiagram').click()
+    diagramAction('demo')
+    assert.match(editor.querySelector('[data-verdict]').textContent, /Different/)
+    diagramAction('trace')
+    assert.match(editor.querySelector('[data-verdict]').textContent, /Equivalent/)
+    assert.match(editor.querySelector('textarea').value, /-> Int/)
+    editor.querySelector('.floatHead button:last-child').click()
     const palette = el('commands'),
       search = palette.querySelector('input')
     const findText = (value) => {

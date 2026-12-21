@@ -117,6 +117,7 @@ export function commands(focus: (i: number) => void, world: () => void, explorer
     for (const [id, title, hint] of [
       ['addNode', 'Add object', 'Build a schematic node'],
       ['newSheet', 'Tensor sheet', 'Edit indexed components'],
+      ['translateDiagram', 'Diagram translator', 'Compare contractions and edit wiring'],
       ['figureOpen', 'Figure', 'Export a diagram'],
       ['showObjects', 'Object list', 'Browse Workbench objects'],
       ['motionToggle', 'Timeline', 'Toggle playback controls'],
