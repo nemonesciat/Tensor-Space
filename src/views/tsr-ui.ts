@@ -1,3 +1,4 @@
+import { isGeodesicAtlas, geodesicAtlas } from '../tensorscript/fields/geodesic-atlas.ts'
 import { studioFile, text } from '../project/archive.ts'
 import {
   compileFields,
@@ -189,6 +190,31 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       if (/^\s*frame\s+/m.test(source.value)) {
         openGeometry(source.value)
         score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
+      if (isGeodesicAtlas(source.value)) {
+        const run = geodesicAtlas(source.value)
+        score.textContent = run.result?.compatible
+          ? 'Compatible at probe'
+          : run.result
+            ? 'Tensor conflict'
+            : 'No active route'
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(
+          { route: run.route, closure: run.closure, result: run.result },
+          null,
+          2,
+        )
+        const button = document.createElement('button')
+        button.textContent = 'Open geodesic atlas'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('geodesic-atlas-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
         return
       }
       if (isNeighborhood(source.value)) {
@@ -421,6 +447,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isGeodesicAtlas(source.value) ||
       isNeighborhood(source.value) ||
       isCovariantTaylor(source.value) ||
       isInspection(source.value) ||

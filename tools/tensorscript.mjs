@@ -26,6 +26,8 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/geodesic-atlas.ts',
+  'atlas-examples.ts',
   'fields/neighborhood.ts',
   'fields/normal-jets.ts',
   'neighborhood-examples.ts',

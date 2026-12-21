@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'geodesicAtlas',
+  'Geodesic Atlas and Cut Locus Laboratory',
+  'When do local tensors glue?',
+  'Grow the charts. Cut AC, then BC. Glue them back and compare the routes. Try the torus cut lines.',
+  'The transition matrices compare frames at one point. Matching trace and determinant alone does not ensure compatibility.',
+  { kind: 'geodesicAtlas' },
+)
+
+add(
+  'Workbench',
   'neighborhood',
   'Geodesic Neighborhood Laboratory',
   'How much geometry can one point predict?',

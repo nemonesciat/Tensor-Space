@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Geodesic atlas and cut loci · 0.91](https://nemonesciat.github.io/Tensor-Space/atlas-091.html#geodesicAtlas) · Grow three normal charts on a sphere or a flat torus. Drag tensor columns, cut or restore seams and export a numerical comparison or editable schematic. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Geodesic-Atlas)
+
 [Geodesic neighborhoods · 0.90](https://nemonesciat.github.io/Tensor-Space/geodesic-090.html#neighborhood) · Trace rays from one point, probe the exponential map and compare wavefronts with predictions from derivatives at the center. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Geodesic-Neighborhoods)
 
 [Covariant Taylor laboratory · 0.89](https://nemonesciat.github.io/Tensor-Space/covariant-089.html#covariantTaylor) · Bring tensor values back to a common tangent space and compare two paths, Taylor orders and coordinate predictions. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Covariant-Taylor)

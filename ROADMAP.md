@@ -251,4 +251,10 @@ Component comparisons, mixed Taylor terms and sampled errors are available on tw
 
 ## Geodesic Neighborhood Laboratory · 0.90
 
-Trace a fan of geodesics, recover a local logarithm, and compare the metric pulled back by the exponential map with a center-based Jacobi series through degree seven. Next, compare overlapping normal charts and distinguish first conjugate points from cut points using competing paths.
+Trace a fan of geodesics, recover a local logarithm, and compare the metric pulled back by the exponential map with a center-based Jacobi series through degree seven.
+
+## Geodesic Atlas and Cut Locus Laboratory · 0.91
+
+Three normal charts on a sphere or flat torus resolve a mixed tensor at a common probe. Move centers, cut and glue transition edges, drag tensor columns, compare routes and export a schematic or a replayable calculation.
+
+Next, compare independently defined fields across sampled overlaps, support explicit boundary identifications, and record the assumptions behind each operation. A future surgery workflow should track the metric, topology and verification obligations before and after a cut. Pointwise numerical checks cannot certify global gluing or Ricci flow with surgery.
