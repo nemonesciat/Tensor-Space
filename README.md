@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Shared disk geometry · 0.93](https://nemonesciat.github.io/Tensor-Space/shared-093.html#geodesicAtlas) · Choose **Link Gluing**, move chart B and pin a comparison. [Workshop and transfer inventory](docs/SHARED-OBJECTS.md)
+
 [Guided studio roadmap](ROADMAP.md)
 
 [Tensor Gluing Laboratory · 0.92](https://nemonesciat.github.io/Tensor-Space/gluing-092.html#tensorGluing) · Compare polynomial tensor fields over entire disk overlaps. Inspect witnesses, repair a restriction, or build a separate smooth blend. Export the derivation and replay the source. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Tensor-Gluing)

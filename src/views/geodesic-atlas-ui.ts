@@ -1,3 +1,4 @@
+import { bindGeometry, registry, linkBar } from './geometry-link.ts'
 import { gluingPlan, gluingSource } from '../tensorscript/fields/gluing.ts'
 import { gluingExamples } from '../tensorscript/gluing-examples.ts'
 import { lab } from './lab-kit.ts'
@@ -5,11 +6,13 @@ import { atlasExamples } from '../tensorscript/atlas-examples.ts'
 import { atlasSource, geodesicAtlas, wrapAngle } from '../tensorscript/fields/geodesic-atlas.ts'
 import { atlasPlot, tensorPlot, type Study } from './geodesic-atlas-plot.ts'
 
-const html = `
+const html =
+  linkBar +
+  `
 <div class="controls">
 <select data-example aria-label="Atlas example"><option>Sphere</option><option>Flat torus</option><option>Conflict · torus</option></select>
 <button data-grow>▶ Grow charts</button><button data-cut>Cut locus of A</button><button data-corner>Four paths</button>
-<button data-home>Common probe</button><button data-region title="Reuse the disks with example fields on all overlaps. The probe tensor stays here.">Glue fields on these disks</button><button data-undo>Undo</button>
+<button data-home>Common probe</button><button data-region title="Reuse the disks with example fields on all overlaps. The probe tensor stays here.">Copy example</button><button data-undo>Undo</button>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr));gap:16px">
 <section style="min-width:0">
@@ -54,7 +57,7 @@ export function atlasSchematic(run: Study) {
   ].join('\n')
 }
 export function geodesicAtlasUI() {
-  const { q, open, play, stop, transfer } = lab(
+  const { panel, q, open, play, stop, transfer } = lab(
     'geodesicAtlasLab',
     'Geodesic Atlas and Cut Locus Laboratory',
     html,
@@ -66,14 +69,9 @@ export function geodesicAtlasUI() {
   let run: Study,
     dirty = false,
     playing = false
-  const undo: string[] = []
-  function remember() {
-    const src = atlasSource(run.plan)
-    if (undo.at(-1) !== src) undo.push(src)
-    if (undo.length > 50) undo.shift()
-  }
   function pause() {
     stop()
+    if (playing) registry.gesture('atlas', false)
     playing = false
     q('[data-grow]').textContent = '▶ Grow charts'
   }
@@ -82,26 +80,19 @@ export function geodesicAtlasUI() {
       q('[data-status]').textContent = 'Run or revert your draft before changing the atlas.'
     return !dirty
   }
-  let group = false
-  for (const control of [q('canvas'), q('[data-columns]'), slider]) {
-    control.addEventListener('pointerdown', () => {
-      if (!dirty) remember()
-      group = true
-    })
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
-      control.addEventListener(event, () => {
-        group = false
-      })
-  }
   function change(action: () => void) {
     pause()
     if (!ready()) {
       slider.value = String(run.plan.radius)
       return
     }
-    if (!group) remember()
     action()
-    show(atlasSource(run.plan))
+    try {
+      registry.edit('atlas', atlasSource(run.plan), 'Atlas edit')
+    } catch (e) {
+      show(registry.current.atlas)
+      q('[data-status]').textContent = String(e)
+    }
   }
   function toggle(edge: string) {
     change(() => {
@@ -133,7 +124,7 @@ export function geodesicAtlasUI() {
     slider.value = String(plan.radius)
     q('[data-r]').textContent = fmt(plan.radius)
     q('[data-corner]').hidden = plan.surface === 'sphere'
-    q('[data-undo]').disabled = !undo.length
+    registry.draft('atlas', false)
     q('[data-status]').textContent =
       'Edit tensor in row order. Use target = auto or supply four components in C.'
     for (const key of ['AB', 'BC', 'AC']) {
@@ -210,7 +201,7 @@ export function geodesicAtlasUI() {
     })
     document
       .getElementById('bench')!
-      .dispatchEvent(new CustomEvent('gluing-workshop', { detail: source }))
+      .dispatchEvent(new CustomEvent('gluing-copy', { detail: source }))
   }
   q('[data-cut]').onclick = () => cut(false)
   q('[data-corner]').onclick = () => cut(true)
@@ -218,10 +209,6 @@ export function geodesicAtlasUI() {
     change(() => {
       run.plan.probe = [0, 0]
     })
-  q('[data-undo]').onclick = () => {
-    pause()
-    if (ready() && undo.length) show(undo.pop()!)
-  }
   slider.oninput = () =>
     change(() => {
       run.plan.radius = Number(slider.value)
@@ -232,14 +219,20 @@ export function geodesicAtlasUI() {
       return
     }
     if (!ready()) return
-    remember()
+    registry.gesture('atlas', true)
     playing = true
     q('[data-grow]').textContent = 'Pause'
     let r = 0.05
     play((dt) => {
       r = Math.min(Math.PI, r + dt * 0.45)
       run.plan.radius = r
-      show(atlasSource(run.plan))
+      try {
+        registry.edit('atlas', atlasSource(run.plan), 'Grow charts')
+      } catch (e) {
+        pause()
+        show(registry.current.atlas)
+        q('[data-status]').textContent = String(e)
+      }
       if (r >= Math.PI) pause()
       return playing
     })
@@ -247,13 +240,13 @@ export function geodesicAtlasUI() {
   choice.onchange = () => {
     pause()
     if (ready()) {
-      remember()
-      show(atlasExamples[choice.selectedIndex])
+      load(atlasExamples[choice.selectedIndex])
     } else choice.selectedIndex = -1
   }
   code.oninput = () => {
     pause()
     dirty = true
+    registry.draft('atlas', true)
     q('[data-status]').textContent = 'Draft · plot and report show the last run.'
   }
   code.onkeydown = (e) => {
@@ -262,18 +255,21 @@ export function geodesicAtlasUI() {
       q('[data-run]').click()
     }
   }
-  function load(source: string) {
+  function load(source: string, draft = false) {
     pause()
-    remember()
     try {
-      show(source)
+      registry.edit('atlas', source, 'Atlas source')
+      if (dirty) show(registry.current.atlas)
     } catch (e) {
-      dirty = true
-      code.value = source
+      if (draft) {
+        dirty = true
+        registry.draft('atlas', true)
+        code.value = source
+      }
       q('[data-status]').textContent = 'Last valid atlas retained. ' + String(e)
     }
   }
-  q('[data-run]').onclick = () => load(code.value)
+  q('[data-run]').onclick = () => load(code.value, true)
   q('[data-revert]').onclick = () => show(atlasSource(run.plan))
   function save(report: boolean) {
     pause()
@@ -308,8 +304,21 @@ export function geodesicAtlasUI() {
   })
   document.getElementById('bench')!.addEventListener('geodesic-atlas-workshop', (e) => {
     open()
-    if (ready())
-      load(e instanceof CustomEvent && typeof e.detail === 'string' ? e.detail : atlasExamples[0])
+    if (ready() && e instanceof CustomEvent && typeof e.detail === 'string') load(e.detail, true)
   })
-  show(atlasExamples[0])
+  registry.subscribe((s, prev, restore) => {
+    if (playing && (restore || s.action !== 'Grow charts' || s.atlasRev <= prev.atlasRev)) pause()
+  })
+  bindGeometry(
+    'atlas',
+    panel,
+    (source, restore) => {
+      if (restore) pause()
+      show(source)
+    },
+    () => {
+      pause()
+      return ready()
+    },
+  )
 }

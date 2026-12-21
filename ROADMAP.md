@@ -2,7 +2,7 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.92-dev and TensorScript 0.49-dev. **Next work** · S1, together with [TensorScript L1](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md). This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.93-dev and TensorScript 0.50-dev. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
 
 ### The first project a user should be able to finish
 
@@ -16,7 +16,7 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 - [ ] **S1.1** Inventory each tool's inputs, outputs, edit rights, persistence, selection, coordinate conventions and evidence. Start with Atlas, Gluing, Workbench, Notebook and Proof Canvas. Mark each transfer as linked, snapshot, conversion or unavailable.
 - [ ] **S1.2** Add stable object IDs, revisions and dependency edges to the project. Reference TensorScript types and source. Record layout, selection and camera separately. Keep validation atomic. Open a v1 file, migrate a copy and recover gracefully from a missing module.
-- [ ] **S1.3** Give Atlas and Gluing shared disk geometry. Each retains its own tensor data. Show whether a link follows edits, is pinned to a revision or has been detached. A tensor at one probe cannot determine a field. Require a field definition.
+- [x] **S1.3** Give Atlas and Gluing shared disk geometry. Each retains its own tensor data. Show whether a link follows edits, is pinned to a revision or has been detached. A tensor at one probe cannot determine a field. Require a field definition.
 - [ ] **S1.4** Route edits through undoable commands. A drag creates one history step. Invalidate only affected descendants. Discard stale worker responses. Closing a panel retains its object. Deleting a referenced object previews the consequences.
 
 **Exit test** · Link two windows and an independent copy. Move B in Atlas. Only the linked gluing calculation updates. Undo once, save and reopen with the link intact. Reject a malformed import without changing the open project. A camera orbit performs zero mathematical recomputations.

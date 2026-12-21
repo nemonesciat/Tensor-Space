@@ -1,3 +1,4 @@
+import { registry } from './geometry-link.ts'
 import { studioFile, check, limit, text } from '../project/archive.ts'
 import { closeWindows, showWindow, windowLayout, prepareWindows, toolbox } from './toolboxes.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
@@ -8,8 +9,8 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
   const dialog = document.createElement('dialog')
   dialog.id = 'projectDialog'
   dialog.innerHTML = `<h2>Studio project</h2><label>Project name <input maxlength="80" value="My experiment"></label>
- <p>One local JSON file includes the schematic and timeline, network, spaces, curvature, three legs, model including imported data, bilinear proof, schematic proof histories, spin pulses, geodesic walk, current TensorScript and manifold source, sculptor, Stokes patch, film, diagram comparisons, sculpted surfaces, map snapshots, painted atlases, paths, holonomy, stitched manifolds, stitched sheets, camera and workspace layout.</p>
- <p>Share carefully. The file includes CSV rows and drafts. Other lab settings, undo history, temporary editor dialogs and external proof files stay separate. Run restored source drafts to recompute.</p>
+ <p>One local JSON file includes the schematic and timeline, network, spaces, curvature, three legs, model including imported data, bilinear proof, schematic proof histories, spin pulses, geodesic walk, current TensorScript and manifold source, sculptor, Stokes patch, film, diagram comparisons, sculpted surfaces, map snapshots, painted atlases, applied Geodesic Atlas and Tensor Gluing programs with their disk link, paths, holonomy, stitched manifolds, stitched sheets, camera and workspace layout.</p>
+ <p>Share carefully. The file includes CSV rows and drafts. Unapplied Atlas and Gluing drafts, other lab settings, undo history, temporary editor dialogs and external proof files stay separate. Run restored source drafts to recompute.</p>
  <button data-write>Save project</button> <button data-read>Open project…</button> <button data-close-project>Close</button>
  <input type="file" accept=".json" hidden><p role="status"></p>`
   document.body.append(dialog)
@@ -67,6 +68,10 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
     return b
   }
   let refresh = () => {}
+  registry.subscribe(() => {
+    if (!panel.hidden) refresh()
+  })
+  get('showObjects').addEventListener('click', () => refresh())
   get('bench').addEventListener('object-change', (event) => {
     const { list, path, selected, choose } = (
       event as CustomEvent<{
@@ -97,6 +102,15 @@ export function projectUI(network: () => string[], pick: (name: string) => void)
         const h = document.createElement('h4')
         h.textContent = t
         jump.append(h)
+      }
+      const s = registry.current
+      group('Disk geometry · ' + s.mode)
+      for (const [id, label] of [
+        ['geodesicAtlasLab', 'Geodesic Atlas · r' + s.atlasDisk],
+        ['gluingLab', 'Tensor Gluing · r' + s.gluingDisk],
+      ]) {
+        if (label.toLowerCase().includes(search.value.toLowerCase()))
+          row(jump, label, () => showWindow(id))
       }
       group('Fields & programs')
       for (const [id, label] of [

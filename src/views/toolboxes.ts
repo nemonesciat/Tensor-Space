@@ -27,6 +27,17 @@ export function windowLayout() {
 export function showWindow(id: string) {
   windows.get(id)?.open()
 }
+export function tileWindows(first: string, second: string) {
+  const wide = innerWidth >= 760
+  const w = wide ? (innerWidth - 12) / 2 : innerWidth - 8
+  const h = wide ? innerHeight - 8 : (innerHeight - 12) / 2
+  ;[first, second].forEach((id, i) => {
+    const item = windows.get(id)
+    if (!item) return
+    item.open()
+    item.position({ x: 4 + (wide ? i * (w + 4) : 0), y: 4 + (wide ? 0 : i * (h + 4)), w, h })
+  })
+}
 export function closeWindows() {
   for (const p of windows.values()) p.close()
 }
@@ -153,6 +164,7 @@ export function toolbox(
       open,
       close,
       position: (b) => {
+        if (restoreBox) maximize.click()
         place(b)
         save()
       },

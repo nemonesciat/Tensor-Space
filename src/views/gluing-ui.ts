@@ -1,3 +1,5 @@
+import { bindGeometry, registry, linkBar } from './geometry-link.ts'
+import { atlasPlan } from '../tensorscript/fields/geodesic-atlas.ts'
 import { lab } from './lab-kit.ts'
 import { gluingExamples } from '../tensorscript/gluing-examples.ts'
 import {
@@ -8,10 +10,12 @@ import {
 } from '../tensorscript/fields/gluing.ts'
 import { gluingPlot, type Region } from './gluing-plot.ts'
 
-const html = `
+const html =
+  linkBar +
+  `
 <div class="controls">
 <select data-example aria-label="Field example"><option>Equator · hidden conflict</option><option>Equivalent formulas</option><option>Torus · smooth blend</option></select>
-<button data-max>Largest sampled gap</button><button data-zero>Equator</button>
+<button data-probe title="Inspect the same point in the common field frame">Use Atlas probe</button><button data-max>Largest sampled gap</button><button data-zero>Equator</button>
 <button data-fix>Copy A to C</button><button data-blend>Blend</button><button data-undo>Undo</button>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,455px),1fr));gap:16px">
@@ -54,7 +58,7 @@ function proof(run: Region) {
     .join('\n')
 }
 export function gluingUI() {
-  const { q, open, transfer } = lab('gluingLab', 'Tensor Gluing Laboratory', html, 1320)
+  const { panel, q, open, transfer } = lab('gluingLab', 'Tensor Gluing Laboratory', html, 1320)
   const code = q<HTMLTextAreaElement>('[data-code]'),
     choice = q<HTMLSelectElement>('[data-example]'),
     slider = q<HTMLInputElement>('[data-radius]'),
@@ -62,7 +66,7 @@ export function gluingUI() {
   let run: Region,
     point = [0, 0],
     dirty = false
-  const steps: { action: string; source: string; status: string }[] = []
+  const outcomes = new Map<string, string>()
   const draw = gluingPlot(
     q<HTMLCanvasElement>('canvas'),
     (p) => {
@@ -75,6 +79,7 @@ export function gluingUI() {
       }),
   )
   function probe() {
+    registry.select(point)
     draw(run, point, glyph.checked)
     const s = gluingProbe(run.plan, point)
     const gaps = s.gaps.filter((g) => g !== null)
@@ -91,6 +96,8 @@ export function gluingUI() {
   function show() {
     const { plan, status, pairs, output } = run
     code.value = gluingSource(plan)
+    outcomes.set(code.value, status)
+    if (outcomes.size > 100) outcomes.delete(outcomes.keys().next().value!)
     dirty = false
     slider.value = String(plan.radius)
     q('[data-r]').textContent = fmt(plan.radius)
@@ -113,7 +120,7 @@ export function gluingUI() {
     ].join('\n')
     q('[data-proof]').textContent = proof(run)
     q('[data-blend]').textContent = plan.mode === 'strict' ? 'Blend' : 'Return to strict'
-    q('[data-undo]').disabled = steps.length < 2
+    registry.draft('gluing', false)
     q('[data-max]').disabled = !pairs.some((a) => a.witness)
     q('[data-note]').textContent =
       plan.mode === 'blend'
@@ -121,23 +128,21 @@ export function gluingUI() {
         : 'Strict output requires compatible restrictions on every overlapping pair.'
     probe()
   }
-  function load(source: string, action: string, reset = false) {
+  function load(source: string, action: string, copy = false) {
     try {
-      const next = glueFields(source)
-      if (reset) {
-        steps.length = 0
-        point = next.plan.surface === 'sphere' ? [0, 0] : [Math.PI, 0.5]
+      registry.edit('gluing', source, action, copy)
+      if (dirty) show()
+      if (copy) {
+        point = run.plan.centers[0]
+        probe()
       }
-      run = next
-      const record = { action, source: gluingSource(run.plan), status: run.status }
-      if (action !== 'Undo') {
-        if ((action === 'Radius' || action.startsWith('Move ')) && steps.at(-1)?.action === action)
-          steps.pop()
-        steps.push(record)
-      }
-      show()
     } catch (e) {
-      dirty = true
+      if (action === 'Run source' || action === 'TensorScript') {
+        dirty = true
+        registry.draft('gluing', true)
+        code.value = source
+      }
+      slider.value = String(run.plan.radius)
       q('[data-note]').textContent = 'Last valid run retained. ' + String(e)
     }
   }
@@ -155,6 +160,16 @@ export function gluingUI() {
     const p = { ...run.plan, centers: run.plan.centers.slice(), fields: run.plan.fields.slice() }
     modify(p)
     load(gluingSource(p), action)
+  }
+  q('[data-probe]').onclick = () => {
+    if (!ready()) return
+    const a = atlasPlan(registry.current.atlas)
+    if (a.surface !== run.plan.surface) {
+      q('[data-note]').textContent = 'Choose the same surface to compare points.'
+      return
+    }
+    point = a.probe
+    probe()
   }
   q('[data-max]').onclick = () => {
     const best = run.pairs.reduce((a, b) => (a.maximum > b.maximum ? a : b))
@@ -180,18 +195,13 @@ export function gluingUI() {
     edit('Toggle blend', (p) => {
       p.mode = p.mode === 'strict' ? 'blend' : 'strict'
     })
-  q('[data-undo]').onclick = () => {
-    if (ready() && steps.length > 1) {
-      steps.pop()
-      load(steps.at(-1)!.source, 'Undo')
-    }
-  }
   choice.onchange = () => {
-    if (ready()) load(gluingExamples[choice.selectedIndex], 'Example', true)
+    if (ready()) load(gluingExamples[choice.selectedIndex], 'Example')
     else choice.selectedIndex = -1
   }
   code.oninput = () => {
     dirty = true
+    registry.draft('gluing', true)
     q('[data-note]').textContent = 'Draft · Run to update the region check.'
   }
   code.onkeydown = (e) => {
@@ -212,7 +222,10 @@ export function gluingUI() {
       ? JSON.stringify(
           {
             scope: 'polynomial endomorphisms on the disk union, numerical overlap geometry',
-            steps,
+            steps: registry.trace.map((step) => ({
+              ...step,
+              status: outcomes.get(step.source) ?? glueFields(step.source).status,
+            })),
             source: gluingSource(run.plan),
             status: run.status,
             pairs: run.pairs,
@@ -238,23 +251,28 @@ export function gluingUI() {
     if (!m) throw Error('Resolve conflicts or blend, then pick a point inside a disk.')
     return 'GluedProbe = matrix(' + [m[0], m[1], 0, m[2], m[3], 0, 0, 0, 0].join(',') + ')'
   })
+  document.getElementById('bench')!.addEventListener('gluing-copy', (e) => {
+    open()
+    if (ready() && e instanceof CustomEvent && typeof e.detail === 'string')
+      load(e.detail, 'Copy example', true)
+  })
   document.getElementById('bench')!.addEventListener('gluing-workshop', (e) => {
     open()
     if (!ready()) return
     if (e instanceof CustomEvent && typeof e.detail === 'string') {
       choice.selectedIndex = -1
       load(e.detail, 'TensorScript')
-      if (!dirty) {
-        point = run.plan.centers[0]
-        probe()
-        if (run.plan.name === 'FromAtlas')
-          q('[data-note]').textContent =
-            'Imported disk geometry. Example fields apply to every overlap. The original point tensor and seam switches stay in the atlas.'
-      }
-    } else {
-      choice.selectedIndex = 0
-      load(gluingExamples[0], 'Example', true)
     }
   })
-  load(gluingExamples[0], 'Example', true)
+  bindGeometry(
+    'gluing',
+    panel,
+    (source, restore) => {
+      run = glueFields(source)
+      point = registry.current.point
+      choice.selectedIndex = gluingExamples.indexOf(source)
+      show()
+    },
+    ready,
+  )
 }

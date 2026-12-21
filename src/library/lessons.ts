@@ -948,7 +948,7 @@ add(
   'geodesicAtlas',
   'Geodesic Atlas and Cut Locus Laboratory',
   'When do local tensors glue?',
-  'Grow the charts. Cut AC, then BC. Glue them back and compare the routes. Try the torus cut lines.',
+  'Link Gluing, drag B, then pin Gluing and change the radius. Cut AC and BC to test the point route independently.',
   'The transition matrices compare frames at one point. Matching trace and determinant alone does not ensure compatibility.',
   { kind: 'geodesicAtlas' },
 )
