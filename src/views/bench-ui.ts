@@ -3,6 +3,7 @@ import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
+import { gluingUI } from './gluing-ui.ts'
 import { geodesicAtlasUI } from './geodesic-atlas-ui.ts'
 import { neighborhoodUI } from './neighborhood-ui.ts'
 import { covariantUI } from './covariant-ui.ts'
@@ -481,6 +482,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   eversionUI()
   inspectorUI()
   covariantUI()
+  gluingUI()
   geodesicAtlasUI()
   neighborhoodUI()
   discoveryUI(

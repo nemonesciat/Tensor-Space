@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'tensorGluing',
+  'Tensor Gluing Laboratory',
+  'Can local formulas agree on a whole overlap?',
+  'Probe the equator, then jump to the largest gap. Repair C or blend the fields. Compare the coefficient differences.',
+  'A single point can hide a conflict. Compare polynomial coefficients to test all points on a nonempty overlap.',
+  { kind: 'tensorGluing' },
+)
+
+add(
+  'Workbench',
   'geodesicAtlas',
   'Geodesic Atlas and Cut Locus Laboratory',
   'When do local tensors glue?',

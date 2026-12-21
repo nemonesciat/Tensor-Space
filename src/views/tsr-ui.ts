@@ -1,3 +1,4 @@
+import { isGluing, glueFields } from '../tensorscript/fields/gluing.ts'
 import { isGeodesicAtlas, geodesicAtlas } from '../tensorscript/fields/geodesic-atlas.ts'
 import { studioFile, text } from '../project/archive.ts'
 import {
@@ -190,6 +191,23 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       if (/^\s*frame\s+/m.test(source.value)) {
         openGeometry(source.value)
         score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
+      if (isGluing(source.value)) {
+        const run = glueFields(source.value)
+        score.textContent = 'Region check · ' + run.status + ' · ' + (run.output ?? 'no output')
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(run.pairs, null, 2)
+        const button = document.createElement('button')
+        button.textContent = 'Open tensor gluing'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('gluing-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
         return
       }
       if (isGeodesicAtlas(source.value)) {
@@ -447,6 +465,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isGluing(source.value) ||
       isGeodesicAtlas(source.value) ||
       isNeighborhood(source.value) ||
       isCovariantTaylor(source.value) ||

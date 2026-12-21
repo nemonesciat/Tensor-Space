@@ -1,3 +1,5 @@
+import { gluingPlan, gluingSource } from '../tensorscript/fields/gluing.ts'
+import { gluingExamples } from '../tensorscript/gluing-examples.ts'
 import { lab } from './lab-kit.ts'
 import { atlasExamples } from '../tensorscript/atlas-examples.ts'
 import { atlasSource, geodesicAtlas, wrapAngle } from '../tensorscript/fields/geodesic-atlas.ts'
@@ -7,7 +9,7 @@ const html = `
 <div class="controls">
 <select data-example aria-label="Atlas example"><option>Sphere</option><option>Flat torus</option><option>Conflict · torus</option></select>
 <button data-grow>▶ Grow charts</button><button data-cut>Cut locus of A</button><button data-corner>Four paths</button>
-<button data-home>Common probe</button><button data-undo>Undo</button>
+<button data-home>Common probe</button><button data-region title="Reuse the disks with example fields on all overlaps. The probe tensor stays here.">Glue fields on these disks</button><button data-undo>Undo</button>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr));gap:16px">
 <section style="min-width:0">
@@ -194,6 +196,21 @@ export function geodesicAtlasUI() {
         run.plan.surface === 'sphere' ? -y : corner ? wrapAngle(y + Math.PI) : y,
       ]
     })
+  }
+  q('[data-region]').onclick = () => {
+    pause()
+    if (!ready()) return
+    const { centers, radius, surface } = run.plan
+    const source = gluingSource({
+      ...gluingPlan(gluingExamples[1]),
+      name: 'FromAtlas',
+      centers,
+      radius,
+      surface,
+    })
+    document
+      .getElementById('bench')!
+      .dispatchEvent(new CustomEvent('gluing-workshop', { detail: source }))
   }
   q('[data-cut]').onclick = () => cut(false)
   q('[data-corner]').onclick = () => cut(true)

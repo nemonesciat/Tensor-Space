@@ -1,5 +1,5 @@
 {
-  "commit": "1905669e73ab714b62d2c8de9353595d9468be50",
+  "commit": "f6ba41af0f8ffbd8e9c83d92b3e0395b065f48fe",
   "hashes": {
     "core.ts": "38a5945f5e5ad40c4a6e78a9526a71beeccbbf9a1bf0acefa29f396cbb27cb29",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -22,7 +22,9 @@
     "language/abstract.ts": "7b595da336c46d85a886a640356e32775a7f50a6bd92581e348602cc50532d00",
     "abstract-lean.ts": "e78f76ed4f56b597507afd0441fa6fc9f5d4a62bde20aeee32fe461ed0fd18b5",
     "language/connection.ts": "22bdd73e69744bf6e1466ec3d161013eccce34c8d7364c92a81c6a0d95f9f30c",
-    "fields/geodesic-atlas.ts": "e5cd7834ff0c25cac1385d5d4157102b2d9d3c4453e73dd87bacbf5ed3c7b5f1",
+    "fields/gluing.ts": "d6af8f1d541c8c5872521970f26ac1bb5409a6501faf837f1b7482021a191522",
+    "gluing-examples.ts": "8b9682b1ec9b0abd98f2ad46021a508f774bbe07d5114337e4039f2532b6b494",
+    "fields/geodesic-atlas.ts": "4f1ad9ea07862f73693e48ecb5318197f22c72bcf837a20652d5051b73f5d1b1",
     "atlas-examples.ts": "99662d9b6b975808233b3eb420aa94ccd0dc0864665d200b8b14e0beb7f6dfa3",
     "fields/neighborhood.ts": "a524c61b40f1db476c50ca75199a9c47effd3b2e4f593bd298e245524d3b1d38",
     "fields/normal-jets.ts": "cf72f1022ccaf0e92ace749881093fc9ed54c5f4e8aee42cb9c55d46ec274fdc",
@@ -43,7 +45,7 @@
     "bianchi.ts": "60f3d3ae540dd1230f9d47408e0bfe81021ea50c35c625d3f85e1422fe228734",
     "algebra.ts": "9a37ae0b7356ce0c36389f68c290ceecbb72c71bcdf78ec2e079af8176868ca0",
     "algebra-examples.ts": "10a3365aef70c2fa24334e1b5adc0f05056853850a5554d1a2658e8e1c1b9556",
-    "ir.ts": "1bce1678d870a1ee7d1a6f8d87d078c11dbf3e2eb39ce3888cf7b2390a67b482",
+    "ir.ts": "d09790f1a99a41bc2b4db3a4102a5f600208d836952432a8597792e1d6734766",
     "live.ts": "e58f2f3bc73fb99836fdd43b7f2bd835169305d9e6bd631f63a540858fcf9e09",
     "fields/flow.ts": "bb380ff7c4a8b60c791d8f60979998c7583f5ea97b794f5d42712cebd86953d5",
     "proofs/lean-input.ts": "2705ecf73d8db6f64d9bb2f3424c08b5e9bdd6ea3a10b236f56361c20135e3d6",

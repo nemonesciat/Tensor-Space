@@ -257,4 +257,8 @@ Trace a fan of geodesics, recover a local logarithm, and compare the metric pull
 
 Three normal charts on a sphere or flat torus resolve a mixed tensor at a common probe. Move centers, cut and glue transition edges, drag tensor columns, compare routes and export a schematic or a replayable calculation.
 
-Next, compare independently defined fields across sampled overlaps, support explicit boundary identifications, and record the assumptions behind each operation. A future surgery workflow should track the metric, topology and verification obligations before and after a cut. Pointwise numerical checks cannot certify global gluing or Ricci flow with surgery.
+## Tensor Gluing Laboratory · 0.92
+
+Compare independently specified polynomial endomorphisms across open disk overlaps. Normal forms test the whole region within the supported family. Numerical disk geometry and grid samples have separate roles. Export the active construction steps, paired differences and witnesses. Blending creates a new smooth field on the union.
+
+Next, support explicit boundary identifications and track their assumptions, orientation and regularity. A future surgery workflow should track the metric, topology and verification obligations before and after a cut.

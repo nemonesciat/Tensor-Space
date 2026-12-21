@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'tensorGluing') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('gluing-workshop'))
   } else if (l.kind === 'geodesicAtlas') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('geodesic-atlas-workshop'))

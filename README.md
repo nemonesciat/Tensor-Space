@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Tensor Gluing Laboratory · 0.92](https://nemonesciat.github.io/Tensor-Space/gluing-092.html#tensorGluing) · Compare polynomial tensor fields over entire disk overlaps. Inspect witnesses, repair a restriction, or build a separate smooth blend. Export the derivation and replay the source. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Tensor-Gluing)
+
 [Geodesic atlas and cut loci · 0.91](https://nemonesciat.github.io/Tensor-Space/atlas-091.html#geodesicAtlas) · Grow three normal charts on a sphere or a flat torus. Drag tensor columns, cut or restore seams and export a numerical comparison or editable schematic. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Geodesic-Atlas)
 
 [Geodesic neighborhoods · 0.90](https://nemonesciat.github.io/Tensor-Space/geodesic-090.html#neighborhood) · Trace rays from one point, probe the exponential map and compare wavefronts with predictions from derivatives at the center. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Geodesic-Neighborhoods)
