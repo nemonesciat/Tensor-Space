@@ -264,6 +264,10 @@ export function gluingUI() {
       load(e.detail, 'TensorScript')
     }
   })
+  registry.watchPoint(() => {
+    point = registry.current.point
+    probe()
+  })
   bindGeometry(
     'gluing',
     panel,

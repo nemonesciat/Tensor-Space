@@ -65,6 +65,19 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     w.HTMLElement.prototype.hidePopover = function () {
       this.hidden = true
     }
+    const modes = Array.from(el('workshopStrip').querySelectorAll('.wsModes button'))
+    const draft = el('benchSource').value
+    for (const i of [1, 2, 3, 0]) {
+      modes[i].click()
+      assert.equal(el('bench').dataset.focus, String(i))
+      assert.equal(el('benchSource').value, draft)
+    }
+    el('explorerMenu').click()
+    assert.equal(el('worldMenu').hidden, false)
+    assert.equal(el('worldMenu').querySelector('select').value, 'M')
+    el('worldMenu').querySelectorAll('button')[2].click()
+    assert.equal(el('worldMenu').hidden, true)
+    el('benchTab').click()
     el('launchDesk').click()
     const desk = el('studioDesk')
     const queryDesk = (s) => Array.from(desk.querySelectorAll(s))
@@ -77,8 +90,52 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     const arrange = (v) => chooseDesk('.sdTools select:last-child', 0, v)
     const names = () => queryDesk('.sdBody b:first-child').map((b) => b.textContent)
     assert.deepEqual(names(), ['M', 'M', 'M'])
+    const mapDrop = new Map()
+    queryDesk('.sdObject button')
+      .find((b) => b.title === 'S')
+      .ondragstart({ dataTransfer: { setData: (k, v) => mapDrop.set(k, v) } })
+    el('explorerMenu').ondrop({
+      preventDefault() {},
+      dataTransfer: { getData: (k) => mapDrop.get(k) },
+    })
+    assert.equal(el('worldMenu').querySelector('select').value, 'S')
+    el('explorerMenu').click()
+    el('quietTools').click()
+    assert.ok(el('bench').classList.contains('quiet'))
+    el('quietTools').click()
     assert.equal(queryDesk('canvas').length, 2)
     assert.equal(queryDesk('.sdMatrix button').length, 9)
+    chooseDesk('[aria-label="Choose layout"]', 0, 'Geometry')
+    assert.equal(queryDesk('.sdPane').length, 4)
+    assert.equal(queryDesk('.sdFrame canvas').length, 3)
+    const controlInDesk = (label) =>
+      queryDesk('.sdBody button').find((b) => b.textContent === label)
+    assert.ok(controlInDesk('Link disks'))
+    controlInDesk('Link disks').click()
+    assert.equal(
+      queryDesk('.sdLine small').filter((s) => s.textContent.startsWith('linked')).length,
+      2,
+    )
+    controlInDesk('r +').click()
+    assert.equal(queryDesk('.sdLine small').filter((s) => s.textContent.includes('1.75')).length, 2)
+    controlInDesk('Undo').click()
+    controlInDesk('Zero').click()
+    assert.match(desk.textContent, /K 1 · R 2/)
+    const surface = queryDesk('.sdFrame canvas')[1]
+    surface.getBoundingClientRect = () => ({ left: 0, top: 0, width: 600, height: 300 })
+    surface.click()
+    assert.match(desk.textContent, /Regional output/)
+    assert.match(desk.textContent, /No route/)
+    controlInDesk('Undo').click()
+    assert.match(desk.textContent, /Compatible at probe/)
+    queryDesk('[aria-label^="Minimize into pane"]')[0].click()
+    assert.equal(queryDesk('.sdPane').length, 3)
+    queryDesk('[aria-label="Restore previous arrangement"]')[0].click()
+    assert.equal(queryDesk('.sdPane').length, 4)
+    controlInDesk('Undo').click()
+    assert.ok(controlInDesk('Link disks'))
+    assert.match(el('gluingLab').querySelector('[data-local]').textContent, /Gap +0\n/)
+    chooseDesk('[aria-label="Choose layout"]', 0, 'Guided')
     const initialSource = el('benchSource').value
     chooseDesk('[aria-label="Linked object"]', 0, 'Pin · S')
     assert.deepEqual(names(), ['S', 'M', 'M'])

@@ -4,6 +4,7 @@ import { validate as validateSpaces } from './src/views/lab.ts'
 import { validateCurve } from './src/geometry/curvature.ts'
 import { workstation } from './src/views/workstation.ts'
 import { launchJourney } from './src/workshops/feedback.ts'
+import { workshop } from './src/views/workshop.ts'
 import { installToolboxes } from './src/views/toolboxes.ts'
 import { benchUI } from './src/views/bench-ui.ts'
 import { networkField } from './src/geometry/ambient.ts'
@@ -1119,6 +1120,14 @@ projectUI(
     refresh()
   },
 )
+workshop(
+  renderer
+    ? (matrix) => {
+        $('modelTab').click()
+        loadModel('computed', matrix)
+      }
+    : undefined,
+)
 lab.preset(1)
 library((l) => {
   if (l.kind === 'feedback') {
@@ -1134,6 +1143,9 @@ library((l) => {
   } else if (l.kind === 'tensorGluing') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('gluing-workshop'))
+  } else if (l.kind === 'geometryStudio') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('geometry-studio'))
   } else if (l.kind === 'studio') {
     $('benchTab').click()
     $('launchDesk').click()

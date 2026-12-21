@@ -1,3 +1,4 @@
+import { labPane, isLabView } from './studio-labs.ts'
 import { studioFile } from '../project/archive.ts'
 import {
   editors,
@@ -55,9 +56,17 @@ export function studioUI(
     desk.hidden = !open
     root.classList.toggle('studioMode', open)
     launch.classList.toggle('on', open)
+    if (open) root.dataset.focus = '0'
     render()
     if (!open) window.dispatchEvent(new Event('resize'))
   }
+  root.addEventListener('leave-studio', () => toggle(false))
+  root.addEventListener('geometry-studio', () => {
+    save()
+    max = undefined
+    d.layout = preset('Geometry')
+    toggle(true)
+  })
   launch.onclick = () => toggle(true)
   root.addEventListener('object-change', (e) => {
     const info = (e as CustomEvent).detail
@@ -111,6 +120,13 @@ export function studioUI(
       if (sort === 'Type' && kind !== n.kind) list.append(tag('small', '', (kind = n.kind)))
       const row = tag('div', 'sdObject'),
         b = button(n.name, () => select(n.name))
+      if (n.kind === 'map' && !n.axes && n.value.length === 9) {
+        b.draggable = true
+        b.ondragstart = (e) => {
+          e.dataTransfer?.setData('application/x-workbench-map', n.name)
+        }
+        b.setAttribute('aria-description', 'Drag this map to Explorer to prepare a Model snapshot.')
+      }
       b.append(tag('small', '', n.op))
       b.classList.toggle('on', selected === n.name)
       row.append(b)
@@ -178,12 +194,18 @@ export function studioUI(
     )
     undo.disabled = !prior
     bar.replaceChildren(
-      button('← Workbench', () => toggle(false)),
+      button('← Workbench', () => root.dispatchEvent(new Event('leave-studio'))),
       button('Objects', () => {
         l.sidebar = !l.sidebar
         render()
       }),
-      tag('b', '', scope + (selected || 'No selection')),
+      tag(
+        'b',
+        '',
+        all.every((g) => isLabView(g.tabs[g.active].view))
+          ? 'Geometry'
+          : scope + (selected || 'No selection'),
+      ),
       layouts,
       name,
       button('Save layout', () => {
@@ -267,6 +289,19 @@ export function studioUI(
         },
         max ? 'Restore panes' : 'Maximize pane',
       )
+      const target = base.find((other) => other !== g)
+      if (target && g.tabs.length === 1) {
+        const minimize = button(
+          '−',
+          () => {
+            save()
+            if (removeTab(l, g)) target.tabs.push(t)
+            restore()
+          },
+          'Minimize into pane ' + (all.indexOf(target) + 1),
+        )
+        tabs.append(minimize)
+      }
       tabs.append(full)
       const remove = button(
         '×',
@@ -365,7 +400,10 @@ export function studioUI(
         drag = undefined
         restore()
       }
-      if (!n)
+      if (isLabView(t.view)) {
+        pin.remove()
+        clean.push(labPane(body, t.view, d, nodes, select))
+      } else if (!n)
         body.append(
           tag(
             'p',

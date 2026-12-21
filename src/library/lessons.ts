@@ -945,6 +945,15 @@ add(
 
 add(
   'Workbench',
+  'geometryStudio',
+  'Geometry workshop',
+  'Can local agreement settle a regional question?',
+  'Link disks, drag B and compare the probe with the regional test. Try zero strength in Curvature.',
+  'The optional conformal field uses the Atlas centers and radius. It leaves the reference metric in both labs unchanged.',
+  { kind: 'geometryStudio' },
+)
+add(
+  'Workbench',
   'studio',
   'One map, three views',
   'Where does a linear map stretch the unit sphere most?',

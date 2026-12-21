@@ -91,9 +91,11 @@ export function geometryRegistry() {
   const past: State[] = [],
     future: State[] = []
   const listeners = new Set<(next: State, previous: State, restore: boolean) => void>()
+  const probes = new Set<() => void>()
   const drafts = new Set<Editor>()
   function notify(prev: State, restore = false) {
     for (const f of listeners) f(state, prev, restore)
+    if (prev.point !== state.point) for (const fn of probes) fn()
   }
   function guard(next: State, author?: Editor) {
     for (const id of drafts)
@@ -184,11 +186,23 @@ export function geometryRegistry() {
         merge = false
       }
     },
+    hasDraft: (id: Editor) => drafts.has(id),
+    watchPoint(fn: () => void) {
+      probes.add(fn)
+      return () => {
+        probes.delete(fn)
+      }
+    },
     select(point: number[]) {
+      if (state.point.every((x, i) => x === point[i])) return
       state = { ...state, point: [...point] }
+      for (const fn of probes) fn()
     },
     subscribe(fn: (next: State, prev: State, restore: boolean) => void) {
       listeners.add(fn)
+      return () => {
+        listeners.delete(fn)
+      }
     },
     snapshot: () => encode(state),
     fallback: () => encode(defaults()),

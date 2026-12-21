@@ -26,6 +26,7 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/disk-curvature.ts',
   'fields/views.ts',
   'fields/ports.ts',
   'fields/gluing.ts',

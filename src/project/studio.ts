@@ -6,6 +6,10 @@ export const editors = [
   'Schematic',
   'Expression',
   'Measures',
+  'Atlas',
+  'Gluing',
+  'Curvature',
+  'Results',
 ] as const
 export type Editor = (typeof editors)[number]
 export type Tab = {
@@ -21,13 +25,14 @@ export type Tree = Group | { axis: 'row' | 'column'; ratio: number; a: Tree; b: 
 export type Floating = Group & { x: number; y: number; w: number; h: number }
 export type Layout = { root: Tree; floats: Floating[]; order: string[]; sidebar: boolean }
 export type Desk = {
+  strength?: number
   open: boolean
   layout: Layout
   saved: { name: string; layout: Layout }[]
   lon: number
   lat: number
 }
-export const presets = ['Guided', 'Modeling', 'Analysis', 'Proof']
+export const presets = ['Guided', 'Modeling', 'Analysis', 'Proof', 'Geometry']
 export const tab = (view: Editor): Tab => ({
   view,
   pin: '',
@@ -38,6 +43,18 @@ export const tab = (view: Editor): Tab => ({
 })
 export function preset(name: string): Layout {
   const group = (...v: Editor[]) => ({ tabs: v.map(tab), active: 0 })
+  if (name === 'Geometry')
+    return {
+      root: {
+        axis: 'row',
+        ratio: 0.5,
+        a: { axis: 'column', ratio: 0.56, a: group('Atlas'), b: group('Curvature') },
+        b: { axis: 'column', ratio: 0.56, a: group('Gluing'), b: group('Results') },
+      },
+      floats: [],
+      order: [],
+      sidebar: false,
+    }
   const [left, top, bottom] =
     name === 'Proof'
       ? [group('Schematic'), group('Expression'), group('Measures')]
@@ -159,6 +176,7 @@ export function validateDesk(d: Desk) {
     for (const item of l.order) text(item, 4096)
   }
   check(typeof d.open === 'boolean' && Array.isArray(d.saved) && d.saved.length <= 12)
+  if (d.strength !== undefined) range(d.strength, -2, 2)
   range(d.lon, -Math.PI, Math.PI)
   range(d.lat, -Math.PI / 2, Math.PI / 2)
   layout(d.layout)
