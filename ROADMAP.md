@@ -1,5 +1,78 @@
 # Tensor Space development plan
 
+## Guided roadmap · one project, many views
+
+**Baseline** · Tensor Space 0.92-dev and TensorScript 0.49-dev. **Next work** · S1, together with [TensorScript L1](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md). This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+
+### The first project a user should be able to finish
+
+Open the equator example. Put its chart map on the main surface, the field components in a grid and its derivation beneath them. Drag a chart center. The same white probe, formulas and discrepancies update everywhere. Split the map, switch one copy to a sphere, then add a scan over radius and chart separation. Select a point in the phase diagram to preview the corresponding inputs. Commit it as a branch. Compare strict gluing with blending, save, reopen offline and export the evidence behind both results.
+
+Keep the original project and every existing workshop reachable during migration. Until this workflow and the first proof replay pass, prioritize integration, reliability and language work over standalone laboratories.
+
+### S1 · Shared objects and selection — start here
+
+Today [archive.ts](src/project/archive.ts) prepares workspace sections before applying them, [toolboxes.ts](src/views/toolboxes.ts) handles floating windows, and [lab-kit.ts](src/views/lab-kit.ts) can insert independent copies. Keep these working while adding a shared object registry. A saved section alone does not provide a live connection.
+
+- [ ] **S1.1** Inventory each tool's inputs, outputs, edit rights, persistence, selection, coordinate conventions and evidence. Start with Atlas, Gluing, Workbench, Notebook and Proof Canvas. Mark each transfer as linked, snapshot, conversion or unavailable.
+- [ ] **S1.2** Add stable object IDs, revisions and dependency edges to the project. Reference TensorScript types and source. Record layout, selection and camera separately. Keep validation atomic. Open a v1 file, migrate a copy and recover gracefully from a missing module.
+- [ ] **S1.3** Give Atlas and Gluing shared disk geometry. Each retains its own tensor data. Show whether a link follows edits, is pinned to a revision or has been detached. A tensor at one probe cannot determine a field. Require a field definition.
+- [ ] **S1.4** Route edits through undoable commands. A drag creates one history step. Invalidate only affected descendants. Discard stale worker responses. Closing a panel retains its object. Deleting a referenced object previews the consequences.
+
+**Exit test** · Link two windows and an independent copy. Move B in Atlas. Only the linked gluing calculation updates. Undo once, save and reopen with the link intact. Reject a malformed import without changing the open project. A camera orbit performs zero mathematical recomputations.
+
+### S2 · Interchangeable editors and a movable studio
+
+Treat Workbench as the project entrance. Give each area an editor selector, an object selector, a link or pin control and a local toolbar. Expose a searchable object tree grouped by type, collection, dependency or recent use. Support user ordering, filters, rename, hide, isolate and keyboard alternatives to dragging. A lab opens a saved arrangement of ordinary editors and tools.
+
+Split horizontally or vertically, drag tabs between groups, dock to edges, float, resize, maximize, swap, close, restore and reset. Save named layouts per project. Offer Guided, Modeling, Analysis and Proof starting layouts. Float inside the app first. Treat separate OS windows as a later host feature. Restore off-screen panels within the available area. Keep all commands accessible from a palette.
+
+| Selected data | Direct views | Requires an explicit operation |
+| --- | --- | --- |
+| Atlas and fields | Chart map, overlap evidence, component grid | Surface rendering requires a display map. Label distortion, especially a flat torus drawn in 3D. |
+| Tensor or linear map | Components, expression, dependencies | A 3D glyph needs a compatible frame, projection or slice. |
+| Parameter sweep | Table, one-axis curve or two-axis phase diagram according to the recorded axes | Generate missing samples. Preview a selected run before adopting parameters. |
+| Proof trace | Dependency graph, derivation, source and witness table | A geometric view requires a referenced geometric object. |
+
+Offer compatible views first. Explain disabled choices with the missing data and a route to supply them. Changing the view preserves the underlying object. Link selections by object ID plus point, time, index or sample ID where meaningful. Keep cameras independent unless linked.
+
+**Exit test** · Display one field simultaneously as a grid, chart and sphere. Reorder the panels and the object tree. Switch the foreground editor, restore a saved layout on a smaller display and complete the task by keyboard. Verify scrolling, pointer capture, focus, resizing and unclipped controls. Preserve the existing split Workbench and lesson links.
+
+### S3 · Experiments that travel between views
+
+Build a two-parameter scan from the S1 example. Distinguish a sampled maximum, a coefficient conflict, a numerical boundary and a missing sample. Save axes, units, resolution, solver settings, seeds where applicable, inputs, source revision and expected outputs. Add cancellation, progressive rendering and comparison with a reference run. A notebook links to these objects or freezes an explicit snapshot.
+
+**Exit test** · Select the same sample from a table and phase diagram. Both open the same field and evidence. Changing resolution leaves the polynomial comparison unchanged. Replay a saved run headlessly and explain any differences. A second workflow connects a recurrent metric, timeline and comparison plot without adding custom window plumbing.
+
+### S4 · Construction history and Proof Canvas
+
+Develop [L2–L4](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) alongside S1–S3. Show the construction, its assumptions and outstanding obligations in neighboring panels. Keep layout undo separate from mathematical branching. Export source, revisions, rules, witnesses and checker output. Let the reader select an equality and jump to the operation that justifies it.
+
+**First workshop** · Draw the exponent grid for the ATG schedule example in L3. Highlight collision vertices, scrub the path and its adjacent swaps, and try peak budgets 0, 1 and 2. Show the first violating prefix. Compare the two three-swap routes around a cube separately. A successful replay certifies the exhibited bound. Show a minimum only with independent evidence.
+
+**Exit test** · Break a premise, see its descendants lose verified status, then restore the original branch. Reject a tampered step. Show exactly which proposition Lean checked and which steps remain open.
+
+### S5 · Geometric construction
+
+Use the shared editors to select two boundary arcs, reverse orientation, identify or cut, and inspect the induced maps. Begin with a square, cylinder, Möbius strip, torus and Klein bottle. Check domains, invertibility, corner consistency and orientation. Separate continuity, differentiability, metric compatibility and tensor descent. Compare a vector, covector and mixed tensor at a reversed seam.
+
+**Exit test** · Exhibit a field that descends and one that fails. Print the precise obstruction, then replay the construction without the UI. Extend to bundles, higher-dimensional slices, geometric evolution and surgery only as their individual obligations become expressible.
+
+### S6 · Research release
+
+- [ ] Restore offline projects, recover interrupted saves, test migrations and keep versioned lesson links working. Publish performance measurements for large diagrams and long runs.
+- [ ] Export editable figures with axes, units, provenance and captions. Package data, source and evidence for independent replay. Add documented Python and Julia interchange.
+- [ ] Publish a versioned library with authorship, licenses, dependencies and evidence per claim. Use a Lorentz example, a curvature identity and an ATG feedback experiment as independent case studies.
+- [ ] Give the same project to a student, a physicist and a mathematician. Require an explanation of a changed assumption, an error estimate and a trace to the hypotheses respectively.
+
+### Working agreement
+
+For each item record its ID, linked language work, example, negative test and outstanding limitations. Land the smallest complete workflow first. Run both repositories' verification scripts when the integration pin changes. Update the guide, wiki and relevant whitepaper sections as features ship. Keep versions tied to tested behavior. Record manual interface checks separately from headless tests. Reassess the next item after each exit test.
+
+---
+
+## Historical plans and implementation notes
+
 [Metric geometry · 0.84](https://nemonesciat.github.io/Tensor-Space/metric-084.html#metricEinstein) · Derive curvature from polynomial metrics and check Einstein divergence on each regular chart. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Metric-Charts)
 
 [Covariant differentiation · 0.83](https://nemonesciat.github.io/Tensor-Space/connection-083.html#connection) · Inspect automatic curvature and derivative expansions, then export the conditional Lean cancellation. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Connections)
