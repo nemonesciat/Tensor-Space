@@ -69,11 +69,27 @@ export function studioUI(
     toggle(true)
   })
   launch.onclick = () => toggle(true)
+  function followPins() {
+    if (scope) return
+    for (const layout of [d.layout, ...d.saved.map((s) => s.layout)])
+      for (const g of panes(layout))
+        for (const t of g.tabs) {
+          if (!t.pin || t.pin.includes('/')) continue
+          const node = nodes.find((n) =>
+            t.objectId ? n.objectId === t.objectId : n.name === t.pin,
+          )
+          if (node) {
+            t.objectId = node.objectId
+            t.pin = node.name
+          }
+        }
+  }
   root.addEventListener('object-change', (e) => {
     const info = (e as CustomEvent).detail
     nodes = info.list
     selected = info.selected
     scope = info.path.length ? info.path.join('/') + '/' : ''
+    followPins()
     if (d.open) render()
   })
   studioFile.register(
@@ -83,6 +99,7 @@ export function studioUI(
       const next = validateDesk(copy(raw))
       return () => {
         d = next
+        followPins()
         sorting.value = sort = d.layout.order.length ? 'Custom' : 'Source'
         max = prior = undefined
         toggle(d.open)
@@ -151,6 +168,7 @@ export function studioUI(
     }
   }
   function render() {
+    followPins()
     clean.splice(0).forEach((f) => f())
     if (!d.open) return
     const focus = document.activeElement
@@ -315,16 +333,25 @@ export function studioUI(
       )
       remove.disabled = !canRemove
       tabs.append(remove)
-      const n = nodes.find((a) => (t.pin ? scope + a.name === t.pin : a.name === selected))
+      const n = nodes.find((a) =>
+        t.objectId
+          ? a.objectId === t.objectId
+          : t.pin
+            ? scope + a.name === t.pin
+            : a.name === selected,
+      )
       const choose = menu('Editor', Array.from(editors), t.view, (v) => {
         save()
         t.view = v as Editor
         render()
       })
       const pins = ['Follow selection', ...nodes.map((a) => 'Pin · ' + scope + a.name)]
-      if (t.pin && !pins.includes('Pin · ' + t.pin)) pins.push('Pin · ' + t.pin)
-      const pin = menu('Linked object', pins, t.pin ? 'Pin · ' + t.pin : pins[0], (v) => {
+      const current = t.pin ? (n ? 'Pin · ' : 'Missing · ') + t.pin : pins[0]
+      if (!pins.includes(current)) pins.push(current)
+      const pin = menu('Linked object', pins, current, (v) => {
+        if (v.startsWith('Missing · ')) return
         t.pin = v === pins[0] ? '' : v.slice(6)
+        t.objectId = scope ? undefined : nodes.find((a) => a.name === t.pin)?.objectId
         render()
       })
       const commands = ['Arrange…']

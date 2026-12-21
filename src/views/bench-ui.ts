@@ -1,3 +1,5 @@
+import { labTarget } from './lab-target.ts'
+import { tensorFile } from '../schematic/edit.ts'
 import { proofUI } from './proof-canvas.ts'
 import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
@@ -387,7 +389,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         invalidated = keep.length !== next.histories.length
         if (invalidated) next = { ...next, histories: keep }
       }
-      const checked = project(next)
+      const checked = project(next, true)
       if (record) remember()
       scene = checked
       wire = ''
@@ -500,12 +502,13 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   gluingUI()
   geodesicAtlasUI()
   neighborhoodUI()
+  const targetLink = labTarget(root)
   discoveryUI(
     () => {
       motion.stop()
       if (path.length) throw Error('Return to Project before sweeping.')
       if (!clean()) throw Error('Run or revert the Workbench draft before sweeping.')
-      return { source: scene.source, t: scene.t, selected }
+      return { source: scene.source, t: scene.t, selected: targetLink.name(selected) }
     },
     (source, t, target, original) => {
       motion.stop()
@@ -549,12 +552,19 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (path.length) throw Error('Return to Project to capture the complete schematic.')
       if (!nodes.length) throw Error('Add an object before comparing geometries.')
       if (!clean()) throw Error('Run or revert your Workbench draft first.')
-      return { source: scene.source, t: scene.t, layout: Object.fromEntries(positions), selected }
+      return {
+        source: scene.source,
+        t: scene.t,
+        layout: Object.fromEntries(positions),
+        selected: targetLink.name(selected),
+      }
     },
     placeMap.shape,
     (code) => openManifold(code, true),
     atlasStudio.read,
   )
+  for (const lab of ['diagramLab', 'discoveryLab'])
+    targetLink.attach($(lab).querySelector<HTMLElement>('[data-use]')!)
   const compareButton = el('button', 'Compare geometries')
   compareButton.onclick = openDiagrams
   $('labMenu').before(compareButton)
@@ -662,6 +672,31 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         )
         .join('\n\n')
     box.append(title, el('p', n.help), values)
+    if (!path.length && n.objectId) {
+      const row = el('div', '', 'controls')
+      const badge = el('small', 'ID · ' + n.objectId.slice(4, 12))
+      badge.title = n.objectId
+      const pin = el('button', 'Pin for labs')
+      pin.onclick = () => {
+        targetLink.pin()
+        status(
+          n.name +
+            ' pinned for Discovery and Compare geometries. Use Workbench in either lab to refresh.',
+        )
+      }
+      const save = el('button', 'Save tensor')
+      save.title = 'Save this result and its dependencies as a schematic'
+      save.onclick = () => {
+        if (clean())
+          try {
+            downloadScene(tensorFile(scene, n.name), n.name + '.tensor.json')
+          } catch (e) {
+            fail(e)
+          }
+      }
+      row.append(badge, pin, save)
+      box.append(row)
+    }
     if (labs.has(n.op) && !path.length)
       liveControls(
         n,
@@ -1036,6 +1071,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('tickNext').onclick = () => seekTick(tickAt(scene.t) + 1)
   function render() {
     nodes = schematicNodes(scene.source, scene.t)
+    for (const n of nodes) n.objectId = scene.ids[n.name]
     marked.clear()
     for (let i = 0; i < path.length; i++) {
       const inner = nodes.find((n) => n.name === path[i])?.inner
@@ -1481,12 +1517,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     }
   })
   $('saveBench').onclick = () => {
-    if (!clean()) return
+    if (clean()) downloadScene(scene, 'tensor-schematic.json')
+  }
+  function downloadScene(record: Scene, filename: string) {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' }),
     )
-    link.download = 'tensor-schematic.json'
+    link.download = filename
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 3000)
   }
@@ -1513,6 +1551,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       const parsed = project(raw)
       path = []
       if (parsed.timeline) selected = parsed.timeline.focus
+      const target = (raw as { target?: string }).target
+      if (target && Object.hasOwn(parsed.ids, target)) selected = target
       if (commit(parsed)) {
         graph.scrollTo(parsed.timeline ? graph.scrollWidth : 0, 0)
         motion.open(!!parsed.timeline)

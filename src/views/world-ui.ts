@@ -151,6 +151,7 @@ export function explorerWorld() {
       const next = validateWorld(copy(raw))
       return () => {
         w = next
+        sync(w, linked())
         past.length = future.length = 0
         note.textContent = ''
         show(w.open)
@@ -375,6 +376,7 @@ export function explorerWorld() {
       const link = button(o.live ? 'Freeze' : 'Link', () =>
         change(() => {
           o.live = !o.live
+          o.objectId = o.live ? n?.objectId : undefined
           pending = 0
         }),
       )

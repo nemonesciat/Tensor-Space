@@ -1,3 +1,4 @@
+import { validId } from '../schematic/identity.ts'
 import { check, text } from './archive.ts'
 export const editors = [
   'Sphere',
@@ -15,6 +16,7 @@ export type Editor = (typeof editors)[number]
 export type Tab = {
   view: Editor
   pin: string
+  objectId?: string
   yaw: number
   pitch: number
   zoom: number
@@ -149,6 +151,10 @@ export function validateDesk(d: Desk) {
         for (const v of t.tabs) {
           check(editors.includes(v.view))
           text(v.pin, 4096)
+          check(
+            v.objectId === undefined || (!!v.pin && validId(v.objectId)),
+            'Invalid Studio reference',
+          )
           range(v.yaw, -10000, 10000)
           range(v.pitch, -1.57, 1.57)
           range(v.zoom, 0.4, 4)

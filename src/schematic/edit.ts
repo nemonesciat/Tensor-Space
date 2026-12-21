@@ -84,5 +84,23 @@ export function edit(scene: Scene, chosen: string[], command: Command, name = ''
         return removed.has(k) ? [] : [rename(k) + '.' + key]
       }),
     }
-  return { scene: project(next), first, copies: copy ? [...names.values()] : [] }
+  if (command === 'Rename') {
+    next.ids = { ...scene.ids }
+    delete next.ids[group[0].name]
+    next.ids[name] = scene.ids[group[0].name]
+  }
+  return { scene: project(next, true), first, copies: copy ? [...names.values()] : [] }
+}
+
+export function tensorFile(scene: Scene, target: string) {
+  const graph = runProgram(scene.source, scene.t)
+  if (!graph.some((n) => n.name === target)) throw Error('Unknown tensor.')
+  const keep = new Set([target])
+  for (let count = -1; count !== keep.size;) {
+    count = keep.size
+    for (const n of graph) if (keep.has(n.name)) for (const key of n.deps) keep.add(key)
+  }
+  const drop = graph.filter((n) => !keep.has(n.name)).map((n) => n.name)
+  const saved = drop.length ? edit(scene, drop, 'Delete').scene : scene
+  return { ...saved, target }
 }

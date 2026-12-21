@@ -7,7 +7,9 @@ import {
 } from '../tensorscript/fields/world.ts'
 
 export const colors = ['#5fe5ca', '#b19aff', '#ffb76e', '#78caff', '#ff8caa', '#c1ed80']
+import { validId } from '../schematic/identity.ts'
 export type Instance = {
+  objectId?: string
   id: number
   tensor: WorldTensor
   position: number[]
@@ -70,6 +72,7 @@ export function validateWorld(w: World) {
         triple(a.rotation, 360) &&
         a.scale >= 0.05 &&
         scalar(a.scale, 20) &&
+        (a.objectId === undefined || validId(a.objectId)) &&
         (a.live === undefined || typeof a.live === 'boolean') &&
         typeof a.hidden === 'boolean' &&
         Number.isInteger(a.color) &&

@@ -1,3 +1,4 @@
+import { identities, type Ids } from './identity.ts'
 import { wireValues } from '../tensorscript/fields/wires.ts'
 import { delayed, replay, type ReadDelay } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
@@ -291,6 +292,7 @@ export const programs = {
   ].join('\n'),
 }
 export type NodeResult = {
+  objectId?: string
   axes?: Axes
   annotation?: Annotation
   sheet?: Sheet
@@ -804,8 +806,9 @@ export function reconnect(
   return next
 }
 export type Layout = Record<string, [number, number]>
-export function project(raw: unknown) {
+export function project(raw: unknown, editing = false) {
   const a = raw as {
+    ids?: Ids
     format: string
     source: string
     t: number
@@ -853,6 +856,7 @@ export function project(raw: unknown) {
   }
   return {
     format: a.format,
+    ids: identities(graph, a.ids, editing),
     source: a.source,
     t: a.t,
     layout,

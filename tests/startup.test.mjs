@@ -296,6 +296,30 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     queryDesk('.sdBar button')[0].click()
     assert.equal(desk.hidden, true)
     assert.equal(el('benchSource').value, initialSource)
+    card('S').querySelector('.nodeHead').click()
+    const pinLab = Array.from(el('nodeInfo').querySelectorAll('button')).find(
+      (b) => b.textContent === 'Pin for labs',
+    )
+    pinLab.click()
+    w.prompt = () => 'RenamedMap'
+    key('F2')
+    assert.ok(card('RenamedMap'))
+    for (const lab of ['diagramLab', 'discoveryLab']) {
+      assert.match(el(lab).textContent, /Target · RenamedMap/)
+    }
+    el('launchDesk').click()
+    chooseDesk('[aria-label="Choose layout"]', 0, '◆ Compare')
+    assert.ok(queryDesk('[aria-label="Linked object"]').some((s) => s.value === 'Pin · RenamedMap'))
+    queryDesk('.sdBar button')[0].click()
+    el('workshopStrip').querySelector('[title="World"]').click()
+    assert.ok(worldButton('RenamedMap · 1'))
+    worldButton('← Workbench').click()
+    el('benchUndo').click()
+    assert.ok(card('S'))
+    card('M').querySelector('.nodeHead').click()
+    Array.from(el('diagramLab').querySelectorAll('button'))
+      .find((b) => b.textContent === 'Release')
+      .click()
     el('spatialToggle').click()
     assert.ok(el('benchGraph').classList.contains('spatial'))
     assert.ok(card('M').style.transform.includes('scale'))

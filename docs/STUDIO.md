@@ -14,7 +14,7 @@
 
 [Start the comparison](https://nemonesciat.github.io/Tensor-Space/world-096.html#world). In the starter schematic M is a rotation after a shear S. With u = (0, 1, 0) and t = 0.5 you should see Su = (0.5, 1, 0) and Mu = (−1, 0.5, 0). Both lengths are √1.25. The vector out follows the Workbench input v. It is independent of the display probe u. Change the probe and watch which outputs change.
 
-1. Choose **Explorer → World**. Drag a vector, map or bilinear tensor from the left list into the scene, or click its plus sign for automatic placement. You can also drag a schematic value or a Studio object onto Explorer. Top-level placements follow a Workbench name and kind. Duplicate creates a frozen copy. Nested placements and older saved snapshots also stay frozen until linked.
+1. Choose **Explorer → World**. Drag a vector, map or bilinear tensor from the left list into the scene, or click its plus sign for automatic placement. You can also drag a schematic value or a Studio object onto Explorer. Top-level placements follow a Workbench identity and require a compatible kind. Duplicate creates a frozen copy. Nested placements and older saved snapshots also stay frozen until linked.
 2. Select an object by its label, mesh, arrow or scene row. Choose Move, Rotate or Scale and drag. Move uses the plane parallel to the screen. The inspector accepts all three coordinates and rotation angles in degrees. Arrow keys move the selected object when the canvas has focus. Shift with Up or Down changes depth along Z.
 3. Drag empty space to orbit, Shift-drag to pan and scroll to zoom. Center frames one object. Fit all frames visible objects. Arrange resets their positions to a grid. Hide, duplicate, recolor or remove independently. One drag takes one undo step.
 4. The mesh depicts the image of the unit sphere. The arrow shows the output for the shared probe u. For a bilinear tensor, choose the first input e₁, e₂ or e₃ to inspect the resulting map. Vectors remain constant. Display transforms do not enter the numerical readouts. A plain array needs an explicit geometric interpretation before placement.
@@ -58,7 +58,7 @@ Component planes fix the leading indices of a higher-order sheet. Clicking a cel
 
 - Two maps A then B produce `compose(B, A)`. A map and vector produce `apply`, two vectors produce `add`, and a bilinear tensor and vector produce `bind` in its first slot. The inspector also supports changing inputs of map sums and differences. A cycle or an uncommitted source draft blocks graph edits.
 - **Schematic** locates the selected live result. Return with **World**. On the schematic toolbar use − and + to zoom, or click the percentage to reset. Ctrl or Cmd with the wheel zooms under the pointer in 2D. The 3D board uses the wheel directly. The boards retain separate zoom levels while switching.
-- **Undo graph** follows Workbench history including changes to t. Scene Undo restores placement edits. Removing a placement leaves the definition intact. A missing or incompatible link retains its last values. Reusing a name with the same kind reconnects it. Freeze to preserve the current values before changing projects.
+- **Undo graph** follows Workbench history including changes to t. Scene Undo restores placement edits. Removing a placement leaves the definition intact. A missing or incompatible link retains its last values. Reusing a deleted name leaves the old link unavailable. Use Freeze and then Link to deliberately adopt a same-name replacement. Freeze to preserve the current values before changing projects.
 - **Export wires** collects the live graph and its dependencies. Run `tsr wires wires.json`. The six supported binary operations replay over numerical leaves. Save the full project to preserve other expressions, frozen copies and camera settings.
 
 ## Find in Tensor Space
@@ -68,3 +68,14 @@ Click **Find…** in the header or press **Ctrl + K** on Windows and Linux or **
 In the starter schematic select M. Search for `input to M` to find its direct inputs, or `uses M` to follow results that depend directly on it. Add `shear` to narrow the first search to S. Relations describe the current selection only. An object opens in the schematic at the current definition level. Search for `world` to return to Explorer World.
 
 The palette remembers up to four recent views, labs or tools for this session. Object names stay out of the recent list because they can change between projects. Searching does not run a source draft. The Examples browser remains the place to load a new lesson.
+
+## Persistent tensors
+
+Select a top-level result and open the Workbench inspector. Hover over its short ID to see the full identifier. Use **F2** on the schematic or **Rename** in the object menu. The ID stays with the tensor across renamed references, Studio pins, saved layouts and live World placements. Duplicate creates a separate ID. Undo restores the original. Deleting and then recreating a name in separate commits creates a different tensor.
+
+- **Save tensor** downloads a schematic containing the result and its upstream dependencies, including reusable definition blocks. Open it through **File → Open**. It replaces the current schematic and focuses the saved target. Use Undo to return.
+- **File → Save schematic** keeps the entire graph, parameter, layout, timeline and IDs.
+- **Project → Save project** also stores World placements, Studio layouts and the shared lab target. Use **Project → Open project** to restore that larger file. Save individual lab runs separately where the project dialog indicates.
+- **Pin for labs** sets the target shared by **Discovery** and **Compare geometries**. Choose **Use Workbench** to capture the latest graph for a new calculation. The target label follows renames. Existing plots are snapshots. Release the target to follow the current selection again. Each lab still requires a supported graph.
+
+IDs are local references, not mathematical equality or proof. Older files receive IDs on load. Save a migrated file to retain them. Inner nodes of compound definitions still use scoped names. Source edits that retain a name in a single run update that object. A raw name change creates a new reference, so use Rename when links should follow.

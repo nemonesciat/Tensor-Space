@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { edit, downstream } from '../src/schematic/edit.ts'
+import { edit, downstream, tensorFile } from '../src/schematic/edit.ts'
 import { programs, project, runProgram, schematicNodes } from '../src/schematic/schematic.ts'
 import { rotation } from '../src/views/spatial-board.ts'
 import { Vector3 } from 'three'
@@ -76,4 +76,27 @@ test('schematic replay interpolates table rows and rejects invalid columns', () 
   assert.equal(sample(0.5), 7)
   assert.equal(sample(2), 10)
   assert.throws(() => runProgram(source.replace('t+1,2)', 't+1,3)'), 1))
+})
+
+test('identity survives rename, file reload and dependency extraction, never duplication or recreation', () => {
+  const a = scene(),
+    b = edit(a, ['M'], 'Rename', 'Motion').scene
+  assert.equal(b.ids.Motion, a.ids.M)
+  const clone = edit(b, ['Motion'], 'Duplicate').scene
+  assert.notEqual(clone.ids.MotionCopy, clone.ids.Motion)
+  const file = tensorFile(clone, 'out')
+  assert.equal(file.target, 'out')
+  const restored = project(JSON.parse(JSON.stringify(file)))
+  assert.deepEqual(Object.keys(restored.ids).sort(), ['Motion', 'R', 'S', 'out', 'v'])
+  assert.equal(restored.ids.Motion, a.ids.M)
+  assert.deepEqual(
+    runProgram(restored.source, restored.t).find((n) => n.name === 'out').value,
+    runProgram(a.source, a.t).find((n) => n.name === 'out').value,
+  )
+  const deleted = edit(a, ['M'], 'Delete branch').scene
+  const recreated = project({ ...deleted, source: a.source }, true)
+  assert.notEqual(recreated.ids.M, a.ids.M)
+  assert.equal(recreated.ids.S, a.ids.S)
+  for (const ids of [{}, { ...a.ids, R: a.ids.M }, { ...a.ids, M: 'broken' }, null])
+    assert.throws(() => project({ ...a, ids }))
 })

@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Persistent tensors · 0.99](https://nemonesciat.github.io/Tensor-Space/identity-099.html) · Rename a tensor with F2, keep its links, or save its dependency graph. [Saving and reopening](docs/STUDIO.md#persistent-tensors)
+
 [Find in Tensor Space · 0.98](https://nemonesciat.github.io/Tensor-Space/find-098.html) · Press Ctrl or Cmd + K to find objects, views and laboratories. [Search tips](docs/STUDIO.md#find-in-tensor-space)
 
 [Live wires · 0.97](https://nemonesciat.github.io/Tensor-Space/wires-097.html#liveWorld) · Choose Wire, pick S then v and move t. Follow the result into Schematic or export it for TensorScript replay. [World controls](docs/STUDIO.md#explorer-world) · [Numerical replay in TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)

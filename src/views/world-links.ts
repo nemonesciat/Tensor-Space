@@ -28,7 +28,7 @@ export type WorldCommand = {
 export function resolve(o: Instance, nodes: NodeResult[]) {
   return nodes.find(
     (n) =>
-      n.name === o.tensor.name &&
+      (o.live && o.objectId ? n.objectId === o.objectId : n.name === o.tensor.name) &&
       n.kind === o.tensor.kind &&
       n.value.every((v) => Math.abs(v) <= 1e6),
   )
@@ -38,6 +38,8 @@ export function sync(w: World, nodes: NodeResult[]) {
   for (const o of w.items) {
     const n = o.live && resolve(o, nodes)
     if (n) {
+      o.objectId = n.objectId
+      o.tensor.name = n.name
       o.tensor.values = n.value.slice()
       live.set(o, n)
     }
