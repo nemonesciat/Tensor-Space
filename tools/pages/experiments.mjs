@@ -3,7 +3,7 @@ import { esc, library, space, script, research } from './library.mjs'
 export function publish(lessons) {
  const src='https://github.com/nemonesciat/Tensor-Space/blob/main/src/library/lessons.ts'
  const entries=lessons.map(({id,name,group,question,tryIt,why})=>{
-   const launch=space+'index.html#'+id
+   const launch=space+'app.html#'+id
    const body=`<article><div class="eyebrow">${esc(group)} / ${esc(name)}</div><h1>${esc(question)}</h1>
    <p class="links"><a class="cta" href="${launch}">Open experiment ↗</a><a href="${space}explore/">All experiments</a></p>
    <h2>Try it</h2><p>${esc(tryIt)}</p><h2>What to look for</h2><p>${esc(why)}</p>
@@ -23,13 +23,19 @@ export function publish(lessons) {
    ['Geometry workshop','geometryStudio'],['How can I connect two contractions?','spatialBoard']])
  for(const file of ['index.html','lessons.html']){
    const home=file==='index.html'
-   const html=fs.readFileSync('site/'+file,'utf8').replace('<title>',(home?tag:'')+'<meta name="description" content="'+description+'"><link rel="canonical" href="'+space+(home?'':file)+'"><link rel="alternate" type="application/json" href="'+space+'data/catalogue.json"><title>')
+   const html=fs.readFileSync('site/'+file,'utf8').replace('<title>',(home?'<link rel="start" href="'+space+'">':'')+'<meta name="description" content="'+description+'"><link rel="canonical" href="'+space+(home?'app.html':file)+'"><link rel="alternate" type="application/json" href="'+space+'data/catalogue.json"><title>')
    const document=home ? html.replace('<html lang="en">','<html lang="en"><head>')
      .replace('</style><header>', '</style></head><body><header>')
      .replace('</script></html>', '</script></body></html>') : html
    if(home && (!document.includes('</head><body>') ||
       !document.slice(0,document.indexOf('</head>')).includes('<head>') ||
-      !document.slice(0,document.indexOf('</head>')).includes(tag))) throw Error('Invalid verification head')
-   fs.writeFileSync('site/'+file,document.replace('</h2><p>Start with Examples.', '</h2><p><a style="color:#79e7cb" href="explore/">Search the experiment guides</a></p><p>Start with Examples.').replace('<a href="index.html">Tensor Space ↗</a>','<a href="index.html">Tensor Space ↗</a> · <a href="explore/">Search all experiments</a> · <a href="'+script+'">TensorScript</a>'))
+      !document.slice(0,document.indexOf('</head>')).includes('app.html'))) throw Error('Invalid application head')
+   fs.writeFileSync('site/'+(home?'app.html':file),document.replace('</h2><p>Start with Examples.', '</h2><p><a style="color:#79e7cb" href="explore/">Search the experiment guides</a></p><p>Start with Examples.').replace('<a href="index.html">Tensor Space ↗</a>','<a href="app.html">Tensor Space ↗</a> · <a href="explore/">Search all experiments</a> · <a href="'+script+'">TensorScript</a>'))
  }
+ const landing=fs.readFileSync('tools/pages/landing.html','utf8')
+   .replace('<!--verification-->',tag)
+   .replaceAll('{{count}}',String(lessons.length))
+ if(!landing.split('</head>')[0].includes(tag))throw Error('Missing landing page verification')
+ fs.writeFileSync('site/index.html',landing)
+ for(const file of ['landing.css','shear.js'])fs.copyFileSync('tools/pages/'+file,'site/'+file)
 }

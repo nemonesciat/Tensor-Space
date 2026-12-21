@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--verification-->
+<script id="route">
+function openSavedExperiment() {
+  if (location.hash || location.pathname.endsWith('/index.html') || location.search) {
+    location.replace('app.html' + location.search + location.hash)
+  }
+}
+openSavedExperiment()
+window.addEventListener('hashchange', openSavedExperiment)
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tensor Space · Interactive tensor visualization and geometry</title>
+<meta name="description" content="Visualize tensor contractions, transform a unit sphere, explore Ricci curvature and trace a proof. Launch Tensor Space in your browser or choose a guided experiment.">
+<link rel="canonical" href="https://nemonesciat.github.io/Tensor-Space/">
+<link rel="alternate" type="application/json" href="data/catalogue.json">
+<meta property="og:title" content="Tensor Space · Interactive tensor visualization">
+<meta property="og:description" content="Change a matrix, follow a contraction or explore the geometry of curvature.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nemonesciat.github.io/Tensor-Space/">
+<meta name="theme-color" content="#090f1b">
+<link rel="stylesheet" href="landing.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Tensor Space","url":"https://nemonesciat.github.io/Tensor-Space/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser","description":"Interactive tensor visualization, contraction diagrams and differential geometry experiments.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Tensor networks","Matrix transformations","Ricci curvature","Proof diagrams"],"potentialAction":{"@type":"ViewAction","target":"https://nemonesciat.github.io/Tensor-Space/app.html"}}
+</script>
+</head>
+<body>
+<header><a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="20" cy="20" rx="18" ry="9" transform="rotate(-35 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="9" transform="rotate(35 20 20)"/><circle cx="20" cy="20" r="3" fill="currentColor"/></g></svg>Tensor Space</a>
+<nav><a href="explore/">Experiments</a><a href="../TensorScript/">TensorScript</a><a href="../Arithmetic-Tensor-Geometry/">Research</a><a href="https://github.com/nemonesciat/Tensor-Space">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><p class="label">Interactive mathematics</p>
+<h1>Tensor Space</h1>
+<p class="intro">See how tensors transform geometry. Change a matrix entry, connect two tensors or follow a curvature calculation across linked views.</p>
+<div class="actions"><a class="launch" href="app.html">Launch Tensor Space <span>↗</span></a><a class="secondary" href="explore/">Browse {{count}} experiments</a></div>
+<p class="small">Runs in your browser. No account required.</p>
+</div>
+<figure>
+<div class="legend"><span>Unit sphere</span><span>Sheared image</span></div>
+<svg id="plot" role="img" aria-label="A wireframe sphere and its image under a horizontal shear" viewBox="0 0 540 330">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#334457"/></pattern></defs>
+<rect width="540" height="330" fill="url(#grid)"/>
+<path d="M36 165H504M270 15V315M133 279L407 51" stroke="#35445c" fill="none"/>
+<g id="original" stroke="#9fafff" fill="none"></g><g id="mapped" stroke="#63f0ce" fill="none"></g>
+</svg>
+<div class="control"><label for="shear">Shear <i>k</i></label><input id="shear" type="range" min="-1.5" max="1.5" step="0.05" value="1"><output for="shear">1.00</output></div>
+<figcaption>Drag to change <i>x</i> to <i>x + ky</i>. The shape changes while volume stays fixed.</figcaption>
+</figure>
+</section>
+<section class="collection"><p class="label">Guided experiments</p><h2>Start with a question</h2>
+<div class="cards">
+<a href="experiments/studio/"><b>01 &nbsp; Linear maps</b><h3>Where does a matrix stretch the sphere most?</h3><p>Compare the sphere, its longitude chart and the matrix entries as you move a probe.</p><span>One map, three views →</span></a>
+<a href="experiments/spatialBoard/"><b>02 &nbsp; Tensor contraction</b><h3>How does one tensor reach two outputs?</h3><p>Rotate a three-dimensional network and trace the two contractions from input to output.</p><span>Trace a network →</span></a>
+<a href="experiments/ricci/"><b>03 &nbsp; Differential geometry</b><h3>Can scalar curvature vanish while Ricci curvature survives?</h3><p>Inspect a trace-free example and compare the curvature components on different planes.</p><span>Explore Ricci curvature →</span></a>
+</div></section>
+<section class="more"><div><p class="label">Further exploration</p><h2>From diagrams to proofs</h2><p>A picture can suggest a claim. Inspect the assumptions it depends on, then follow the calculation in TensorScript or look up the statement in the research library.</p></div>
+<nav><a href="experiments/world/">Compare tensor snapshots in Explorer World →</a><a href="experiments/proofCanvas/">Mathematical proof canvas →</a><a href="../TensorScript/reference/wiki/proof-canvas/">TensorScript and Lean export →</a><a href="../Arithmetic-Tensor-Geometry/explore/">Search across projects →</a><a href="https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/wiki">Arithmetic Tensor Geometry wiki ↗</a></nav></section>
+</main>
+<footer><a href="app.html">Launch Tensor Space ↗</a><a href="lessons.html">Lesson list</a><a href="data/catalogue.json">Experiment data</a><a href="llms.txt">Agent guide</a><a href="https://github.com/nemonesciat/Tensor-Space/blob/main/docs/STUDIO.md">Studio guide</a></footer>
+<script src="shear.js"></script>
+</body></html>

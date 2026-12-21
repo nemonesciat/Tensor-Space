@@ -72,7 +72,7 @@ const sections = groups
         .filter((l) => l.group === group)
         .map(
           (l) =>
-            '<a href="index.html#' +
+            '<a href="app.html#' +
             l.id +
             '"><b>' +
             escape(l.name) +
@@ -115,3 +115,4 @@ fs.copyFileSync(
 fs.copyFileSync(new URL('./LICENSE', import.meta.url), new URL('LICENSE.txt', out))
 
 publish(lessons)
+await import('./tools/pages/check.mjs')

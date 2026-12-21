@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
+
 [Explorer World · 0.96](https://nemonesciat.github.io/Tensor-Space/world-096.html#world) · Place multiple tensor snapshots in one interactive scene. Move, rotate or scale a single copy and compare all outputs on one input. [World controls](docs/STUDIO.md#explorer-world) · [Numerical replay in TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)
 
 [Search experiments](https://nemonesciat.github.io/Tensor-Space/explore/) · [Experiment catalogue for agents](https://nemonesciat.github.io/Tensor-Space/data/catalogue.json) · [TensorScript reference](https://nemonesciat.github.io/TensorScript/) · [Arithmetic Tensor Geometry questions](https://nemonesciat.github.io/Arithmetic-Tensor-Geometry/questions/)

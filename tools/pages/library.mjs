@@ -23,7 +23,7 @@ export function library(isScript,entries,hero,description,tests){
  const url=p=>base+p
  const link=(href,label)=>'<a href="'+esc(href)+'">'+esc(label)+'</a>'
  const nav=link(base+index,isScript?'Reference':'Experiments')+link(isScript?space+'explore/':script,isScript?'Tensor Space':'TensorScript')+link(research+'questions/','Research')+link(repo,'GitHub')
- const pages=new Set(isScript?[]:[base,base+'lessons.html'])
+ const pages=new Set(isScript?[]:[base,base+'app.html',base+'lessons.html'])
  const style=fs.readFileSync('tools/pages/style.css','utf8')
  save('library.css',style)
  save('library.js',fs.readFileSync('tools/pages/rank.cjs','utf8')+'\n'+fs.readFileSync('tools/pages/search.js','utf8'))
