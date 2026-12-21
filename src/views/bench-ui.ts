@@ -1125,6 +1125,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
               : n.value.map(fmt).join('  ') || 'Undefined at t',
         'nodeValue',
       )
+      if (!n.axes && ['vector', 'map', 'bilinear'].includes(n.kind)) {
+        result.draggable = true
+        result.ondragstart = (e) => e.dataTransfer?.setData('application/x-workbench-map', n.name)
+      }
       result.title = n.axes ? n.value.length + ' components' : n.value.map(String).join(', ')
       if (n.kind === 'map' && !path.length) {
         if (!n.inner && !n.axes) head.ondblclick = () => editMatrix(n)
@@ -1357,6 +1361,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('closeAdd').onclick = () => dialog.close()
   window.addEventListener('keydown', (e) => {
     if (
+      root.classList.contains('worldActive') ||
       root.hidden ||
       root.classList.contains('studioMode') ||
       path.length ||

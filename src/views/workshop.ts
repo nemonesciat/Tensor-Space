@@ -1,3 +1,4 @@
+import { explorerWorld, worldEligible } from './world-ui.ts'
 import { button, tag } from './studio-editors.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
 import { studioFile, check } from '../project/archive.ts'
@@ -25,6 +26,7 @@ export function workshop(place?: (v: number[]) => void) {
         Math.max(4, Math.min(innerWidth - panel.offsetWidth - 6, r.left - 32)) + 'px'
     }
   }
+  const world = explorerWorld()
   const worlds = [
     ['modelTab', 'Model', 'Apply fields to surfaces or XYZ data'],
     ['network', 'Network', 'Connect maps and contract indices'],
@@ -33,6 +35,10 @@ export function workshop(place?: (v: number[]) => void) {
     ['curvature', 'Curvature', 'Inspect Riemann, Ricci and Weyl components'],
   ]
   panel.append(tag('small', '', 'EXPLORE A PROJECT'))
+  const launchWorld = button('World', () => world.open(), 'Open Explorer World')
+  launchWorld.className = 'on'
+  launchWorld.append(tag('small', '', 'Arrange and compare multiple tensors'))
+  panel.append(launchWorld)
   for (const [id, name, description] of worlds) {
     const original = get(id) as HTMLButtonElement
     original.hidden = true
@@ -66,8 +72,10 @@ export function workshop(place?: (v: number[]) => void) {
       place([...n.value])
     }
   })
-  let maps: NodeResult[] = []
+  let maps: NodeResult[] = [],
+    eligible: NodeResult[] = []
   function options(list: NodeResult[], selected: string) {
+    eligible = list.filter(worldEligible)
     maps = list.filter((n) => n.kind === 'map' && n.value.length === 9 && !n.axes)
     select.replaceChildren(...maps.map((n) => new Option(n.name + ' · ' + n.op, n.name)))
     if (maps.some((n) => n.name === selected)) select.value = selected
@@ -79,7 +87,7 @@ export function workshop(place?: (v: number[]) => void) {
     options(list, selected)
   })
   options([], '')
-  explorer.title = 'Drop a map from Studio Objects or choose a workspace'
+  explorer.title = 'Drop a tensor here to add a snapshot to World'
   explorer.ondragover = (e) => {
     if (e.dataTransfer?.types.includes('application/x-workbench-map')) {
       e.preventDefault()
@@ -91,11 +99,8 @@ export function workshop(place?: (v: number[]) => void) {
     e.preventDefault()
     explorer.classList.remove('dropMap')
     const name = e.dataTransfer?.getData('application/x-workbench-map')
-    if (name && maps.some((m) => m.name === name)) {
-      toggle(true)
-      select.value = name
-      add.focus()
-    }
+    const n = eligible.find((item) => item.name === name)
+    if (n) world.open(false, n)
   }
   panel.append(tag('small', '', 'WORKBENCH SNAPSHOT · REPLACES MODEL INPUT'), select, add)
   document.addEventListener('click', (e) => {

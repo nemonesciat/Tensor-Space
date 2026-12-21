@@ -1,0 +1,259 @@
+#bench.worldActive > :not(#explorerWorld) {
+  display: none !important;
+}
+#explorerWorld {
+  display: grid;
+  grid-template-columns: clamp(176px, 16vw, 252px) minmax(340px, 1fr) clamp(244px, 20vw, 315px);
+  grid-template-rows: auto minmax(280px, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #091321;
+  color: #dbeaf6;
+  font-size: 13px;
+}
+#explorerWorld :is(button, select, input) {
+  font-size: 12px;
+  min-width: 0;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+}
+#explorerWorld :focus-visible {
+  outline: 2px solid #ffbd77;
+  outline-offset: -2px;
+}
+#explorerWorld h3 {
+  font: 600 11px/1.6 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #85a6c3;
+  margin: 22px 0 10px;
+}
+#explorerWorld h3:first-child {
+  margin-top: 1px;
+}
+#explorerWorld p {
+  color: #99b3cd;
+  font: 12px/1.55 system-ui;
+}
+#explorerWorld small {
+  font: 12px/1.5 monospace;
+  color: #9db5ce;
+}
+#explorerWorld strong {
+  overflow-wrap: anywhere;
+  color: #7cf4d7;
+}
+.ewTools,
+.ewActions,
+.ewModes,
+.ewPalette,
+.ewLayer,
+.ewNumbers {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.ewTools {
+  grid-column: 1/-1;
+  padding: 8px 12px;
+  border-bottom: 1px solid #253a51;
+  background: #101d2e;
+  flex-wrap: wrap;
+}
+.ewTools strong {
+  margin: 0 16px 0 6px;
+}
+.ewModes {
+  padding: 3px;
+  background: #07111f;
+  border-radius: 8px;
+  gap: 2px;
+}
+#explorerWorld .ewModes button {
+  background: none;
+  border-color: transparent;
+  padding-inline: 15px;
+}
+#explorerWorld .ewModes button.on {
+  color: #70f2db;
+  background: #1c3f42;
+}
+.ewSide {
+  background: #0d1928;
+  padding: 16px 12px;
+  overflow: auto;
+  border-right: 1px solid #25394c;
+}
+.ewRight {
+  border-left: 1px solid #25394c;
+  border-right: none;
+}
+.ewSide > div > button:has(b) {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  margin: 5px 0;
+  gap: 7px;
+  cursor: grab;
+}
+.ewSide b {
+  color: #6deed7;
+  margin-left: auto;
+}
+.ewLayer {
+  margin: 5px 0;
+}
+.ewLayer button:first-child {
+  flex: 1;
+  text-align: left;
+}
+.ewPalette {
+  margin: 12px 0;
+}
+#explorerWorld .ewPalette button {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  padding: 0;
+  border: 3px solid #0e1928;
+}
+#explorerWorld .ewPalette button[aria-pressed='true'] {
+  outline: 1px solid #c6dcee;
+}
+.ewNumbers {
+  margin: 4px 0 9px;
+}
+#explorerWorld .ewNumbers input {
+  width: 32%;
+  padding: 6px 4px;
+  background: #081321;
+  color: #d3e8ff;
+  border: 1px solid #2b4159;
+  border-radius: 5px;
+  font-family: monospace;
+}
+.ewActions {
+  flex-wrap: wrap;
+}
+.ewMatrix {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.ewMatrix span {
+  background: #142d40;
+  padding: 7px 3px;
+  text-align: center;
+  font: 12px monospace;
+  overflow-wrap: anywhere;
+  border-radius: 5px;
+}
+.ewRead {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 5px 0;
+}
+.ewRead small {
+  display: block;
+}
+.ewStage {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 35%, #182e45, #0b1727 60%, #07101c);
+}
+#explorerWorld canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#explorerWorld canvas:active {
+  cursor: grabbing;
+}
+#explorerWorld canvas.ewDrop {
+  outline: 2px dashed #6fead3;
+  outline-offset: -10px;
+}
+.ewNote,
+.ewStatus {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 9px;
+  background: #07111ede;
+  border: 1px solid #284258;
+  color: #b5cde4;
+  padding: 8px 14px;
+  width: max-content;
+  max-width: 78%;
+  text-align: center;
+  font: 12px/1.5 system-ui;
+  pointer-events: none;
+}
+.ewNote {
+  top: 12px;
+  color: #ffc486;
+}
+.ewNote:empty {
+  display: none;
+}
+.ewStatus {
+  bottom: 12px;
+}
+@media (max-width: 850px) {
+  #explorerWorld {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(320px, 54vh) auto;
+  }
+  .ewStage {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .ewSide {
+    overflow: visible;
+  }
+  .ewStatus {
+    max-width: 65%;
+  }
+}
+
+body.schematic:has(.worldActive) #tabs #benchTab.on {
+  background: none;
+  color: var(--dim);
+}
+body.schematic:has(.worldActive) #tabs #explorerMenu.on {
+  background: #193935;
+  color: #7cead8;
+}
+#explorerWorld .ewNumbers label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+  color: #84a6bf;
+  font: 11px monospace;
+}
+#explorerWorld .ewNumbers input {
+  flex: 1;
+  width: 0;
+}
+#explorerWorld .ewRight {
+  overflow-wrap: anywhere;
+}
+#explorerWorld .ewLayer button:first-child {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#explorerWorld .ewLayer button:last-child {
+  flex-shrink: 0;
+}

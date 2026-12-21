@@ -1143,6 +1143,8 @@ library((l) => {
   } else if (l.kind === 'tensorGluing') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('gluing-workshop'))
+  } else if (l.kind === 'world') {
+    $('bench').dispatchEvent(new Event('open-world'))
   } else if (l.kind === 'geometryStudio') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('geometry-studio'))

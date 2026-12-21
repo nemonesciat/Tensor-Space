@@ -10,7 +10,17 @@
 
 **Explorer** contains the specialized workspaces. They share the project file, with their own inputs. Network wires contractions. Spaces compares the action of a network chain across domains. Model applies fields to parametric surfaces and imported XYZ points. Three legs examines exact 2 × 2 × 2 tensors and flattenings. Curvature decomposes four-dimensional algebraic curvature at a point. Proofs remains a direct destination.
 
-With WebGL available, drag a map from Studio Objects onto Explorer or choose it from the Explorer list. **Place in Model** replaces the Model input with a numerical snapshot. Further source edits require a new snapshot. Keep the original project if you need the previous model.
+## Explorer World
+
+[Start the comparison](https://nemonesciat.github.io/Tensor-Space/world-096.html#world). In the starter schematic M is a rotation after a shear S. With u = (0, 1, 0) and t = 0.5 you should see Su = (0.5, 1, 0) and Mu = (−1, 0.5, 0). Both lengths are √1.25. The third object is the vector out evaluated when the copy was made. Change the probe and watch which outputs change.
+
+1. Choose **Explorer → World**. Drag a vector, map or bilinear tensor from the left list into the scene, or click its plus sign for automatic placement. You can also drag a schematic value or a Studio object onto Explorer. Dropping adds a copy. Each placement takes its own numerical snapshot.
+2. Select an object by its label, mesh, arrow or scene row. Choose Move, Rotate or Scale and drag. Move uses the plane parallel to the screen. The inspector accepts all three coordinates and rotation angles in degrees. Arrow keys move the selected object when the canvas has focus. Shift with Up or Down changes depth along Z.
+3. Drag empty space to orbit, Shift-drag to pan and scroll to zoom. Center frames one object. Fit all frames visible objects. Arrange resets their positions to a grid. Hide, duplicate, recolor or remove independently. One drag takes one undo step.
+4. The mesh depicts the image of the unit sphere. The arrow shows the output for the shared probe u. For a bilinear tensor, choose the first input e₁, e₂ or e₃ to inspect the resulting map. Vectors remain constant. Display transforms do not enter the numerical readouts. A plain array needs an explicit geometric interpretation before placement.
+5. **Project → Save project** stores all instances, their display settings, selection, shared input and camera. **Export inputs** includes hidden copies and omits display settings. Replay with `tsr world world.json`. See [TensorScript World](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views#explorer-world). The scene supports 24 copies, component magnitudes up to 10⁶ and probe components up to 100 in magnitude.
+
+With WebGL available, the separate **Place in Model** button in Explorer replaces the Model input with a numerical map snapshot. Keep the original project if you need the previous model.
 
 ## Geometry experiment
 

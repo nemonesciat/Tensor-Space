@@ -75,7 +75,9 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     el('explorerMenu').click()
     assert.equal(el('worldMenu').hidden, false)
     assert.equal(el('worldMenu').querySelector('select').value, 'M')
-    el('worldMenu').querySelectorAll('button')[2].click()
+    Array.from(el('worldMenu').querySelectorAll('button'))
+      .find((b) => b.title.startsWith('Spaces'))
+      .click()
     assert.equal(el('worldMenu').hidden, true)
     el('benchTab').click()
     el('launchDesk').click()
@@ -98,8 +100,63 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
       preventDefault() {},
       dataTransfer: { getData: (k) => mapDrop.get(k) },
     })
-    assert.equal(el('worldMenu').querySelector('select').value, 'S')
-    el('explorerMenu').click()
+    const world = el('explorerWorld')
+    assert.equal(world.hidden, false)
+    const worldButton = (title) =>
+      Array.from(world.querySelectorAll('button')).find((b) => b.title === title)
+    const worldInput = (label) => world.querySelector('input[aria-label="' + label + '"]')
+    const worldCanvas = world.querySelector('canvas')
+    worldCanvas.setPointerCapture = () => {}
+    const dragObject = (mode) => {
+      worldButton(mode).click()
+      worldCanvas.onpointerdown({
+        clientX: 400,
+        clientY: 260,
+        button: 0,
+        pointerId: 7,
+        isPrimary: true,
+      })
+      worldCanvas.onpointermove({ clientX: 440, clientY: 280, pointerId: 7 })
+      worldCanvas.onpointerup()
+    }
+    for (const [mode, field, start] of [
+      ['Move', 'Position X', '0'],
+      ['Rotate', 'Rotation ° X', '0'],
+      ['Scale', 'Display scale X', '1'],
+    ]) {
+      dragObject(mode)
+      assert.notEqual(worldInput(field).value, start)
+      worldButton('Undo').click()
+      assert.equal(worldInput(field).value, start)
+    }
+    worldCanvas.ondrop({
+      preventDefault() {},
+      dataTransfer: { getData: () => 'M' },
+      clientX: 550,
+      clientY: 260,
+    })
+    assert.equal(world.querySelectorAll('.ewLayer').length, 2)
+    const readout = () => Array.from(world.querySelectorAll('.ewRead')).map((b) => b.textContent)
+    const observed = readout()
+    worldInput('Position X').value = '4'
+    worldInput('Position X').dispatchEvent(new w.Event('change'))
+    worldButton('S · 1').click()
+    assert.equal(worldInput('Position X').value, '0')
+    worldButton('M · 2').click()
+    assert.equal(worldInput('Position X').value, '4')
+    assert.deepEqual(readout(), observed)
+    worldButton('Duplicate').click()
+    assert.equal(world.querySelectorAll('.ewLayer').length, 3)
+    worldButton('Undo').click()
+    assert.equal(world.querySelectorAll('.ewLayer').length, 2)
+    worldButton('Hide').click()
+    worldButton('Show').click()
+    worldInput('Probe Y').value = '2'
+    worldInput('Probe Y').dispatchEvent(new w.Event('change'))
+    assert.notDeepEqual(readout(), observed)
+    worldButton('← Workbench').click()
+    assert.equal(world.hidden, true)
+    assert.equal(desk.hidden, false)
     el('quietTools').click()
     assert.ok(el('bench').classList.contains('quiet'))
     el('quietTools').click()
@@ -879,6 +936,7 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     fg('revert').click()
     project.querySelector('[data-write]').click()
     const studio = JSON.parse(await saved.text())
+    assert.equal(studio.sections.explorerWorld.items[1].position[0], 4)
     assert.equal(studio.sections.studioDesk.saved[0].name, 'Compare')
     assert.equal(studio.sections.diskRegistry.mode, 'linked')
     assert.equal(

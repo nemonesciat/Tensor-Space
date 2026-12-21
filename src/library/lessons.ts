@@ -945,6 +945,15 @@ add(
 
 add(
   'Workbench',
+  'world',
+  'Explorer World',
+  'What changes when you move a tensor?',
+  'Drag a copy from Workbench. Rotate it, then change the shared input. Compare the output lengths.',
+  'Each object keeps its own pose. The common probe evaluates the original numerical snapshots in their shared Euclidean frame.',
+  { kind: 'world' },
+)
+add(
+  'Workbench',
   'geometryStudio',
   'Geometry workshop',
   'Can local agreement settle a regional question?',

@@ -1,3 +1,4 @@
+import { worldEligible } from './world-ui.ts'
 import { labPane, isLabView } from './studio-labs.ts'
 import { studioFile } from '../project/archive.ts'
 import {
@@ -120,12 +121,12 @@ export function studioUI(
       if (sort === 'Type' && kind !== n.kind) list.append(tag('small', '', (kind = n.kind)))
       const row = tag('div', 'sdObject'),
         b = button(n.name, () => select(n.name))
-      if (n.kind === 'map' && !n.axes && n.value.length === 9) {
+      if (worldEligible(n)) {
         b.draggable = true
         b.ondragstart = (e) => {
           e.dataTransfer?.setData('application/x-workbench-map', n.name)
         }
-        b.setAttribute('aria-description', 'Drag this map to Explorer to prepare a Model snapshot.')
+        b.setAttribute('aria-description', 'Drag this tensor to Explorer to add it to World.')
       }
       b.append(tag('small', '', n.op))
       b.classList.toggle('on', selected === n.name)
