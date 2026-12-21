@@ -60,3 +60,11 @@ Component planes fix the leading indices of a higher-order sheet. Clicking a cel
 - **Schematic** locates the selected live result. Return with **World**. On the schematic toolbar use − and + to zoom, or click the percentage to reset. Ctrl or Cmd with the wheel zooms under the pointer in 2D. The 3D board uses the wheel directly. The boards retain separate zoom levels while switching.
 - **Undo graph** follows Workbench history including changes to t. Scene Undo restores placement edits. Removing a placement leaves the definition intact. A missing or incompatible link retains its last values. Reusing a name with the same kind reconnects it. Freeze to preserve the current values before changing projects.
 - **Export wires** collects the live graph and its dependencies. Run `tsr wires wires.json`. The six supported binary operations replay over numerical leaves. Save the full project to preserve other expressions, frozen copies and camera settings.
+
+## Find in Tensor Space
+
+Click **Find…** in the header or press **Ctrl + K** on Windows and Linux or **Cmd + K** on macOS. Choose Objects, Views, Labs or Tools to narrow the list. Search ignores case and accents. Use ↑ and ↓ to move, Enter to open, and Esc to dismiss. Close any other modal dialog first.
+
+In the starter schematic select M. Search for `input to M` to find its direct inputs, or `uses M` to follow results that depend directly on it. Add `shear` to narrow the first search to S. Relations describe the current selection only. An object opens in the schematic at the current definition level. Search for `world` to return to Explorer World.
+
+The palette remembers up to four recent views, labs or tools for this session. Object names stay out of the recent list because they can change between projects. Searching does not run a source draft. The Examples browser remains the place to load a new lesson.

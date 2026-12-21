@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Find in Tensor Space · 0.98](https://nemonesciat.github.io/Tensor-Space/find-098.html) · Press Ctrl or Cmd + K to find objects, views and laboratories. [Search tips](docs/STUDIO.md#find-in-tensor-space)
+
 [Live wires · 0.97](https://nemonesciat.github.io/Tensor-Space/wires-097.html#liveWorld) · Choose Wire, pick S then v and move t. Follow the result into Schematic or export it for TensorScript replay. [World controls](docs/STUDIO.md#explorer-world) · [Numerical replay in TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)
 
 [Search experiments](https://nemonesciat.github.io/Tensor-Space/explore/) · [Experiment catalogue for agents](https://nemonesciat.github.io/Tensor-Space/data/catalogue.json) · [TensorScript reference](https://nemonesciat.github.io/TensorScript/) · [Arithmetic Tensor Geometry questions](https://nemonesciat.github.io/Arithmetic-Tensor-Geometry/questions/)

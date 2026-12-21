@@ -67,6 +67,27 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     }
     const modes = Array.from(el('workshopStrip').querySelectorAll('.wsModes button'))
     const draft = el('benchSource').value
+    const palette = el('commands'),
+      search = palette.querySelector('input')
+    const findText = (value) => {
+      search.value = value
+      search.dispatchEvent(new w.Event('input'))
+      return palette.querySelector('.cmdList .current b')?.textContent
+    }
+    key('k', true)
+    assert.equal(palette.open, true)
+    assert.equal(findText('zzqqxxx'), undefined)
+    assert.equal(findText('input to M shear'), 'S')
+    assert.equal(findText('M'), 'M')
+    search.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    assert.equal(palette.open, false)
+    assert.equal(el('bench').dataset.focus, '1')
+    assert.ok(card('M').classList.contains('chosen'))
+    el('findCommand').click()
+    assert.equal(findText('wire 3D'), 'Explorer World')
+    search.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    assert.equal(palette.open, false)
+    assert.equal(el('benchSource').value, draft)
     for (const i of [1, 2, 3, 0]) {
       modes[i].click()
       assert.equal(el('bench').dataset.focus, String(i))
@@ -749,8 +770,11 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.equal(JSON.parse(await saved.text()).mode, 'spacetime')
 
     const menu = el('labMenu')
-    menu.value = 'eversionLab'
-    menu.dispatchEvent(new w.Event('change'))
+    el('findCommand').click()
+    const evTitle = Array.from(menu.options).find((o) => o.value === 'eversionLab').text
+    assert.equal(findText(evTitle), evTitle)
+    palette.querySelector('.cmdList .current').click()
+    assert.equal(el('eversionLab').hidden, false)
     const ev = (k) => el('eversionLab').querySelector('[data-' + k + ']')
     assert.match(ev('area').textContent, /det g = 1 /)
     assert.match(ev('position').textContent, /X · n = 1/)

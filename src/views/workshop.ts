@@ -1,3 +1,4 @@
+import { commands } from './commands.ts'
 import { explorerWorld, worldEligible } from './world-ui.ts'
 import { button, tag } from './studio-editors.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
@@ -138,6 +139,7 @@ export function workshop(place?: (v: number[]) => void) {
     button('World', () => world.open()),
     get('launchDesk'),
   )
+  commands(switchTo, () => world.open(), panel)
   const original = Array.from(top.children)
   const dockAll = group.lastElementChild!
   const make = (label: string, items: Element[]) => {

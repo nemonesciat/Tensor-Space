@@ -18,6 +18,7 @@
 | Geodesic Atlas | Normal disks in radians, chart A endomorphism, seam switches → transition matrices and candidate tensor in C | Disk handles and radius, local tensor columns, probe, target | Project diskRegistry. Live disk link or detached copy. Workbench receives a 3D block snapshot. |
 | Tensor Gluing | Same disks and local polynomial fields → overlap evidence and conditional field output | Disk edits when unpinned, local formulas, grid and probe | Project diskRegistry. Point selection can be copied explicitly. Workbench receives a point snapshot. |
 | Workbench | Schematic operations → evaluated values and selected geometry | Edit graph and source. Select a node or probe | Project schematic. Imported blocks have no reverse link to a lab. |
+| Explorer World | Euclidean 3D vectors, maps and bilinear tensors → placements and shared probe readouts | Pose and camera edits affect display. Wire and input changes edit the Workbench graph. | Project explorerWorld. Top-level links follow name and kind. Duplicates freeze. Export wires replays supported binary operations over numerical leaves. |
 | Notebook | Metric runs and observations → comparison curves and tables | Select runs, tick and observable | Project and notebook JSON. No shared disk input yet. |
 | Proof Canvas | Premises and inference steps → dependency trace and obligations | Select and edit a proof step | Project and .proof file. Gluing results are not automatically premises or certificates. |
 

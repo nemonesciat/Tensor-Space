@@ -2,7 +2,13 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.97-dev and TensorScript 0.54-dev. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.98-dev with TensorScript pinned at 0.54-dev. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+
+### Next integration checkpoints
+
+1. **S1.2 · Stable references.** Start with a Workbench node, one Studio pin and two World placements. Rename the node through an explicit command and keep all three links. Delete and recreate the same name and require explicit relinking. Preserve the original project file on migration. Treat ambiguous raw source rewrites as unresolved.
+2. **S2 · Actions for a selected object.** Tensor Space owns selection, visibility and presentation. Request versioned operation keys, input and output types, frame constraints, examples and evidence status from TensorScript L1. Verify the contract against the pinned release before enabling actions. Show missing inputs and keep the evaluator authoritative.
+3. **S3 · Shared samples.** After links survive save and reopen, connect Atlas and Gluing to the Notebook. Select an overlap from either a table or phase diagram and recover the same geometry, parameters and evidence.
 
 ### The first project a user should be able to finish
 
@@ -23,7 +29,7 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 ### S2 · Interchangeable editors and a movable studio
 
-**First S2 release** · Workbench objects now have sphere, chart, components, expression, dependency and measurement views. The linked probe is a direction on the unit sphere. Pins refer to a scoped name. The layout, floating groups and cameras are project data. See [the walkthrough and limits](docs/STUDIO.md). Version 0.95 adds Atlas, Gluing, Curvature and Results to the same movable layout. Explorer groups five specialized tools and accepts a map snapshot in Model. Version 0.96 adds [Explorer World](docs/STUDIO.md#explorer-world) with independently placed Cartesian tensor snapshots and common-probe replay. Model remains a separate surface workspace. Version 0.97 connects named World objects to the schematic, adds typed wiring and replay, and brings zoom controls to both boards. Next migrate pins and live links to durable IDs, add a searchable command palette, and verify accessibility and pointer interactions on real screens.
+**First S2 release** · Workbench objects now have sphere, chart, components, expression, dependency and measurement views. The linked probe is a direction on the unit sphere. Pins refer to a scoped name. The layout, floating groups and cameras are project data. See [the walkthrough and limits](docs/STUDIO.md). Version 0.95 adds Atlas, Gluing, Curvature and Results to the same movable layout. Explorer groups five specialized tools and accepts a map snapshot in Model. Version 0.96 adds [Explorer World](docs/STUDIO.md#explorer-world) with independently placed Cartesian tensor snapshots and common-probe replay. Model remains a separate surface workspace. Version 0.97 connects named World objects to the schematic, adds typed wiring and replay, and brings zoom controls to both boards. Version 0.98 adds [Find](docs/STUDIO.md#find-in-tensor-space) for scoped objects, views, tools and laboratories. Keyboard navigation is covered by synthetic tests. Real-screen checks for focus, layout and pointer interactions remain open.
 
 Treat Workbench as the project entrance. Give each area an editor selector, an object selector, a link or pin control and a local toolbar. Expose a searchable object tree grouped by type, collection, dependency or recent use. Support user ordering, filters, rename, hide, isolate and keyboard alternatives to dragging. A lab opens a saved arrangement of ordinary editors and tools.
 
