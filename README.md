@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Local Geometry Inspector · 0.88](https://nemonesciat.github.io/Tensor-Space/inspector-088.html#inspector) · Compare up to four neighborhoods on the same scale. Choose a tensor component and coordinate plane, then compare Taylor approximations through degree six. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Inspector)
+
 [Intersections · 0.87](https://nemonesciat.github.io/Tensor-Space/intersections-087.html#intersections) · Pick a gold crossing, switch sheets and compare the local Jacobian with an actual fold. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Neighborhoods)
 
 [Topology · 0.86](https://nemonesciat.github.io/Tensor-Space/topology-086.html#eversion) · Follow an immersed sphere through eversion and compare four preimages of one crossing. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Topology)

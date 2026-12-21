@@ -1,5 +1,5 @@
 {
-  "commit": "2fa44b6b583a737684ad52bacf5e9802762a5ede",
+  "commit": "fa5aa9724e868fb566499a16286aeeaee0b8c68e",
   "hashes": {
     "core.ts": "38a5945f5e5ad40c4a6e78a9526a71beeccbbf9a1bf0acefa29f396cbb27cb29",
     "language/expressions.ts": "be94da598908d50d17e558ce219df2a8c046809bb27f4ca51464afefa4ca9a35",
@@ -22,6 +22,8 @@
     "language/abstract.ts": "7b595da336c46d85a886a640356e32775a7f50a6bd92581e348602cc50532d00",
     "abstract-lean.ts": "e78f76ed4f56b597507afd0441fa6fc9f5d4a62bde20aeee32fe461ed0fd18b5",
     "language/connection.ts": "22bdd73e69744bf6e1466ec3d161013eccce34c8d7364c92a81c6a0d95f9f30c",
+    "fields/inspector.ts": "5fc2cab8c0a5a1ad836cade57d3c2ed6efb37f6b530e939cbdcf11c0de38474a",
+    "fields/taylor.ts": "7500a846b374f3d1ef3bc661519fe9a674ab2982dbb4045cde5035bdf4f44428",
     "fields/intersections.ts": "0a3a9a4b92e5eb4bd161f8619732bbc860a985f20ca97b3fc1d3bf86c9d1dde5",
     "fields/local.ts": "30b135024d0ab621f73dc7fe6a3cbf74a24f4207944d8ff8b013f1175d230371",
     "fields/eversion.ts": "42d77f9ba834c95fef38da95cc6490406add7c7942033ded7c52100fb3e55a59",
@@ -34,7 +36,7 @@
     "bianchi.ts": "60f3d3ae540dd1230f9d47408e0bfe81021ea50c35c625d3f85e1422fe228734",
     "algebra.ts": "9a37ae0b7356ce0c36389f68c290ceecbb72c71bcdf78ec2e079af8176868ca0",
     "algebra-examples.ts": "10a3365aef70c2fa24334e1b5adc0f05056853850a5554d1a2658e8e1c1b9556",
-    "ir.ts": "7d8646734ca5d9f57e62e20b219799de6ee70cb3438488899e32ca9e9f637b35",
+    "ir.ts": "a31efa7a6c4f8122602e5257541adb0226f791fdbb2b0c622855d2a6aead336c",
     "live.ts": "e58f2f3bc73fb99836fdd43b7f2bd835169305d9e6bd631f63a540858fcf9e09",
     "fields/flow.ts": "bb380ff7c4a8b60c791d8f60979998c7583f5ea97b794f5d42712cebd86953d5",
     "proofs/lean-input.ts": "2705ecf73d8db6f64d9bb2f3424c08b5e9bdd6ea3a10b236f56361c20135e3d6",

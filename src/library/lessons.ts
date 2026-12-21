@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'inspector',
+  'Local Geometry Inspector',
+  'Where does a higher Taylor order help?',
+  'Compare the wave at A and B. Switch from order 2 to 3, then halve the radius. Click a map to recenter a probe.',
+  'At the crest, the cubic terms vanish. At the zero crossing they correct the slope approximation. Errors are sampled in the chosen frame.',
+  { kind: 'inspector' },
+)
+
+add(
+  'Workbench',
   'intersections',
   'Intersection and singularity laboratory',
   'Do crossing sheets imply a singular Jacobian?',

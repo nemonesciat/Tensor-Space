@@ -244,3 +244,7 @@ For the next contribution, build one branch that attempts to recover a bilinear 
 [Trace light in Schwarzschild geometry](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime). Compare flat space, capture and circular orbits, edit F(r), and switch between static and ingoing radial cones. TensorScript derives the mixed Einstein components exactly for this family. Numerical trajectories stop at the static cutoff.
 
 Topology 0.86 follows the Bednorz sphere eversion and probes the induced metric. The 0.87 laboratory samples intersection arcs and separates coincident images from local rank loss. Future work includes isolated contacts, certified event times and arbitrary chart transitions. A sampled area check can warn of degeneracy, while certification needs bounds over the full parameter domain.
+
+## Local Geometry Inspector · 0.88
+
+Component comparisons, mixed Taylor terms and sampled errors are available on two-coordinate slices. Next steps include covariant comparisons after transport to a shared frame and interval bounds for the remainder.

@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'inspector') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('inspector-workshop'))
   } else if (l.kind === 'eversion' || l.kind === 'intersections') {
     $('benchTab').click()
     $('bench').dispatchEvent(

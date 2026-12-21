@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isInspection, inspectField } from '../tensorscript/fields/inspector.ts'
 import { isLocal, localStudy } from '../tensorscript/fields/local.ts'
 import { isTopology, topology } from '../tensorscript/fields/eversion.ts'
 import { isSpacetime, spacetime } from '../tensorscript/fields/spacetime.ts'
@@ -188,6 +189,25 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         score.textContent = 'Geometry opened in the Manifold laboratory.'
         return
       }
+      if (isInspection(source.value)) {
+        const { results, plan } = inspectField(source.value)
+        score.textContent = results.length + ' probes · Taylor order ' + plan.order
+        const pre = document.createElement('pre')
+        pre.textContent = results
+          .map((p) => p.name + ' · max sampled error ' + p.errors[plan.order].toPrecision(5))
+          .join('\n')
+        const button = document.createElement('button')
+        button.textContent = 'Open Local Geometry Inspector'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('inspector-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       if (isLocal(source.value)) {
         const result = localStudy(source.value)
         score.textContent =
@@ -355,6 +375,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isInspection(source.value) ||
       isLocal(source.value) ||
       isTopology(source.value) ||
       isSpacetime(source.value) ||

@@ -3,6 +3,7 @@ import { registerLabInsert, transferResult } from './lab-kit.ts'
 import { delayed, tickAt, clockAt, ticks } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { liveSnippet, liveControls } from './live-nodes.ts'
+import { inspectorUI } from './inspector-ui.ts'
 import { eversionUI } from './eversion-ui.ts'
 import { spacetimeUI } from './spacetime-ui.ts'
 import { einsteinUI } from './einstein-ui.ts'
@@ -475,6 +476,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   einsteinUI()
   spacetimeUI()
   eversionUI()
+  inspectorUI()
   discoveryUI(
     () => {
       motion.stop()

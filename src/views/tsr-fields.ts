@@ -1,3 +1,4 @@
+import { inspectionSource } from '../tensorscript/fields/inspector.ts'
 import { type FieldProgram, sampleField } from '../tensorscript/fields/calculus.ts'
 import { jumpToLine } from './tsr-calls.ts'
 
@@ -112,7 +113,7 @@ export function renderFields(
   panel.className = 'fieldExplorer'
   root.append(panel)
   panel.innerHTML = `<div class="controls"><select aria-label="Field"></select>
-    <button class="fieldSource"></button><button class="fieldReset">Reset probe</button></div>
+    <button class="compareTaylor">Compare neighborhoods</button><button class="fieldSource"></button><button class="fieldReset">Reset probe</button></div>
     <div class="fieldSplit">
       <div>
         <canvas role="img"></canvas>
@@ -252,6 +253,26 @@ export function renderFields(
   get('.fieldReset').onclick = () => {
     point.splice(0, point.length, ...initial)
     update(true)
+  }
+  get('.compareTaylor').onclick = () => {
+    const n = node.components.length
+    const text = inspectionSource({
+      name: node.name,
+      vars,
+      shape: n === 1 ? [] : node.kind === 'matrix' ? [vars.length, vars.length] : [n],
+      components: node.components,
+      component: index + 1,
+      axes: [0, 1],
+      order: 2,
+      radius: 0.5,
+      probes: [
+        { name: 'A', point },
+        { name: 'B', point: point.map((x, i) => (i ? x : x + 0.5)) },
+      ],
+    })
+    document
+      .getElementById('bench')!
+      .dispatchEvent(new CustomEvent('inspector-workshop', { detail: text }))
   }
   get('.fieldSource').onclick = () => jumpToLine(source, node.line)
   for (const check of checks) {

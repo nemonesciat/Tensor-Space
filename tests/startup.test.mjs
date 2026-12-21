@@ -596,6 +596,36 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(tsr.querySelector('.score').textContent, /Jacobian rank 2/)
     tsr.querySelector('.json').click()
     assert.equal(JSON.parse(await saved.text()).mode, 'local')
+    el('bench').dispatchEvent(new w.Event('inspector-workshop'))
+    const ig = (k) => el('geometryInspector').querySelector('[data-' + k + ']')
+    assert.equal(ig('cards').children.length, 3)
+    ig('add').click()
+    assert.equal(ig('cards').querySelectorAll('canvas').length, 12)
+    ig('half').click()
+    assert.equal(ig('radius').value, '0.375')
+    ig('order').selectedIndex = 6
+    ig('order').dispatchEvent(new w.Event('change'))
+    assert.equal(ig('cards').querySelector('.orders').children.length, 7)
+    ig('x').selectedIndex = 1
+    ig('x').dispatchEvent(new w.Event('change'))
+    assert.match(ig('source').value, /axes = y,x/)
+    ig('component').selectedIndex = 3
+    ig('component').dispatchEvent(new w.Event('change'))
+    assert.match(ig('formula').textContent, /cos/)
+    tsr.querySelector('textarea').value = ig('source').value
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /4 probes/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'inspection')
+    tsr.querySelector('textarea').value = 'chart Plane(x,y)\nf = scalar(x^2+y^3)\nH = hessian(f)'
+    tsr.querySelector('.prep').click()
+    tsr.querySelector('.compareTaylor').click()
+    assert.equal(ig('cards').children.length, 2)
+    ig('source').value = 'bad'
+    ig('run').click()
+    assert.match(ig('message').textContent, /last valid/)
+    ig('revert').click()
+    assert.equal(ig('message').textContent, '')
     assert.deepEqual(errors, [])
   } finally {
     w.close()
