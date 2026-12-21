@@ -24,6 +24,12 @@ export function publish(lessons) {
  for(const file of ['index.html','lessons.html']){
    const home=file==='index.html'
    const html=fs.readFileSync('site/'+file,'utf8').replace('<title>',(home?tag:'')+'<meta name="description" content="'+description+'"><link rel="canonical" href="'+space+(home?'':file)+'"><link rel="alternate" type="application/json" href="'+space+'data/catalogue.json"><title>')
-   fs.writeFileSync('site/'+file,html.replace('</h2><p>Start with Examples.', '</h2><p><a style="color:#79e7cb" href="explore/">Search the experiment guides</a></p><p>Start with Examples.').replace('<a href="index.html">Tensor Space ↗</a>','<a href="index.html">Tensor Space ↗</a> · <a href="explore/">Search all experiments</a> · <a href="'+script+'">TensorScript</a>'))
+   const document=home ? html.replace('<html lang="en">','<html lang="en"><head>')
+     .replace('</style><header>', '</style></head><body><header>')
+     .replace('</script></html>', '</script></body></html>') : html
+   if(home && (!document.includes('</head><body>') ||
+      !document.slice(0,document.indexOf('</head>')).includes('<head>') ||
+      !document.slice(0,document.indexOf('</head>')).includes(tag))) throw Error('Invalid verification head')
+   fs.writeFileSync('site/'+file,document.replace('</h2><p>Start with Examples.', '</h2><p><a style="color:#79e7cb" href="explore/">Search the experiment guides</a></p><p>Start with Examples.').replace('<a href="index.html">Tensor Space ↗</a>','<a href="index.html">Tensor Space ↗</a> · <a href="explore/">Search all experiments</a> · <a href="'+script+'">TensorScript</a>'))
  }
 }
