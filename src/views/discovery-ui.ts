@@ -1,3 +1,15 @@
+import { phaseMap, phaseControls } from './phase-map.ts'
+import { experimentBook } from './experiment-book.ts'
+import {
+  coordinate,
+  phaseExample,
+  vertical,
+  validateAxes,
+  slice,
+  evidence,
+  type Axis,
+  type Experiment,
+} from '../project/experiments.ts'
 import { lab } from './lab-kit.ts'
 import { dockPanel } from './toolboxes.ts'
 import { runProgram } from '../schematic/schematic.ts'
@@ -15,10 +27,13 @@ import { fmtScan, measures, readingText, scanPlot, type Measure } from './discov
 
 const html = `<div class="controls"><button data-use>Use Workbench</button><button data-example>Rank & symmetry example</button><strong data-origin></strong><button data-open>Open scan</button><input data-file hidden type="file" accept=".json"><button data-save>Save scan</button><button data-csv>Export CSV</button></div>
 <div class="controls"><label>Sweep <select data-parameter></select></label><label>Observe <select data-target></select></label><label>From <input type="number" step="any" data-start></label><label>To <input type="number" step="any" data-end></label><label>Samples <input type="number" min="3" max="501" data-count></label><label>Tolerance <input type="number" step="any" data-tolerance></label><button class="prep" data-scan>Run sweep</button><button hidden data-cancel>Stop</button></div>
+${phaseControls}
+<details data-book><summary>Saved experiments · project notebook</summary><div data-entries></div></details>
 <output data-status aria-live="polite"></output>
 <div data-result hidden>
 <div class="controls"><select data-measure aria-label="Displayed measurement"></select><small>Gold · transition　 Red · invalid　 White · selected sample</small></div>
-<div data-plot></div>
+<div class="controls"><input data-name maxlength="80" placeholder="Experiment name" aria-label="Experiment name"><button data-keep>Keep sample</button><button data-branch>Branch from sample</button><small data-parent></small></div>
+<div data-map class="phaseMap"></div><div data-plot></div>
 <div class="controls"><button data-prev aria-label="Previous sample">‹</button><input data-index aria-label="Selected sample" type="range" min="0" step="1"><button data-next aria-label="Next sample">›</button><strong data-number></strong></div>
 <div class="discoveryGrid"><section><strong>Selected sample</strong><div class="sampleParts"><pre data-reading></pre><div data-cells></div></div><button data-apply>Apply sample</button></section>
 <section><strong>Transitions and gaps</strong><div data-events></div></section></div>
@@ -58,10 +73,78 @@ export function discoveryUI(
     index = 0,
     epoch = 0,
     linked = false
+  let base = rankExample,
+    axis: Axis | undefined,
+    grid: Sample[][] = [],
+    row = 0,
+    parent = 0,
+    replaying: Experiment | undefined
   const history: Scan[] = []
+  const phase = phaseMap(f('map'), (j, i) => {
+    if (j === row) choose(i)
+    else display(j, i)
+  })
+  const keep = experimentBook(
+    f('entries'),
+    (record, id) => {
+      try {
+        open()
+        load(record.scan, 'Replay #' + id, false, record.y, record, id)
+      } catch (e) {
+        message(e)
+      }
+    },
+    () => {
+      reset()
+      linked = false
+      parent = 0
+      replaying = undefined
+      history.length = 0
+      f('name').value = ''
+      f('status').textContent = 'Replay a saved experiment or choose Use Workbench.'
+    },
+  )
+  function record() {
+    const name = f('name').value.trim() || base.target + ' · ' + base.parameter
+    return keep({
+      scan: base,
+      y: axis,
+      row,
+      index,
+      measure: menu('measure').value,
+      name,
+      parent,
+      evidence: evidence(rows[index]),
+    })
+  }
+  f('keep').onclick = () => {
+    try {
+      const id = record()
+      status('Saved #' + id + ' in the project notebook. Save project to keep it on disk.')
+      f('name').value = ''
+    } catch (e) {
+      message(e)
+    }
+  }
+  f('branch').onclick = () => {
+    try {
+      const sample = rows[index]
+      if (!sample.reading) return
+      const source = parameterSource(config, sample.x),
+        clock = config.parameter === 't' ? sample.x : config.clock
+      const next = { ...config, source, clock, parameter: 't', start: -2, end: 2, count: 101 }
+      if (config.parameter === 't')
+        Object.assign(next, refineScan(config, index), { source, clock })
+      const id = record()
+      load(next, 'Branch of #' + id, false, undefined, undefined, id)
+    } catch (e) {
+      message(e)
+    }
+  }
   const message = (e: unknown) => status((e as Error).message)
   function reset() {
     epoch++
+    grid = []
     rows = []
     f('result').hidden = true
     f('cancel').hidden = true
@@ -75,13 +158,15 @@ export function discoveryUI(
     index = Math.max(0, Math.min(rows.length - 1, i))
     const row = rows[index]
     f('index').value = String(index)
-    f('prev').disabled = f('bracket').disabled = index === 0
+    f('prev').disabled = index === 0
+    f('bracket').disabled = !!axis || index === 0
     f('next').disabled = index === rows.length - 1
     f('number').textContent =
       config.parameter + ' = ' + fmtScan(row.x) + '　·　' + (index + 1) + ' / ' + rows.length
     f('reading').textContent = row.reading ? readingText(row.reading) : row.error!
     f('source').textContent = parameterSource(config, row.x)
-    f('apply').disabled = !row.reading
+    f('apply').disabled = f('branch').disabled = !row.reading
+    phase.show(grid.indexOf(rows), index, menu('measure').value as Measure)
     const cells = f('cells')
     cells.replaceChildren()
     if (row.reading?.rank !== undefined) {
@@ -114,8 +199,14 @@ export function discoveryUI(
     for (const b of f('events').querySelectorAll('button'))
       b.classList.toggle('on', b.dataset.row === String(index))
   }
-  function finish(result: Sample[]) {
-    rows = result
+  function display(j: number, preferred?: number) {
+    row = j
+    config = slice(base, axis, row)
+    rows = grid[row]
+    f('focus').disabled = f('bracket').disabled = !!axis
+    f('parent').textContent = parent ? 'Based on #' + parent : ''
+    f('csv').textContent = axis ? 'Export grid CSV' : 'Export CSV'
+    f('save').textContent = axis ? 'Save row scan' : 'Save scan'
     f('cancel').hidden = true
     f('result').hidden = false
     f('back').disabled = !history.length
@@ -125,9 +216,11 @@ export function discoveryUI(
       old = metrics.value
     metrics.replaceChildren()
     for (const [key, label] of Object.entries(measures))
-      if (rows.some((r) => r.reading?.[key as Measure] !== undefined))
+      if (grid.some((line) => line.some((r) => r.reading?.[key as Measure] !== undefined)))
         metrics.add(new Option(label, key))
     if (Array.from(metrics.options).some((o) => o.value === old)) metrics.value = old
+    if (replaying) metrics.value = replaying.measure
+    else if (base.source === phaseExample.source && !old) metrics.value = 'rank'
     const events = f('events')
     events.replaceChildren()
     let gaps = 0,
@@ -156,21 +249,34 @@ export function discoveryUI(
     )
     const first = rows.findIndex((r) => r.events.length)
     choose(
-      first >= 0
-        ? first
-        : Math.max(
-            0,
-            rows.findIndex((r) => r.reading),
-          ),
+      preferred ??
+        (first >= 0
+          ? first
+          : Math.max(
+              0,
+              rows.findIndex((r) => r.reading),
+            )),
     )
+    if (replaying) {
+      status(
+        evidence(rows[index]) === replaying.evidence
+          ? 'Replay matched the saved sample · numerical evidence'
+          : 'Replay differs from the saved sample. Check the source and evaluator.',
+      )
+      replaying = undefined
+    }
   }
-  function run(s: Scan) {
+  function run(s: Scan, y?: Axis, restore?: Experiment) {
     reset()
     try {
-      config = checkScan(s)
+      validateAxes(s, y)
+      base = s
+      axis = y
+      replaying = restore
       const id = epoch,
-        result: Sample[] = [],
-        stream = discover(config, evaluate)
+        results: Sample[][] = []
+      let result: Sample[] = [],
+        stream = discover(slice(s, y, 0), evaluate)
       f('cancel').hidden = false
       function chunk() {
         if (id !== epoch) return
@@ -179,12 +285,28 @@ export function discoveryUI(
           do {
             const item = stream.next()
             if (item.done) {
-              finish(result)
-              return
+              results.push(result)
+              if (results.length === (y?.count ?? 1)) {
+                grid = results
+                phase.setup(base, axis, grid)
+                display(
+                  restore?.row ?? Math.floor(grid.length / 2),
+                  restore?.index ?? (axis ? Math.floor(base.count / 2) : undefined),
+                )
+                return
+              }
+              result = []
+              stream = discover(slice(s, y, results.length), evaluate)
+              continue
             }
             result.push(item.value as Sample)
           } while (performance.now() - start < 14)
-          status('Scanning ' + result.length + ' / ' + config.count)
+          status(
+            'Scanning ' +
+              (results.length * s.count + result.length) +
+              ' / ' +
+              s.count * (y?.count ?? 1),
+          )
           setTimeout(chunk, 0)
         } catch (e) {
           reset()
@@ -196,7 +318,14 @@ export function discoveryUI(
       message(e)
     }
   }
-  function load(s: Scan, origin: string, isLinked = false) {
+  function load(
+    s: Scan,
+    origin: string,
+    isLinked = false,
+    y?: Axis,
+    restore?: Experiment,
+    from = 0,
+  ) {
     checkScan(s)
     const nodes = runProgram(s.source, s.clock)
     const inputs = [new Option('Clock · t', 't')]
@@ -216,6 +345,18 @@ export function discoveryUI(
     if (!outputs.length) throw Error('Choose a nonempty schematic.')
     if (!inputs.some((o) => o.value === s.parameter) || !outputs.some((n) => n.name === s.target))
       throw Error('Choose an available input and output.')
+    validateAxes(s, y)
+    parent = from
+    f('name').value = ''
+    menu('y').replaceChildren(
+      new Option('Off · one sweep', ''),
+      ...inputs.map((o) => new Option(o.text, o.value)),
+    )
+    menu('y').value = y?.parameter ?? ''
+    f('yrange').hidden = !y
+    f('ymin').value = String(y?.start ?? -2)
+    f('ymax').value = String(y?.end ?? 2)
+    f('rows').value = String(y?.count ?? 33)
     linked = isLinked
     history.length = 0
     f('origin').textContent = origin + ' · t = ' + fmtScan(s.clock)
@@ -226,7 +367,7 @@ export function discoveryUI(
     )
     menu('target').value = s.target
     settings(s)
-    run(s)
+    run(s, y, restore)
   }
   function use() {
     try {
@@ -246,21 +387,49 @@ export function discoveryUI(
   }
   f('example').onclick = () => load(rankExample, 'Example')
   f('use').onclick = use
+  const demo = () => load(phaseExample, 'Rank on two diagonals', false, vertical)
+  f('demo').onclick = demo
+  document.getElementById('bench')!.addEventListener('phase-workshop', () => {
+    open()
+    demo()
+  })
   f('scan').onclick = () => {
     history.length = 0
-    run({
-      ...config,
-      parameter: f('parameter').value,
-      target: f('target').value,
-      start: f('start').valueAsNumber,
-      end: f('end').valueAsNumber,
-      count: f('count').valueAsNumber,
-      tolerance: f('tolerance').valueAsNumber,
-    })
+    run(
+      {
+        ...base,
+        parameter: f('parameter').value,
+        target: f('target').value,
+        start: f('start').valueAsNumber,
+        end: f('end').valueAsNumber,
+        count: f('count').valueAsNumber,
+        tolerance: f('tolerance').valueAsNumber,
+      },
+      f('y').value
+        ? {
+            parameter: f('y').value,
+            start: f('ymin').valueAsNumber,
+            end: f('ymax').valueAsNumber,
+            count: f('rows').valueAsNumber,
+          }
+        : undefined,
+    )
   }
-  for (const k of ['parameter', 'target', 'start', 'end', 'count', 'tolerance'])
+  for (const k of [
+    'parameter',
+    'target',
+    'start',
+    'end',
+    'count',
+    'tolerance',
+    'y',
+    'ymin',
+    'ymax',
+    'rows',
+  ])
     f(k).oninput = () => {
       reset()
+      f('yrange').hidden = !f('y').value
       status('Settings changed. Run the sweep to update results.')
     }
   f('cancel').onclick = () => {
@@ -304,14 +473,26 @@ export function discoveryUI(
       parameterSource(config, x),
       config.parameter === 't' ? x : config.clock,
       config.target,
-      linked ? config.source : undefined,
+      linked ? base.source : undefined,
     )
     if (error) status(error)
     else dockPanel(panel)
   }
   f('save').onclick = () =>
     save('discovery.json', JSON.stringify(config, null, 2), 'application/json')
-  f('csv').onclick = () => save('samples.csv', scanCsv(rows), 'text/csv')
+  f('csv').onclick = () => {
+    const y = axis
+    if (!y) return save('samples.csv', scanCsv(rows), 'text/csv')
+    const header = y.parameter + ',' + scanCsv([]).trim().replace('parameter', base.parameter)
+    const lines = grid.flatMap((line, j) =>
+      scanCsv(line)
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map((s) => coordinate(y, j) + ',' + s),
+    )
+    save('phase-grid.csv', [header, ...lines, ''].join('\n'), 'text/csv')
+  }
   f('open').onclick = () => f('file').click()
   f('file').onchange = async () => {
     const file = f('file').files?.[0]

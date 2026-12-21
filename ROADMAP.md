@@ -2,7 +2,7 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.100-dev with TensorScript 0.54-dev at 6f23d45. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.101-dev with TensorScript 0.54-dev at 6f23d45. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
 
 ### Next integration checkpoints
 
@@ -47,6 +47,8 @@ Offer compatible views first. Explain disabled choices with the missing data and
 **Exit test** · Display one field simultaneously as a grid, chart and sphere. Reorder the panels and the object tree. Switch the foreground editor, restore a saved layout on a smaller display and complete the task by keyboard. Verify scrolling, pointer capture, focus, resizing and unclipped controls. Preserve the existing split Workbench and lesson links.
 
 ### S3 · Experiments that travel between views
+
+**First S3 release** · [Shared experiments](docs/STUDIO.md#shared-experiments) adds a two-axis Discovery grid, a synchronized table and row plot, project-backed sample replay and branches, and a radius/separation preview in Gluing with linked Atlas edits. Next extend immutable records with evaluator revision and solver metadata, compare entire runs, support arbitrary paths for chart motion, and connect the recurrent metric timeline to these views. Branches currently record a sample and parent reference. General construction histories remain S4.
 
 Build a two-parameter scan from the S1 example. Distinguish a sampled maximum, a coefficient conflict, a numerical boundary and a missing sample. Save axes, units, resolution, solver settings, seeds where applicable, inputs, source revision and expected outputs. Add cancellation, progressive rendering and comparison with a reference run. A notebook links to these objects or freezes an explicit snapshot.
 

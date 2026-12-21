@@ -1092,6 +1092,15 @@ add(
 
 add(
   'Workbench',
+  'phaseDiscovery',
+  'Two-parameter discovery',
+  'Where does rank drop?',
+  'Select rank, then explore the two diagonals. Branch at the center and replay the saved grid in Notebook.',
+  'For the block with rows (p,q) and (q,p), the determinant is p² − q². The third direction stays fixed. Rank falls to two on either diagonal and one at their meeting point.',
+  { kind: 'phase' },
+)
+add(
+  'Workbench',
   'discovery',
   'Discovery · Rank and symmetry',
   'Does a rank drop coincide with symmetry?',

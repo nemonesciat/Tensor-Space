@@ -1183,6 +1183,9 @@ library((l) => {
   } else if (l.kind === 'algebra') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('algebra-workshop'))
+  } else if (l.kind === 'phase') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('phase-workshop'))
   } else if (l.kind === 'discovery') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('discovery-workshop'))

@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Two-parameter discovery · 0.101](https://nemonesciat.github.io/Tensor-Space/phase-101.html#phaseDiscovery) · Follow a rank drop through a phase diagram, branch from a sample and replay the experiment. [Discovery and overlap guide](docs/STUDIO.md#shared-experiments)
+
 [Compatible operations · 0.100](https://nemonesciat.github.io/Tensor-Space/actions-100.html#liveWorld) · Pick a tensor, preview an ordered expression and insert it into the shared graph. [Try it](docs/STUDIO.md#compatible-operations)
 
 [Persistent tensors · 0.99](https://nemonesciat.github.io/Tensor-Space/identity-099.html) · Rename a tensor with F2, keep its links, or save its dependency graph. [Saving and reopening](docs/STUDIO.md#persistent-tensors)

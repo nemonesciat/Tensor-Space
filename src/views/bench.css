@@ -2658,3 +2658,17 @@ body.schematic #tabs #benchTab.on {
 #discoveryLab .sampleParts {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #discoveryLab [data-cells]:not(:empty) {display:grid;gap:3px;flex:1;min-width:140px}
 #discoveryLab [data-cells] span {text-align:center;border-radius:4px;padding:7px 1px;overflow:hidden;text-overflow:ellipsis;font:12px Consolas,monospace}
+
+#gluingLab .kit{container-type:inline-size}
+#gluingLab [data-overlap-scan] pre{white-space:pre-wrap}
+:is(#discoveryLab,#gluingLab) .phaseMap{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:14px;background:#091627;border:1px solid #263c51;padding:12px;border-radius:9px}
+:is(#discoveryLab,#gluingLab) .phaseMap canvas{position:static;display:block;width:100%;height:auto;cursor:crosshair}
+:is(#discoveryLab,#gluingLab) .phaseMap.oneAxis{display:block}
+:is(#discoveryLab,#gluingLab) .sampleList{display:grid;gap:3px;position:relative;max-height:clamp(160px,32cqw,385px);overflow:auto;margin-top:6px}
+:is(#discoveryLab,#gluingLab) .oneAxis .sampleList{max-height:115px}
+:is(#discoveryLab,#gluingLab) .sampleList button{text-align:left;font-family:monospace}
+:is(#discoveryLab,#gluingLab) .sampleList button[aria-pressed=true]{color:#051624;background:#76e6d3}
+.experimentBook{max-height:240px;overflow:auto}
+.experimentBook .controls{border-bottom:1px solid #35495f;padding:6px 0}
+.experimentBook pre{max-width:100%;overflow:auto;white-space:pre-wrap}
+@container(max-width:700px){:is(#discoveryLab,#gluingLab) .phaseMap{grid-template-columns:minmax(0,1fr)}}

@@ -85,3 +85,20 @@ IDs are local references, not mathematical equality or proof. Older files receiv
 Open the [World example](https://nemonesciat.github.io/Tensor-Space/actions-100.html#liveWorld). Select M and expand **Compatible operations** in the inspector. Choose Subtract maps, set the other operand to S and compare the preview before and after **Swap order**. **Insert result** adds the displayed expression to the schematic. In World it also places the output. Use **Undo graph** to undo the computation.
 
 The same tool is in the top-level Workbench inspector. Suggestions use the TensorScript wire catalog at revision 6f23d45. Available operations appear first. Missing operands come with an example. The six operations cover Cartesian 3D vectors, maps and bilinear maps. The readout is a numerical preview at the current parameter. Placement and display rotations do not enter it. Results with components above 10⁶ fall outside the World display limit.
+
+## Shared experiments
+
+[Explore a rank change](https://nemonesciat.github.io/Tensor-Space/phase-101.html#phaseDiscovery). The matrix has a top-left block with diagonal entries p and off-diagonal entries q. Its third direction stays fixed. The block has eigenvalues p + q and p − q, so the full matrix has rank three off the diagonals, two on either diagonal away from the origin and one at their intersection.
+
+1. Choose **Numerical rank**. Click a cell or focus the map and use the arrow keys. The table and plot show the horizontal sweep for that row. Click a table entry to move the same crosshair. Transitions are measured along the row. Red means unavailable, including errors. The scale spans the whole grid.
+2. Enter a name and choose **Keep sample** to record a checkpoint. **Branch from sample** automatically keeps its parent and starts a new sweep. Literal inputs stay at the chosen values while the clock varies. If the horizontal axis is already the clock, the new range is refined around the selection. Keep the child to record its parent number. **Apply sample** is the separate action that changes Workbench.
+3. Open **Research notebook → Discovery experiments** or **Saved experiments** in Discovery. Replay recomputes the sweep from the recorded source, settings and sample indices. The match indicator compares the selected numerical reading or error. It does not certify the surrounding cells. Use **Project → Save project** for the experiment history, including sources. The metric notebook download is separate.
+4. For your own schematic use **Discovery → Use Workbench**, then choose different literal ports or t as horizontal and vertical inputs. Use 3–101 samples on each axis, or up to 501 for a single sweep. Stop cancels a running scan. Export grid CSV writes every row. Save row scan writes a one-axis recipe with the vertical input fixed.
+
+### Radius and chart separation
+
+Open [Tensor Gluing](https://nemonesciat.github.io/Tensor-Space/phase-101.html#tensorGluing) and expand **Explore radius and chart separation**. The experiment keeps A and B fixed and places C eastward from A along a geodesic. Horizontal separation ranges from 0 to π. The vertical radius runs from π/80 to π/2. Both are in radians.
+
+Each cell reports the largest signed margin 2r − distance over chart pairs with different reduced field coefficients. Teal indicates an overlap with a coefficient conflict. Amber indicates separation. Navy covers the 10⁻¹² numerical boundary and the special case of no differing pairs. Inspect the selected pair report to distinguish these cases. A sampled maximum of zero or a missing witness alone cannot establish compatibility. Blend builds a new field and keeps the input discrepancy visible.
+
+**Keep preview** stores the source, cell and displayed evidence in the project. Replay under **Research notebook → Gluing experiments**. **Apply geometry** requires the current source to match the preview. It updates linked Atlas disks in the same undo step. Pinned geometry and unapplied drafts retain their existing protections. **Scan current disks** starts over from changed geometry. Projects hold up to 64 Discovery checkpoints and 32 Gluing previews.

@@ -1,3 +1,4 @@
+import { overlapScan } from './overlap-scan.ts'
 import { bindGeometry, registry, linkBar } from './geometry-link.ts'
 import { atlasPlan } from '../tensorscript/fields/geodesic-atlas.ts'
 import { lab } from './lab-kit.ts'
@@ -268,6 +269,7 @@ export function gluingUI() {
     point = registry.current.point
     probe()
   })
+  overlapScan(panel, ready)
   bindGeometry(
     'gluing',
     panel,
