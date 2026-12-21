@@ -280,3 +280,29 @@ body.schematic:has(.worldActive) #tabs #explorerMenu.on {
 .ewRight select {
   width: 100%;
 }
+
+.contextTools {
+  margin: 12px 0;
+  background: #0c1927;
+  border: 1px solid #29455b;
+  border-radius: 8px;
+  padding: 10px;
+}
+.contextTools summary {
+  cursor: pointer;
+  color: #77dfce;
+  font-size: 13px;
+}
+.contextTools :is(select, code, small) {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.contextTools code {
+  color: #ffcb82;
+  white-space: pre-wrap;
+}
+.contextTools button {
+  margin: 3px;
+}

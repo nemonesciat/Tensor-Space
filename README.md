@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Compatible operations · 0.100](https://nemonesciat.github.io/Tensor-Space/actions-100.html#liveWorld) · Pick a tensor, preview an ordered expression and insert it into the shared graph. [Try it](docs/STUDIO.md#compatible-operations)
+
 [Persistent tensors · 0.99](https://nemonesciat.github.io/Tensor-Space/identity-099.html) · Rename a tensor with F2, keep its links, or save its dependency graph. [Saving and reopening](docs/STUDIO.md#persistent-tensors)
 
 [Find in Tensor Space · 0.98](https://nemonesciat.github.io/Tensor-Space/find-098.html) · Press Ctrl or Cmd + K to find objects, views and laboratories. [Search tips](docs/STUDIO.md#find-in-tensor-space)

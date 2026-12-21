@@ -158,6 +158,7 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     })
     assert.equal(world.querySelectorAll('.ewLayer').length, 2)
     const readout = () => Array.from(world.querySelectorAll('.ewRead')).map((b) => b.textContent)
+    assert.ok(world.querySelector('.contextTools'))
     const observed = readout()
     worldInput('Position X').value = '4'
     worldInput('Position X').dispatchEvent(new w.Event('change'))
@@ -297,6 +298,17 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.equal(desk.hidden, true)
     assert.equal(el('benchSource').value, initialSource)
     card('S').querySelector('.nodeHead').click()
+    const tools = el('nodeInfo').querySelector('.contextTools')
+    const op = tools.querySelector('select')
+    assert.ok(!Array.from(op.options).some((o) => o.value === 'Add vectors'))
+    op.value = 'Subtract maps'
+    op.dispatchEvent(new w.Event('change'))
+    assert.match(tools.querySelector('code').textContent, /minus\(S, R\)/)
+    tools.querySelector('[title="Swap order"]').click()
+    tools.querySelector('[title="Insert result"]').click()
+    assert.match(el('benchSource').value, /Wire1 = minus\(R, S\)/)
+    el('benchUndo').click()
+    assert.equal(el('benchSource').value, initialSource)
     const pinLab = Array.from(el('nodeInfo').querySelectorAll('button')).find(
       (b) => b.textContent === 'Pin for labs',
     )

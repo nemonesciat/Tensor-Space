@@ -1,3 +1,4 @@
+import { contextTools, checkedOperation } from './context-tools.ts'
 import { labTarget } from './lab-target.ts'
 import { tensorFile } from '../schematic/edit.ts'
 import { proofUI } from './proof-canvas.ts'
@@ -29,7 +30,7 @@ import { seamsUI } from './seams-ui.ts'
 import { filmUI } from './film-ui.ts'
 import { stokesUI } from './stokes-ui.ts'
 import { edit, downstream, type Command } from '../schematic/edit.ts'
-import { wirePlan, wireValues } from '../tensorscript/fields/wires.ts'
+import { wirePlan } from '../tensorscript/fields/wires.ts'
 import { snapshot, type WorldCommand } from './world-links.ts'
 import { spatialBoard } from './spatial-board.ts'
 import { viewActions, type Action } from './view-actions.ts'
@@ -695,7 +696,14 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           }
       }
       row.append(badge, pin, save)
-      box.append(row)
+      box.append(
+        row,
+        contextTools(n, nodes, (cmd) => {
+          root.dispatchEvent(new CustomEvent('world-command', { detail: cmd }))
+          if (cmd.error) status(cmd.error, true)
+          else if (cmd.result) focusObject(cmd.result)
+        }),
+      )
     }
     if (labs.has(n.op) && !path.length)
       liveControls(
@@ -863,10 +871,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (cmd.port !== undefined)
         text = reconnect(scene.source, scene.t, name, cmd.port, cmd.from, path)
       else {
-        const pair = [cmd.from, cmd.to].map((k) => snapshot(nodes.find((n) => n.name === k)!))
-        const plan = wirePlan(pair[0], pair[1])
-        const [a, b] = plan.args.map((k) => pair.find((t) => t.name === k)!.values)
-        if (!wireValues(plan.op, a, b).every((v) => Math.abs(v) <= 1e6))
+        const pair = [cmd.from, cmd.to].map((k) => nodes.find((n) => n.name === k)!)
+        const automatic = cmd.op ? undefined : wirePlan(snapshot(pair[0]), snapshot(pair[1]))
+        const [a, b] = automatic ? automatic.args.map((k) => pair.find((n) => n.name === k)!) : pair
+        const plan = checkedOperation(cmd.op ?? automatic!.op, a, b)
+        if (!plan.values.every((v) => Math.abs(v) <= 1e6))
           throw Error('Result exceeds the World display limit.')
         let i = 1
         while (scene.source.includes('Wire' + i)) i++

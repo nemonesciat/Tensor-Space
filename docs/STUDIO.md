@@ -48,7 +48,7 @@ Component planes fix the leading indices of a higher-order sheet. Clicking a cel
 
 - Drag a tab to the center of another pane to group them. Drop near an edge to split. **Arrange** offers numbered move and swap targets, new tabs, splits, floating and docking. The final docked editor stays open. Close an editor with ×. **Restore** toggles the previous arrangement.
 - Drag dividers or focus one and press arrow keys. Drag a floating title or move it with arrows. Shift and arrows resize the floating group. Floating windows stay inside Studio. Use the square control to maximize and **Show all** to return.
-- Search by name, operation or type. Use the selected object's arrows for a custom order. **Objects** hides the list. Each pane can follow selection or track a named object in its current scope. A missing name shows a warning. Reusing a name reconnects a pin.
+- Search by name, operation or type. Use the selected object's arrows for a custom order. **Objects** hides the list. Each pane can follow selection or track a named object in its current scope. Missing top-level IDs show a warning. Choose a new pin explicitly to reconnect. Nested pins still resolve by scoped name.
 - Choose Guided, Modeling, Analysis or Proof from **Layouts**. These are editor arrangements. Proof groups dependencies, expressions and measurements and confers no proof status. Name a layout and click **Save layout** to keep it in the current project. Saving with the same name replaces it. Use **Project → Save** to retain layouts when reopening. A standalone schematic stores the math separately.
 - A desk supports eight panes, 24 tabs and twelve named arrangements. Atlas and Gluing use the same applied programs as their full windows. Other standalone laboratory windows and proof traces remain separate.
 
@@ -79,3 +79,9 @@ Select a top-level result and open the Workbench inspector. Hover over its short
 - **Pin for labs** sets the target shared by **Discovery** and **Compare geometries**. Choose **Use Workbench** to capture the latest graph for a new calculation. The target label follows renames. Existing plots are snapshots. Release the target to follow the current selection again. Each lab still requires a supported graph.
 
 IDs are local references, not mathematical equality or proof. Older files receive IDs on load. Save a migrated file to retain them. Inner nodes of compound definitions still use scoped names. Source edits that retain a name in a single run update that object. A raw name change creates a new reference, so use Rename when links should follow.
+
+## Compatible operations
+
+Open the [World example](https://nemonesciat.github.io/Tensor-Space/actions-100.html#liveWorld). Select M and expand **Compatible operations** in the inspector. Choose Subtract maps, set the other operand to S and compare the preview before and after **Swap order**. **Insert result** adds the displayed expression to the schematic. In World it also places the output. Use **Undo graph** to undo the computation.
+
+The same tool is in the top-level Workbench inspector. Suggestions use the TensorScript wire catalog at revision 6f23d45. Available operations appear first. Missing operands come with an example. The six operations cover Cartesian 3D vectors, maps and bilinear maps. The readout is a numerical preview at the current parameter. Placement and display rotations do not enter it. Results with components above 10⁶ fall outside the World display limit.

@@ -2,12 +2,12 @@
 
 ## Guided roadmap · one project, many views
 
-**Baseline** · Tensor Space 0.99-dev with TensorScript pinned at 0.54-dev. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
+**Baseline** · Tensor Space 0.100-dev with TensorScript 0.54-dev at 6f23d45. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
 
 ### Next integration checkpoints
 
 1. **S1.2 · Stable references.** Version 0.99 ships [top-level IDs](docs/STUDIO.md#persistent-tensors), dependency files, pinned Studio and World references, and one shared Discovery and Diagram geometry target. Remaining work includes nested identities, revision history, explicit migration of ambiguous source replacements and deletion previews.
-2. **S2 · Actions for a selected object.** Tensor Space owns selection, visibility and presentation. Request versioned operation keys, input and output types, frame constraints, examples and evidence status from TensorScript L1. Verify the contract against the pinned release before enabling actions. Show missing inputs and keep the evaluator authoritative.
+2. **S2 · Actions for a selected object.** Tensor Space owns selection, visibility and presentation. Version 0.100 uses TensorScript wire-operations/1 in both inspectors for six Cartesian operations. Extend the same pattern to named frames, index variance and additional labs as contracts arrive.
 3. **S3 · Shared samples.** After links survive save and reopen, connect Atlas and Gluing to the Notebook. Select an overlap from either a table or phase diagram and recover the same geometry, parameters and evidence.
 
 ### The first project a user should be able to finish

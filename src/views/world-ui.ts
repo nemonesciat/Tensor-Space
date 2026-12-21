@@ -1,3 +1,4 @@
+import { contextTools } from './context-tools.ts'
 import { studioFile } from '../project/archive.ts'
 import {
   addInstance,
@@ -382,6 +383,14 @@ export function explorerWorld() {
       )
       link.disabled = !n && !o.live
       right.append(state, link)
+      if (o.live && n)
+        right.append(
+          contextTools(n, linked(), (cmd) => {
+            if (w.items.length >= 24)
+              note.textContent = 'Remove a placement to make room for the result.'
+            else command(cmd)
+          }),
+        )
       if (o.live && n && isWireOp(n.op)) {
         n.args.forEach((key, port) => {
           const names = sources

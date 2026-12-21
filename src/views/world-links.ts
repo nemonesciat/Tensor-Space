@@ -21,6 +21,7 @@ export function snapshot(n: NodeResult): WorldTensor {
 export type WorldCommand = {
   from: string
   to: string
+  op?: import('../tensorscript/fields/wires.ts').WireOp
   port?: number
   result?: string
   error?: string
