@@ -26,6 +26,8 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/covariant-taylor.ts',
+  'covariant-examples.ts',
   'fields/inspector.ts',
   'fields/taylor.ts',
   'fields/intersections.ts',

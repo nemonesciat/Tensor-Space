@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'covariantTaylor',
+  'Covariant Taylor laboratory',
+  'Does a vector with constant components stay parallel?',
+  'Play the latitude. Compare both returns at the endpoint. Raise the order, then try the parallel meridian and metric examples.',
+  'The Levi-Civita connection records the changing basis. Transport brings each value back to the origin of its path. The route gap persists as the approximation improves.',
+  { kind: 'covariantTaylor' },
+)
+
+add(
+  'Workbench',
   'inspector',
   'Local Geometry Inspector',
   'Where does a higher Taylor order help?',

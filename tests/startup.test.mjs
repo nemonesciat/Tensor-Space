@@ -626,6 +626,34 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(ig('message').textContent, /last valid/)
     ig('revert').click()
     assert.equal(ig('message').textContent, '')
+    el('bench').dispatchEvent(new w.Event('covariant-workshop'))
+    const ct = (k) => el('covariantLab').querySelector('[data-' + k + ']')
+    assert.match(ct('gap').textContent, /0.85298/)
+    ct('start').click()
+    assert.equal(ct('clock').value, '0')
+    ct('end').click()
+    ct('order').selectedIndex = 6
+    ct('order').dispatchEvent(new w.Event('change'))
+    assert.match(ct('terms').textContent, /D\^6/)
+    assert.match(ct('gap').textContent, /0.85298/)
+    ct('bend').value = '0'
+    ct('bend').dispatchEvent(new w.Event('change'))
+    assert.match(ct('gap').textContent, /Single route/)
+    for (const i of [1, 2, 3, 4, 5]) {
+      ct('example').selectedIndex = i
+      ct('example').dispatchEvent(new w.Event('change'))
+      assert.match(ct('status').textContent, /96 steps/)
+    }
+    tsr.querySelector('textarea').value = ct('code').value
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /Covariant order 4/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'covariantTaylor')
+    ct('code').value = 'bad'
+    ct('run').click()
+    assert.match(ct('status').textContent, /last valid/)
+    ct('revert').click()
+    assert.match(ct('code').value, /covariantTaylor Wave/)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

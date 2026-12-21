@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isCovariantTaylor, covariantTaylor } from '../tensorscript/fields/covariant-taylor.ts'
 import { isInspection, inspectField } from '../tensorscript/fields/inspector.ts'
 import { isLocal, localStudy } from '../tensorscript/fields/local.ts'
 import { isTopology, topology } from '../tensorscript/fields/eversion.ts'
@@ -187,6 +188,28 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       if (/^\s*frame\s+/m.test(source.value)) {
         openGeometry(source.value)
         score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
+      if (isCovariantTaylor(source.value)) {
+        const run = covariantTaylor(source.value)
+        score.textContent =
+          'Covariant order ' + run.plan.order + ' · drift ' + run.drift.toExponential(2)
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(
+          { coefficients: run.coefficients, endpoint: run.samples.at(-1), routeGap: run.gap },
+          null,
+          2,
+        )
+        const button = document.createElement('button')
+        button.textContent = 'Open covariant Taylor laboratory'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('covariant-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
         return
       }
       if (isInspection(source.value)) {
@@ -375,6 +398,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isCovariantTaylor(source.value) ||
       isInspection(source.value) ||
       isLocal(source.value) ||
       isTopology(source.value) ||

@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Covariant Taylor laboratory · 0.89](https://nemonesciat.github.io/Tensor-Space/covariant-089.html#covariantTaylor) · Bring tensor values back to a common tangent space and compare two paths, Taylor orders and coordinate predictions. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Covariant-Taylor)
+
 [Local Geometry Inspector · 0.88](https://nemonesciat.github.io/Tensor-Space/inspector-088.html#inspector) · Compare up to four neighborhoods on the same scale. Choose a tensor component and coordinate plane, then compare Taylor approximations through degree six. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Inspector)
 
 [Intersections · 0.87](https://nemonesciat.github.io/Tensor-Space/intersections-087.html#intersections) · Pick a gold crossing, switch sheets and compare the local Jacobian with an actual fold. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Neighborhoods)

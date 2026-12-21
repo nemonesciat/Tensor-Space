@@ -247,4 +247,4 @@ Topology 0.86 follows the Bednorz sphere eversion and probes the induced metric.
 
 ## Local Geometry Inspector · 0.88
 
-Component comparisons, mixed Taylor terms and sampled errors are available on two-coordinate slices. Next steps include covariant comparisons after transport to a shared frame and interval bounds for the remainder.
+Component comparisons, mixed Taylor terms and sampled errors are available on two-coordinate slices. Version 0.89 adds pathwise covariant Taylor comparisons for surface metrics and parallel return in a shared frame. Future work includes multivariate geodesic neighborhoods and interval bounds for the remainder.
