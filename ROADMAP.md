@@ -238,3 +238,9 @@ The narrow format **atg.diagonal/1** is a test case for these principles. [diago
 ATG owns the questions, written arguments, chapter references, counterexamples and portable fixtures. Tensor Space owns the editor, rendering, import validation and generic rules. Neither project's normal build requires the other. Pin accepted fixtures to a revision when citing results. A change to a file format needs a migration sample and a negative test in both repositories.
 
 For the next contribution, build one branch that attempts to recover a bilinear form from its diagonal. Offer the swap of endpoints as a counterexample for arbitrary forms, polarization for symmetric forms, and the nonunit 2 as the obstruction over the residue ring. The reader should be able to return to the last valid line with one action.
+
+## Spacetime laboratory
+
+[Trace light in Schwarzschild geometry](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime). Compare flat space, capture and circular orbits, edit F(r), and switch between static and ingoing radial cones. TensorScript derives the mixed Einstein components exactly for this family. Numerical trajectories stop at the static cutoff.
+
+A natural topology experiment is a sphere eversion with a parameterized regular homotopy. Track self-intersections separately from loss of immersion. A sampled area check can warn of degeneracy, while certification needs bounds over the full parameter domain.

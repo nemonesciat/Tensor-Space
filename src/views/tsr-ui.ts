@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isSpacetime, spacetime } from '../tensorscript/fields/spacetime.ts'
 import { isMetricChart } from '../tensorscript/fields/metric-chart.ts'
 import { renderMetric } from './metric-trace.ts'
 import { renderAbstract } from './bianchi-ui.ts'
@@ -185,6 +186,24 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         score.textContent = 'Geometry opened in the Manifold laboratory.'
         return
       }
+      if (isSpacetime(source.value)) {
+        const result = spacetime(source.value)
+        score.textContent =
+          'div G = ' + result.symbolic.divergence + ' · ' + (result.orbit?.stop ?? 'Formal')
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(result.symbolic, null, 2)
+        const button = document.createElement('button')
+        button.textContent = 'Open spacetime laboratory'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('spacetime-workshop', { detail: text }))
+        q('.symbolReplay').append(pre, button)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       if (isMetricChart(source.value)) {
         renderMetric(q('.symbolReplay'), source.value, score)
         for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
@@ -297,7 +316,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
   q('.json').onclick = () => {
     const report =
       ir ??
-      (isAbstract(source.value) || isMetricChart(source.value)
+      (isAbstract(source.value) || isSpacetime(source.value) || isMetricChart(source.value)
         ? mathIR(source.value)
         : fieldReport(source.value))
     download('experiment.json', JSON.stringify(report, null, 2), 'application/json')

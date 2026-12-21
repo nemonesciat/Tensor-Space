@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'spacetime',
+  'Spacetime · Light cones and geodesics',
+  'Can light bend in vacuum?',
+  'Play Deflection, then choose Capture. Switch cone coordinates. Try the photon orbit and perturb its angle.',
+  'Schwarzschild has zero Einstein tensor and nonzero tidal curvature. The static chart ends at the horizon. Ingoing time keeps both null directions visible.',
+  { kind: 'spacetime' },
+)
+
+add(
+  'Workbench',
   'metricEinstein',
   'Metric geometry · Einstein divergence',
   'Why does the Einstein tensor have zero divergence?',

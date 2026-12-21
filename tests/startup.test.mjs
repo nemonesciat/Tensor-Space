@@ -516,6 +516,27 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(tsr.querySelector('.score').textContent, /div G = 0/)
     tsr.querySelector('.json').click()
     assert.equal(JSON.parse(await saved.text()).mode, 'metric')
+
+    el('bench').dispatchEvent(new w.Event('spacetime-workshop'))
+    const st = (k) => el('spacetimeLab').querySelector('[data-' + k + ']')
+    assert.match(st('curvature').textContent, /div G = 0/)
+    assert.equal(st('cones').querySelectorAll('polygon').length, 5)
+    st('chart').selectedIndex = 1
+    st('chart').dispatchEvent(new w.Event('change'))
+    assert.equal(st('cones').querySelectorAll('polygon').length, 3)
+    st('case').selectedIndex = 1
+    st('case').dispatchEvent(new w.Event('change'))
+    assert.match(st('info').textContent, /cutoff/)
+    st('mass').value = '0'
+    st('mass').dispatchEvent(new w.Event('input'))
+    assert.match(st('info').textContent, /Duration reached/)
+    st('time').value = '500'
+    st('time').dispatchEvent(new w.Event('input'))
+    assert.match(st('read').textContent, /λ 12.5/)
+    tsr.querySelector('textarea').value = st('code').value
+    tsr.querySelector('.prep').click()
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'spacetime')
     assert.deepEqual(errors, [])
   } finally {
     w.close()

@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Spacetime · 0.85](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime) · Trace Schwarzschild geodesics and compare radial cones. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Spacetime)
+
 [Metric geometry · 0.84](https://nemonesciat.github.io/Tensor-Space/metric-084.html#metricEinstein) · Derive curvature from polynomial metrics and check Einstein divergence on each regular chart. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Metric-Charts)
 
 [Covariant differentiation · 0.83](https://nemonesciat.github.io/Tensor-Space/connection-083.html#connection) · Inspect automatic curvature and derivative expansions, then export the conditional Lean cancellation. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Connections)
@@ -239,3 +241,7 @@ This is the 0.59 development build. With Node 24, run `npm ci` and `npm run veri
 ## License
 
 Original software is available under the [MIT License](LICENSE), copyright © 2026 nemonesciat. See [bundled dependency notices](THIRD-PARTY.md). ATG publications and third-party works retain their own terms.
+
+## Spacetime laboratory
+
+[Trace light in Schwarzschild geometry](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime). Compare flat space, capture and circular orbits, edit F(r), and switch between static and ingoing radial cones. TensorScript derives the mixed Einstein components exactly for this family. Numerical trajectories stop at the static cutoff.
