@@ -26,6 +26,8 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/metric-chart.ts',
+  'metric-examples.ts',
   'connection-examples.ts',
   'bianchi.ts',
   'algebra.ts',

@@ -1,5 +1,7 @@
 # Tensor Space development plan
 
+[Metric geometry · 0.84](https://nemonesciat.github.io/Tensor-Space/metric-084.html#metricEinstein) · Derive curvature from polynomial metrics and check Einstein divergence on each regular chart. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Metric-Charts)
+
 [Covariant differentiation · 0.83](https://nemonesciat.github.io/Tensor-Space/connection-083.html#connection) · Inspect automatic curvature and derivative expansions, then export the conditional Lean cancellation. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Connections)
 
 [Bianchi workshop · 0.82](https://nemonesciat.github.io/Tensor-Space/bianchi-082.html#bianchi) · Inspect dimension-independent reductions, drop a premise and trace the exact residual. [TensorScript rules](https://github.com/nemonesciat/TensorScript/wiki/Bianchi)

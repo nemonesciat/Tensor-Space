@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'metricEinstein',
+  'Metric geometry · Einstein divergence',
+  'Why does the Einstein tensor have zero divergence?',
+  'Select Γ, Riemann and G. Follow the three time terms, then compare with Ricci on the same metric.',
+  'The covariant divergence includes corrections on both slots. The trace term cancels half the scalar gradient wherever the metric is invertible.',
+  { kind: 'metricEinstein' },
+)
+
+add(
+  'Workbench',
   'connection',
   'Covariant differentiation · From connection to Bianchi',
   'How does a connection generate the cyclic cancellation?',

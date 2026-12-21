@@ -480,6 +480,42 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     tsr.querySelector('.prep').click()
     tsr.querySelector('.lean').click()
     assert.match(await saved.text(), /theorem tensorCancellation/)
+    el('bench').dispatchEvent(new w.Event('metric-einstein-workshop'))
+    const mf = (k) => el('einsteinStudio').querySelector('[data-' + k + ']')
+    assert.match(mf('status').textContent, /div G = 0/)
+    assert.match(mf('list').textContent, /6\/t\^3/)
+    assert.equal(mf('sheet').children.length, 16)
+    mf('chain').children[4].click()
+    assert.equal(mf('slice').options.length, 16)
+    assert.equal(mf('grid').children.length, 16)
+    const time = mf('probe').querySelector('input')
+    time.value = '0'
+    time.dispatchEvent(new w.Event('change'))
+    assert.match(mf('sample').textContent, /det g = 0/)
+    assert.ok(!mf('plot').querySelector('svg'))
+    time.value = '3'
+    time.dispatchEvent(new w.Event('change'))
+    mf('compare').click()
+    assert.match(mf('balance').textContent, /Sum = -6\/t\^3/)
+    assert.equal(mf('probe').querySelector('input').value, '3')
+    mf('compare').click()
+    assert.match(mf('balance').textContent, /Sum = 0/)
+    for (const i of [1, 2, 3]) {
+      mf('case').selectedIndex = i
+      mf('case').dispatchEvent(new w.Event('change'))
+      assert.match(mf('status').textContent, /div G = 0/)
+    }
+    mf('sheet').children[1].value = '1'
+    mf('sheet').children[1].dispatchEvent(new w.Event('input'))
+    assert.equal(mf('sheet').children[3].value, '1')
+    assert.equal(mf('trace').children.length, 0)
+    mf('run').click()
+    assert.match(mf('status').textContent, /div G = 0/)
+    tsr.querySelector('textarea').value = mf('code').value
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /div G = 0/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'metric')
     assert.deepEqual(errors, [])
   } finally {
     w.close()

@@ -9,6 +9,8 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isMetricChart } from '../tensorscript/fields/metric-chart.ts'
+import { renderMetric } from './metric-trace.ts'
 import { renderAbstract } from './bianchi-ui.ts'
 import { usesAlgebra } from '../tensorscript/algebra.ts'
 import { renderAlgebra } from './algebra-ui.ts'
@@ -183,6 +185,12 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         score.textContent = 'Geometry opened in the Manifold laboratory.'
         return
       }
+      if (isMetricChart(source.value)) {
+        renderMetric(q('.symbolReplay'), source.value, score)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       if (isAbstract(source.value)) {
         const closed = renderAbstract(q('.symbolReplay'), source.value, score)
         q('.lean').disabled = !closed
@@ -288,7 +296,10 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
   q('.save').onclick = () => download('experiment.tsr', source.value)
   q('.json').onclick = () => {
     const report =
-      ir ?? (isAbstract(source.value) ? mathIR(source.value) : fieldReport(source.value))
+      ir ??
+      (isAbstract(source.value) || isMetricChart(source.value)
+        ? mathIR(source.value)
+        : fieldReport(source.value))
     download('experiment.json', JSON.stringify(report, null, 2), 'application/json')
   }
   q('.lean').onclick = () => {
