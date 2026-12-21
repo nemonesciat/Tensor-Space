@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Search experiments](https://nemonesciat.github.io/Tensor-Space/explore/) · [Experiment catalogue for agents](https://nemonesciat.github.io/Tensor-Space/data/catalogue.json) · [TensorScript reference](https://nemonesciat.github.io/TensorScript/) · [Arithmetic Tensor Geometry questions](https://nemonesciat.github.io/Arithmetic-Tensor-Geometry/questions/)
+
 [Geometry workshop · 0.95](https://nemonesciat.github.io/Tensor-Space/workshop-095.html#geometryStudio) · Link Atlas and Gluing, drag a center and compare local and regional results alongside a curvature experiment. [Find your tools](docs/STUDIO.md) · [TensorScript mathematics](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)
 
 [Movable Studio · 0.94](https://nemonesciat.github.io/Tensor-Space/studio-094.html#studio) · Probe one map on a sphere, longitude chart and component grid. Drag tabs to regroup them or use **Arrange**. [Studio guide](docs/STUDIO.md) · [TensorScript view types](https://github.com/nemonesciat/TensorScript/wiki/Studio-Views)

@@ -1,3 +1,4 @@
+import { publish } from './tools/pages/experiments.mjs'
 import fs from 'node:fs'
 import { lessons } from './src/library/lessons.ts'
 
@@ -111,3 +112,5 @@ fs.copyFileSync(
 )
 
 fs.copyFileSync(new URL('./LICENSE', import.meta.url), new URL('LICENSE.txt', out))
+
+publish(lessons)
