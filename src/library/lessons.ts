@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'eversion',
+  'Topology · Sphere eversion',
+  'Can four sheets meet while each still has a tangent plane?',
+  'Play to halfway. Select each crossing probe. Compare the vectors and Gram determinants. Jump to the end to compare the normal and dyad.',
+  'Different material points may share a position. Their differentials remain distinct. The Gram test measures local area at the sample.',
+  { kind: 'eversion' },
+)
+
+add(
+  'Workbench',
   'spacetime',
   'Spacetime · Light cones and geodesics',
   'Can light bend in vacuum?',

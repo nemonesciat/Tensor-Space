@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Topology · 0.86](https://nemonesciat.github.io/Tensor-Space/topology-086.html#eversion) · Follow an immersed sphere through eversion and compare four preimages of one crossing. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Topology)
+
 [Spacetime · 0.85](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime) · Trace Schwarzschild geodesics and compare radial cones. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Spacetime)
 
 [Metric geometry · 0.84](https://nemonesciat.github.io/Tensor-Space/metric-084.html#metricEinstein) · Derive curvature from polynomial metrics and check Einstein divergence on each regular chart. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Metric-Charts)

@@ -26,6 +26,7 @@ const files = [
   'language/abstract.ts',
   'abstract-lean.ts',
   'language/connection.ts',
+  'fields/eversion.ts',
   'fields/spacetime.ts',
   'fields/radial.ts',
   'spacetime-examples.ts',

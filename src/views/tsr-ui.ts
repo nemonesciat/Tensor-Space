@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isTopology, topology } from '../tensorscript/fields/eversion.ts'
 import { isSpacetime, spacetime } from '../tensorscript/fields/spacetime.ts'
 import { isMetricChart } from '../tensorscript/fields/metric-chart.ts'
 import { renderMetric } from './metric-trace.ts'
@@ -186,6 +187,23 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         score.textContent = 'Geometry opened in the Manifold laboratory.'
         return
       }
+      if (isTopology(source.value)) {
+        const result = topology(source.value)
+        score.textContent = 'Gram determinant = ' + result.det.toPrecision(6)
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(result, null, 2)
+        const button = document.createElement('button')
+        button.textContent = 'Open Topology Laboratory'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('eversion-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       if (isSpacetime(source.value)) {
         const result = spacetime(source.value)
         score.textContent =
@@ -316,7 +334,10 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
   q('.json').onclick = () => {
     const report =
       ir ??
-      (isAbstract(source.value) || isSpacetime(source.value) || isMetricChart(source.value)
+      (isAbstract(source.value) ||
+      isTopology(source.value) ||
+      isSpacetime(source.value) ||
+      isMetricChart(source.value)
         ? mathIR(source.value)
         : fieldReport(source.value))
     download('experiment.json', JSON.stringify(report, null, 2), 'application/json')

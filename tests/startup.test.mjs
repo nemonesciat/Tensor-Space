@@ -537,6 +537,30 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     tsr.querySelector('.prep').click()
     tsr.querySelector('.json').click()
     assert.equal(JSON.parse(await saved.text()).mode, 'spacetime')
+
+    const menu = el('labMenu')
+    menu.value = 'eversionLab'
+    menu.dispatchEvent(new w.Event('change'))
+    const ev = (k) => el('eversionLab').querySelector('[data-' + k + ']')
+    assert.match(ev('area').textContent, /det g = 1 /)
+    assert.match(ev('position').textContent, /X · n = 1/)
+    const square = ev('dyad').textContent
+    ev('end').click()
+    assert.match(ev('position').textContent, /X · n = -1/)
+    assert.equal(ev('dyad').textContent, square)
+    ev('cross').click()
+    assert.match(ev('phase').textContent, /Four sheets/)
+    tsr.querySelector('textarea').value = ev('code').value
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /Gram determinant/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'topology')
+    ev('code').value = 'topology Bad'
+    ev('code').dispatchEvent(new w.Event('input'))
+    ev('run').click()
+    assert.match(ev('note').textContent, /Error/)
+    ev('reset').click()
+    assert.equal(ev('time').disabled, false)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

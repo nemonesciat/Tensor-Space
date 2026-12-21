@@ -243,4 +243,4 @@ For the next contribution, build one branch that attempts to recover a bilinear 
 
 [Trace light in Schwarzschild geometry](https://nemonesciat.github.io/Tensor-Space/spacetime-085.html#spacetime). Compare flat space, capture and circular orbits, edit F(r), and switch between static and ingoing radial cones. TensorScript derives the mixed Einstein components exactly for this family. Numerical trajectories stop at the static cutoff.
 
-A natural topology experiment is a sphere eversion with a parameterized regular homotopy. Track self-intersections separately from loss of immersion. A sampled area check can warn of degeneracy, while certification needs bounds over the full parameter domain.
+Topology 0.86 follows the Bednorz sphere eversion and probes the induced metric. Next, trace complete intersection curves. Track self-intersections separately from loss of immersion. A sampled area check can warn of degeneracy, while certification needs bounds over the full parameter domain.

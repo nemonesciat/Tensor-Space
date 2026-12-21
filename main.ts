@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'eversion') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('eversion-workshop'))
   } else if (l.kind === 'spacetime') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('spacetime-workshop'))
