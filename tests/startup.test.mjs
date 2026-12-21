@@ -654,6 +654,28 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     assert.match(ct('status').textContent, /last valid/)
     ct('revert').click()
     assert.match(ct('code').value, /covariantTaylor Wave/)
+    el('bench').dispatchEvent(new w.Event('neighborhood-workshop'))
+    const ng = (k) => el('neighborhoodLab').querySelector('[data-' + k + ']')
+    ng('focus').click()
+    assert.equal(ng('clock').value, '40')
+    ng('log').click()
+    assert.match(ng('inverse').textContent, /antipode/)
+    ng('example').selectedIndex = 3
+    ng('example').dispatchEvent(new w.Event('change'))
+    assert.match(ng('gap').textContent, /13.699/)
+    ng('order').value = '3'
+    ng('order').dispatchEvent(new w.Event('change'))
+    assert.match(ng('gap').textContent, /Center estimate +9.4248/)
+    tsr.querySelector('textarea').value = ng('code').value
+    tsr.querySelector('.prep').click()
+    assert.match(tsr.querySelector('.score').textContent, /geodesics/)
+    tsr.querySelector('.json').click()
+    assert.equal(JSON.parse(await saved.text()).mode, 'neighborhood')
+    ng('code').value = 'bad'
+    ng('run').click()
+    assert.match(ng('status').textContent, /last valid/)
+    ng('revert').click()
+    assert.match(ng('code').value, /Quartic/)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

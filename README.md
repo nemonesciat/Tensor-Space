@@ -1,5 +1,7 @@
 # Tensor Space
 
+[Geodesic neighborhoods · 0.90](https://nemonesciat.github.io/Tensor-Space/geodesic-090.html#neighborhood) · Trace rays from one point, probe the exponential map and compare wavefronts with predictions from derivatives at the center. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Geodesic-Neighborhoods)
+
 [Covariant Taylor laboratory · 0.89](https://nemonesciat.github.io/Tensor-Space/covariant-089.html#covariantTaylor) · Bring tensor values back to a common tangent space and compare two paths, Taylor orders and coordinate predictions. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Covariant-Taylor)
 
 [Local Geometry Inspector · 0.88](https://nemonesciat.github.io/Tensor-Space/inspector-088.html#inspector) · Compare up to four neighborhoods on the same scale. Choose a tensor component and coordinate plane, then compare Taylor approximations through degree six. [TensorScript guide](https://github.com/nemonesciat/TensorScript/wiki/Inspector)

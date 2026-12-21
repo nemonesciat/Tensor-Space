@@ -1131,6 +1131,9 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
+  } else if (l.kind === 'neighborhood') {
+    $('benchTab').click()
+    $('bench').dispatchEvent(new Event('neighborhood-workshop'))
   } else if (l.kind === 'covariantTaylor') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('covariant-workshop'))

@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'neighborhood',
+  'Geodesic Neighborhood Laboratory',
+  'How much geometry can one point predict?',
+  'Play to the antipode and check the logarithm. Compare the plane, quartic and hidden metrics. Click a direction in the tangent disk and raise the order.',
+  'Curvature predicts the cubic correction. Its derivatives reveal more, but even equal finite jets can hide different geometry farther out.',
+  { kind: 'neighborhood' },
+)
+
+add(
+  'Workbench',
   'covariantTaylor',
   'Covariant Taylor laboratory',
   'Does a vector with constant components stay parallel?',

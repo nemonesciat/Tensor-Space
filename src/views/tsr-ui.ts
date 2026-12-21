@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isNeighborhood, neighborhood } from '../tensorscript/fields/neighborhood.ts'
 import { isCovariantTaylor, covariantTaylor } from '../tensorscript/fields/covariant-taylor.ts'
 import { isInspection, inspectField } from '../tensorscript/fields/inspector.ts'
 import { isLocal, localStudy } from '../tensorscript/fields/local.ts'
@@ -188,6 +189,28 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
       if (/^\s*frame\s+/m.test(source.value)) {
         openGeometry(source.value)
         score.textContent = 'Geometry opened in the Manifold laboratory.'
+        return
+      }
+      if (isNeighborhood(source.value)) {
+        const run = neighborhood(source.value)
+        score.textContent =
+          run.plan.rays + ' geodesics · K = ' + run.fan[0].curvature[0].toPrecision(5)
+        const pre = document.createElement('pre')
+        pre.textContent = JSON.stringify(
+          { wavefront: run.circles.at(-1), firstRay: run.fan[0].coefficients },
+          null,
+          2,
+        )
+        const button = document.createElement('button')
+        button.textContent = 'Open geodesic neighborhood'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('neighborhood-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
         return
       }
       if (isCovariantTaylor(source.value)) {
@@ -398,6 +421,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isNeighborhood(source.value) ||
       isCovariantTaylor(source.value) ||
       isInspection(source.value) ||
       isLocal(source.value) ||
