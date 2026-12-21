@@ -2,7 +2,12 @@ import { cameraBasis, colors, rotate, type World } from '../project/world.ts'
 import { worldSample } from '../tensorscript/fields/world.ts'
 const { sin, cos, PI } = Math
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-export function worldRender(canvas: HTMLCanvasElement, w: World) {
+export function worldRender(
+  canvas: HTMLCanvasElement,
+  w: World,
+  links: ReturnType<typeof import('./world-links.ts').edges> = [],
+  pending = 0,
+) {
   const width = canvas.clientWidth || 800,
     height = canvas.clientHeight || 520
   const c = canvas.getContext('2d')!,
@@ -66,6 +71,33 @@ export function worldRender(canvas: HTMLCanvasElement, w: World) {
   const visible = w.items
     .filter((a) => !a.hidden)
     .sort((a, b) => project(a.position)[2] - project(b.position)[2])
+  for (const { from, to, port } of links) {
+    const a = project(from.position),
+      b = project(to.position)
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]),
+      bend = (port % 2 ? 1 : -1) * Math.min(38, Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.2)
+    const x = (a[0] + b[0]) / 2 - bend * sin(angle),
+      y = (a[1] + b[1]) / 2 + bend * cos(angle)
+    const color = colors[from.color],
+      lit = to.id === w.selected || from.id === w.selected
+    c.beginPath()
+    c.moveTo(a[0], a[1])
+    c.quadraticCurveTo(2 * x - (a[0] + b[0]) / 2, 2 * y - (a[1] + b[1]) / 2, b[0], b[1])
+    c.strokeStyle = lit ? color : color + '99'
+    c.lineWidth = lit ? 2.5 : 1.5
+    c.stroke()
+    const tip = [x + 17 * cos(angle), y + 17 * sin(angle)]
+    for (const sign of [-1, 1])
+      line(
+        tip,
+        [tip[0] - 9 * cos(angle + sign * 0.55), tip[1] - 9 * sin(angle + sign * 0.55)],
+        color,
+        2,
+      )
+    dotAt(x, y, 10, '#091522')
+    c.fillStyle = color
+    c.fillText(String(port), x - 4, y + 4)
+  }
   for (const obj of visible) {
     const active = w.selected === obj.id,
       color = colors[obj.color],
@@ -131,6 +163,7 @@ export function worldRender(canvas: HTMLCanvasElement, w: World) {
     }
     dotAt(x, y, 6, '#091a26')
     dotAt(x, y, 3.5, color)
+    if (obj.id === pending) dotAt(x, y, 14, '#ffbb5588')
     if (active) {
       c.beginPath()
       c.arc(x, y, 10, 0, 2 * PI)

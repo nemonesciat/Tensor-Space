@@ -63,6 +63,32 @@ export function spatialBoard(
   const wireFocus = controls.querySelectorAll('button')[2]
   wireFocus.title = 'Show wiring over translucent tensor boxes'
   tools.prepend(toggle, controls)
+  let flatZoom = 1
+  const resetZoom = button('100%', () => resize(1))
+  resetZoom.title = 'Reset schematic zoom'
+  const minus = button('−', () => resize((active ? zoom : flatZoom) / 1.2)),
+    plus = button('+', () => resize((active ? zoom : flatZoom) * 1.2))
+  minus.title = 'Zoom out of schematic'
+  plus.title = 'Zoom into schematic'
+  minus.style.marginLeft = 'auto'
+  tools.append(minus, resetZoom, plus)
+  function resize(value: number, x = graph.clientWidth / 2, y = graph.clientHeight / 2) {
+    const z = Math.max(active ? 0.08 : 0.15, Math.min(3, value))
+    resetZoom.textContent = Math.round(z * 100) + '%'
+    if (active) {
+      x -= graph.clientWidth / 2
+      y -= graph.clientHeight / 2
+      pan = [x + ((pan[0] - x) * z) / zoom, y + ((pan[1] - y) * z) / zoom]
+      zoom = z
+      draw()
+    } else {
+      const left = ((graph.scrollLeft + x) * z) / flatZoom - x,
+        top = ((graph.scrollTop + y) * z) / flatZoom - y
+      flatZoom = z
+      sheet.style.zoom = String(z)
+      graph.scrollTo(left, top)
+    }
+  }
   graph.before(help)
   controls.hidden = help.hidden = true
   let active = false,
@@ -95,11 +121,13 @@ export function spatialBoard(
   }
   function switchMode(on: boolean) {
     active = on
+    resetZoom.textContent = Math.round((on ? zoom : flatZoom) * 100) + '%'
     toggle.textContent = on ? '2D board' : '3D board'
     controls.hidden = help.hidden = !on
     graph.classList.toggle('spatial', on)
     if (on) {
       scroll = [graph.scrollLeft, graph.scrollTop]
+      sheet.style.zoom = '1'
       graph.scrollTo(0, 0)
       fit()
     } else {
@@ -116,6 +144,7 @@ export function spatialBoard(
           opacity: '',
         })
       }
+      sheet.style.zoom = String(flatZoom)
       graph.dispatchEvent(new Event('flat-wires'))
       graph.scrollTo(...scroll)
     }
@@ -159,6 +188,7 @@ export function spatialBoard(
     const q = rotation(yaw, pitch)
     const w = graph.clientWidth,
       h = graph.clientHeight
+    resetZoom.textContent = Math.round(zoom * 100) + '%'
     sheet.style.width = '100%'
     sheet.style.height = '100%'
     const xy = (v: V) =>
@@ -348,15 +378,14 @@ export function spatialBoard(
   graph.addEventListener(
     'wheel',
     (e) => {
-      if (!active) return
+      if (!active && !e.ctrlKey && !e.metaKey) return
       e.preventDefault()
-      const box = graph.getBoundingClientRect(),
-        x = e.clientX - box.left - graph.clientWidth / 2,
-        y = e.clientY - box.top - graph.clientHeight / 2
-      const z = Math.min(3, Math.max(0.08, zoom * Math.exp(-0.001 * e.deltaY)))
-      pan = [x + ((pan[0] - x) * z) / zoom, y + ((pan[1] - y) * z) / zoom]
-      zoom = z
-      draw()
+      const box = graph.getBoundingClientRect()
+      resize(
+        (active ? zoom : flatZoom) * Math.exp(-0.001 * e.deltaY),
+        e.clientX - box.left,
+        e.clientY - box.top,
+      )
     },
     { passive: false },
   )

@@ -27,6 +27,8 @@ import { seamsUI } from './seams-ui.ts'
 import { filmUI } from './film-ui.ts'
 import { stokesUI } from './stokes-ui.ts'
 import { edit, downstream, type Command } from '../schematic/edit.ts'
+import { wirePlan, wireValues } from '../tensorscript/fields/wires.ts'
+import { snapshot, type WorldCommand } from './world-links.ts'
 import { spatialBoard } from './spatial-board.ts'
 import { viewActions, type Action } from './view-actions.ts'
 import { indices } from '../project/components.ts'
@@ -101,6 +103,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     source = $('benchSource') as HTMLTextAreaElement,
     graph = $('benchGraph'),
     sheet = $('sheet')
+  const magnification = () => Number(sheet.style.zoom) || 1
   const dialog = $('benchAdd') as HTMLDialogElement
   for (const x of atlas)
     ($('benchExamples') as HTMLSelectElement).add(new Option(x.area + ' · ' + x.name, x.id))
@@ -143,7 +146,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (!change(parts.source)) return $('benchStatus').textContent!
       select(parts.visible)
       const pos = positions.get(parts.visible)!
-      graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+      graph.scrollTo(
+        Math.max(0, pos[0] * magnification() - graph.clientWidth / 2),
+        Math.max(0, pos[1] * magnification() - 70),
+      )
       status(
         'View axes frozen. Orbit to inspect Hidden, AlongU, AlongV and Rebuilt. Undo removes the split.',
       )
@@ -155,8 +161,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     nodes: NodeResult[] = [],
     selected = 'M',
     wire = ''
-  const past: Scene[] = [],
-    future: Scene[] = []
+  type Entry = { scene: Scene; selected: string }
+  const past: Entry[] = [],
+    future: Entry[] = []
   let path: string[] = []
   const motion = motionUI({
     clean,
@@ -187,7 +194,11 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     wire = ''
     render()
     const p = positions.get(selected)
-    if (p) graph.scrollTo(Math.max(0, p[0] - graph.clientWidth / 2), Math.max(0, p[1] - 60))
+    if (p)
+      graph.scrollTo(
+        Math.max(0, p[0] * magnification() - graph.clientWidth / 2),
+        Math.max(0, p[1] * magnification() - 60),
+      )
   }
   $('groupNodes').onclick = () => {
     if (!clean() || path.length) return
@@ -357,7 +368,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     return true
   }
   function remember() {
-    past.push(scene)
+    past.push({ scene, selected })
     if (past.length > 40) past.shift()
     future.length = 0
   }
@@ -456,7 +467,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     const name = nodes.at(-1)!.name
     select(name)
     const pos = positions.get(name)!
-    graph.scrollTo?.(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+    graph.scrollTo?.(
+      Math.max(0, pos[0] * magnification() - graph.clientWidth / 2),
+      Math.max(0, pos[1] * magnification() - 70),
+    )
     return 'Inserted ' + name + '. Edit in Source or Inspector. Undo removes this insertion.'
   }
   const openManifold = manifoldUI(insertExample)
@@ -561,7 +575,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (change(code)) {
         select(key)
         const pos = positions.get(key)!
-        graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+        graph.scrollTo(
+          Math.max(0, pos[0] * magnification() - graph.clientWidth / 2),
+          Math.max(0, pos[1] * magnification() - 70),
+        )
       }
     })
   }
@@ -574,7 +591,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       return
     }
     const p = positions.get(name)!
-    graph.scrollTo(Math.max(0, p[0] - graph.clientWidth / 2), Math.max(0, p[1] - 65))
+    graph.scrollTo(
+      Math.max(0, p[0] * magnification() - graph.clientWidth / 2),
+      Math.max(0, p[1] * magnification() - 65),
+    )
   }
   root.addEventListener('object-enter', () => {
     const n = nodes.find((n) => n.name === selected)
@@ -691,7 +711,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
           if (!change(code)) return $('benchStatus').textContent!
           select(key)
           const pos = positions.get(key)!
-          graph.scrollTo(Math.max(0, pos[0] - graph.clientWidth / 2), Math.max(0, pos[1] - 70))
+          graph.scrollTo(
+            Math.max(0, pos[0] * magnification() - graph.clientWidth / 2),
+            Math.max(0, pos[1] * magnification() - 70),
+          )
           status('Remainder selected. Inspect Line and Sum, split again or Undo.')
           return ''
         })
@@ -794,6 +817,34 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       if (clean()) send?.(n.value)
     }
   }
+  root.addEventListener('world-command', (e) => {
+    const cmd = (e as CustomEvent<WorldCommand>).detail
+    try {
+      if (path.length) throw Error('Return to the top level of the schematic to wire.')
+      if (!clean()) throw Error($('benchStatus').textContent!)
+      motion.stop()
+      let name = cmd.to,
+        text: string
+      if (cmd.port !== undefined)
+        text = reconnect(scene.source, scene.t, name, cmd.port, cmd.from, path)
+      else {
+        const pair = [cmd.from, cmd.to].map((k) => snapshot(nodes.find((n) => n.name === k)!))
+        const plan = wirePlan(pair[0], pair[1])
+        const [a, b] = plan.args.map((k) => pair.find((t) => t.name === k)!.values)
+        if (!wireValues(plan.op, a, b).every((v) => Math.abs(v) <= 1e6))
+          throw Error('Result exceeds the World display limit.')
+        let i = 1
+        while (scene.source.includes('Wire' + i)) i++
+        name = 'Wire' + i
+        text = scene.source.trimEnd() + '\n' + name + ' = ' + plan.expression
+      }
+      if (!change(text)) throw Error($('benchStatus').textContent!)
+      select(name)
+      cmd.result = name
+    } catch (err) {
+      cmd.error = (err as Error).message
+    }
+  })
   function connect(n: NodeResult, i: number, from: string) {
     if (!clean()) return
     try {
@@ -1083,8 +1134,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         head.setPointerCapture(e.pointerId)
         head.onpointermove = (m) => {
           positions.set(n.name, [
-            Math.min(16000, Math.max(10, start[0] + m.clientX - x)),
-            Math.min(16000, Math.max(10, start[1] + m.clientY - y)),
+            Math.min(16000, Math.max(10, start[0] + (m.clientX - x) / magnification())),
+            Math.min(16000, Math.max(10, start[1] + (m.clientY - y) / magnification())),
           ])
           place()
           lines()
@@ -1260,14 +1311,18 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   $('benchUndo').onclick = () => {
     if (clean() && past.length) {
-      future.push(scene)
-      commit(past.pop()!, false)
+      future.push({ scene, selected })
+      const previous = past.pop()!
+      selected = previous.selected
+      commit(previous.scene, false)
     }
   }
   $('benchRedo').onclick = () => {
     if (clean() && future.length) {
-      past.push(scene)
-      commit(future.pop()!, false)
+      past.push({ scene, selected })
+      const next = future.pop()!
+      selected = next.selected
+      commit(next.scene, false)
     }
   }
   $('arrangeNodes').onclick = () => {

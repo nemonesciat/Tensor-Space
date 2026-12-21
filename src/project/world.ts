@@ -14,6 +14,7 @@ export type Instance = {
   rotation: number[]
   scale: number
   color: number
+  live?: boolean
   hidden: boolean
 }
 export type Camera = { yaw: number; pitch: number; center: number[]; span: number }
@@ -69,6 +70,7 @@ export function validateWorld(w: World) {
         triple(a.rotation, 360) &&
         a.scale >= 0.05 &&
         scalar(a.scale, 20) &&
+        (a.live === undefined || typeof a.live === 'boolean') &&
         typeof a.hidden === 'boolean' &&
         Number.isInteger(a.color) &&
         colors[a.color],

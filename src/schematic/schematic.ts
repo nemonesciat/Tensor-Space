@@ -1,3 +1,4 @@
+import { wireValues } from '../tensorscript/fields/wires.ts'
 import { delayed, replay, type ReadDelay } from '../tensorscript/fields/delay.ts'
 import { labs } from '../tensorscript/fields/live.ts'
 import { reframe } from '../tensorscript/fields/charts.ts'
@@ -43,7 +44,7 @@ const sheetOps = [
 ]
 import { indexForm, indexSource, type IndexForm } from './indices.ts'
 import { expression } from '../algebra/model.ts'
-import { apply, product, determinant, transpose, inverse } from '../algebra/spaces.ts'
+import { apply, determinant, transpose, inverse } from '../algebra/spaces.ts'
 export type Kind = 'scalar' | 'vector' | 'covector' | 'map' | 'function' | 'bilinear' | 'tensor'
 type Op = { out: Kind; inputs: Kind[]; help: string; run: (...args: number[][]) => number[] }
 const matrix = (v: number[]) => [v.slice(0, 3), v.slice(3, 6), v.slice(6)]
@@ -54,7 +55,7 @@ const op = (out: Kind, inputs: Kind[], help: string, run: Op['run']): Op => ({
   run,
 })
 function bind(T: number[], x: number[]) {
-  return [0, 9, 18].flatMap((i) => apply(transpose(matrix(T.slice(i, i + 9))), x))
+  return wireValues('bind', T, x)
 }
 const numbers = (n: number): Kind[] => Array(n).fill('scalar')
 const literal = (...xs: number[][]) => xs.flat()
@@ -120,13 +121,13 @@ export const operations = new Map<string, Op>(
       0,
       1,
     ]),
-    plus: op('map', ['map', 'map'], 'Add linear maps.', (a, b) => a.map((x, i) => x + b[i])),
-    minus: op('map', ['map', 'map'], 'Subtract linear maps.', (a, b) => a.map((x, i) => x - b[i])),
+    plus: op('map', ['map', 'map'], 'Add linear maps.', (a, b) => wireValues('plus', a, b)),
+    minus: op('map', ['map', 'map'], 'Subtract linear maps.', (a, b) => wireValues('minus', a, b)),
     compose: op('map', ['map', 'map'], 'A after B. The second map acts first.', (a, b) =>
-      product(matrix(a), matrix(b)).flat(),
+      wireValues('compose', a, b),
     ),
     apply: op('vector', ['map', 'vector'], 'Contract the map with a vector.', (a, x) =>
-      apply(matrix(a), x),
+      wireValues('apply', a, x),
     ),
     outer: op('map', ['vector', 'covector'], 'Rank at most one. Sends v to x times α(v).', (x, a) =>
       x.flatMap((t) => a.map((u) => t * u)),
@@ -137,9 +138,7 @@ export const operations = new Map<string, Op>(
     pull: op('covector', ['map', 'covector'], 'Pull back a covector by a linear map.', (a, b) =>
       apply(transpose(matrix(a)), b),
     ),
-    add: op('vector', ['vector', 'vector'], 'Add two vectors.', (x, y) =>
-      x.map((a, i) => a + y[i]),
-    ),
+    add: op('vector', ['vector', 'vector'], 'Add two vectors.', (x, y) => wireValues('add', x, y)),
     scale: op('vector', ['scalar', 'vector'], 'Scale a vector.', ([s], x) => x.map((v) => s * v)),
     norm: op('scalar', ['vector'], 'Euclidean length.', (x) => [Math.hypot(...x)]),
     det: op('scalar', ['map'], 'Signed volume multiplier.', (a) => [determinant(matrix(a))]),

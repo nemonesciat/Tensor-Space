@@ -945,11 +945,20 @@ add(
 
 add(
   'Workbench',
+  'liveWorld',
+  'Live wires',
+  'How does a change propagate?',
+  'Choose Wire. Pick S then v. Change t, then open Schematic to follow the result.',
+  'Two maps compose in click order. A map acts on a vector. Two vectors add. Poses affect only the display.',
+  { kind: 'liveWorld' },
+)
+add(
+  'Workbench',
   'world',
   'Explorer World',
   'What changes when you move a tensor?',
   'Drag a copy from Workbench. Rotate it, then change the shared input. Compare the output lengths.',
-  'Each object keeps its own pose. The common probe evaluates the original numerical snapshots in their shared Euclidean frame.',
+  'Each object keeps its own pose. The common probe evaluates the current values in their shared Euclidean frame.',
   { kind: 'world' },
 )
 add(

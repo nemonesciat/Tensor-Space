@@ -60,3 +60,27 @@ test('orthographic drag inverts the camera, hidden objects cannot be picked', ()
     delete globalThis.window
   }
 })
+
+import { runProgram } from '../src/schematic/schematic.ts'
+import { snapshot, sync, edges, program } from '../src/views/world-links.ts'
+import { runWires } from '../src/tensorscript/fields/wires.ts'
+test('World follows the schematic, preserves frozen copies and replays a hidden input', () => {
+  const w = freshWorld()
+  const at = (t) => runProgram('S = shear(t)\nv = vector(0,1,0)\ny = apply(S,v)', t)
+  const nodes = at(0)
+  for (const n of nodes) addInstance(w, snapshot(n)).live = true
+  const frozen = addInstance(w, snapshot(nodes[2]))
+  const now = at(1.25),
+    live = sync(w, now)
+  assert.deepEqual(w.items[2].tensor.values, [1.25, 1, 0])
+  assert.deepEqual(frozen.tensor.values, [0, 1, 0])
+  assert.deepEqual(
+    edges(live).map((x) => x.port),
+    [1, 2],
+  )
+  w.items[0].hidden = true
+  assert.equal(edges(live).length, 1)
+  assert.deepEqual(runWires(program(live, now))[0].values, now[2].value)
+  assert.equal(sync(w, []).size, 0)
+  assert.deepEqual(w.items[2].tensor.values, [1.25, 1, 0])
+})

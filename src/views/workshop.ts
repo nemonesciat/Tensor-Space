@@ -133,7 +133,11 @@ export function workshop(place?: (v: number[]) => void) {
       button(name, () => switchTo(i), i ? 'Focus ' + name : 'Restore the working arrangement'),
     ),
   )
-  strip.append(modes, get('launchDesk'))
+  strip.append(
+    modes,
+    button('World', () => world.open()),
+    get('launchDesk'),
+  )
   const original = Array.from(top.children)
   const dockAll = group.lastElementChild!
   const make = (label: string, items: Element[]) => {

@@ -154,7 +154,59 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     worldInput('Probe Y').value = '2'
     worldInput('Probe Y').dispatchEvent(new w.Event('change'))
     assert.notDeepEqual(readout(), observed)
+    const beforeWires = el('benchSource').value
+    worldButton('Wire').click()
+    worldButton('S · 1').click()
+    worldButton('M · 2').click()
+    assert.ok(
+      el('benchSource').value.includes('Wire1 = compose(M, S)'),
+      world.querySelector('.ewNote').textContent,
+    )
+    const rewire = (name) => {
+      const s = world.querySelector('select[aria-label="Input 1"]')
+      s.value = name
+      s.dispatchEvent(new w.Event('change'))
+    }
+    const wiredSource = el('benchSource').value
+    worldButton('M · 2').click()
+    rewire('Wire1')
+    assert.equal(el('benchSource').value, wiredSource)
+    assert.ok(world.querySelector('.ewNote').textContent)
+    worldButton('Move').click()
+    world.querySelectorAll('.ewLayer button')[4].click()
+    const liveTime = worldInput('Workbench parameter t'),
+      beforeTime = readout()
+    liveTime.value = '1.25'
+    liveTime.dispatchEvent(new w.Event('input'))
+    liveTime.dispatchEvent(new w.Event('change'))
+    assert.notDeepEqual(readout(), beforeTime)
+    worldButton('Undo graph').click()
+    rewire('S')
+    assert.match(el('benchSource').value, /Wire1 = compose\(S,\s*S\)/)
+    worldButton('Undo graph').click()
+    worldButton('Undo graph').click()
+    assert.equal(el('benchSource').value, beforeWires)
+    worldButton('Remove').click()
+    worldButton('Move').click()
     worldButton('← Workbench').click()
+    const zoom = (title) =>
+      el('diagramWindow')
+        .querySelector('[title="' + title + '"]')
+        .click()
+    zoom('Zoom into schematic')
+    assert.equal(el('sheet').style.zoom, '1.2')
+    const handle = card('M').querySelector('.nodeHead')
+    const startX = parseFloat(card('M').style.left)
+    handle.setPointerCapture = () => {}
+    handle.onpointerdown({ button: 0, clientX: 0, clientY: 0 })
+    handle.onpointermove({ clientX: 60, clientY: 0 })
+    handle.onlostpointercapture()
+    assert.equal(parseFloat(card('M').style.left), startX + 50)
+    el('benchUndo').click()
+    assert.equal(parseFloat(card('M').style.left), startX)
+    zoom('Zoom out of schematic')
+    assert.equal(el('sheet').style.zoom, '1')
+    zoom('Reset schematic zoom')
     assert.equal(world.hidden, true)
     assert.equal(desk.hidden, false)
     el('quietTools').click()

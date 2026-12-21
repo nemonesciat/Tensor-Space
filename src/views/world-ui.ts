@@ -9,7 +9,7 @@ import {
   type World,
   type Instance,
 } from '../project/world.ts'
-import { worldSample, type WorldTensor } from '../tensorscript/fields/world.ts'
+import { worldSample } from '../tensorscript/fields/world.ts'
 import { worldRender } from './world-render.ts'
 import { button, tag, menu } from './studio-editors.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
@@ -18,21 +18,17 @@ const get = (id: string) => document.getElementById(id)!
 const fmt = (x: number) => String(+x.toPrecision(5))
 const clamp = (x: number, limit: number) => Math.max(-limit, Math.min(limit, x))
 const copy = (w: World): World => JSON.parse(JSON.stringify(w))
-export const worldEligible = (n: NodeResult) =>
-  !n.axes &&
-  ((n.kind === 'map' && n.value.length === 9) ||
-    (n.kind === 'vector' && n.value.length === 3) ||
-    (n.kind === 'bilinear' && n.value.length === 27))
-function snapshot(n: NodeResult): WorldTensor {
-  if (!worldEligible(n)) throw Error('Choose a Cartesian vector, map or bilinear tensor.')
-  return {
-    name: n.name,
-    frame: 'euclidean3',
-    kind: n.kind as WorldTensor['kind'],
-    values: [...n.value],
-    bindAxis: n.kind === 'bilinear' ? 1 : undefined,
-  }
-}
+import {
+  resolve,
+  sync,
+  edges,
+  program,
+  snapshot,
+  worldEligible,
+  type WorldCommand,
+} from './world-links.ts'
+import { isWireOp } from '../tensorscript/fields/wires.ts'
+export { worldEligible }
 export function explorerWorld() {
   const root = get('bench'),
     world = tag('div'),
@@ -60,6 +56,10 @@ export function explorerWorld() {
     sources: NodeResult[] = [],
     mode = 'Move',
     view: ReturnType<typeof worldRender> | undefined
+  let topLevel = true,
+    pending = 0,
+    choose: ((name: string) => void) | undefined
+  const linked = () => (topLevel ? sources : [])
   const past: World[] = [],
     future: World[] = []
   const selected = () => w.items.find((i) => i.id === w.selected)
@@ -67,7 +67,7 @@ export function explorerWorld() {
     fit(w, item, canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : 1)
   }
   function draw() {
-    if (w.open) view = worldRender(canvas, w)
+    if (w.open) view = worldRender(canvas, w, edges(sync(w, linked())), pending)
   }
   new ResizeObserver(draw).observe(canvas)
   function remember(before: World) {
@@ -98,6 +98,7 @@ export function explorerWorld() {
     }
   }
   function show(open: boolean) {
+    pending = 0
     w.open = open
     root.classList.toggle('worldActive', open)
     world.hidden = !open
@@ -116,7 +117,7 @@ export function explorerWorld() {
     })
   function add(n: NodeResult, pos?: number[]) {
     change(() => {
-      addInstance(w, snapshot(n), pos)
+      addInstance(w, snapshot(n), pos).live = topLevel
       if (!pos) frame()
     })
   }
@@ -124,12 +125,20 @@ export function explorerWorld() {
     get('benchTab').click()
     show(true)
     if (n) add(n)
+    else if (!demo && !w.items.length && topLevel) bring()
     else if (demo && !w.items.length) {
-      const examples = sources.filter((a) => ['S', 'M', 'out'].includes(a.name))
+      const examples = sources.filter((a) => ['S', 'R', 'M', 'v', 'out'].includes(a.name))
       const list = examples.length >= 2 ? examples : sources.slice(0, 3)
       if (list.length)
         change(() => {
-          for (const a of list) addInstance(w, snapshot(a))
+          const layout = [
+            [-3, 1.6, 0],
+            [-3, -1.6, 0],
+            [0, 1.6, 0],
+            [0, -1.6, 0],
+            [3, 0, 0],
+          ]
+          list.forEach((a, i) => (addInstance(w, snapshot(a), layout[i]).live = topLevel))
           frame()
         })
     }
@@ -162,12 +171,23 @@ export function explorerWorld() {
       pool.append(tag('p', '', 'Add a 3D vector, map or bilinear operation in Workbench.'))
   }
   root.addEventListener('object-change', (e) => {
-    sources = ((e as CustomEvent).detail.list as NodeResult[]).filter(worldEligible)
+    const detail = (e as CustomEvent).detail
+    sources = (detail.list as NodeResult[]).filter(worldEligible)
+    choose = detail.choose
+    topLevel = !detail.path.length
+    time.value = parameter.value
+    label.textContent = 't = ' + time.value
+    const live = sync(w, linked())
+    if (!w.open) {
+      const chosen = [...live.keys()].find((o) => o.tensor.name === detail.selected)
+      if (chosen) w.selected = chosen.id
+    }
     library()
+    if (w.open) refresh()
   })
   left.append(
     tag('h3', '', 'Workbench'),
-    tag('p', '', 'Drag into the scene or click to add a copy.'),
+    tag('p', '', 'Drag or click to place. Wire two live objects to create a result.'),
     pool,
     tag('h3', '', 'Scene'),
     layers,
@@ -175,25 +195,71 @@ export function explorerWorld() {
   const undo = button('Undo', () => restore(past, future)),
     redo = button('Redo', () => restore(future, past))
   const modes = tag('div', 'ewModes')
-  for (const label of ['Move', 'Rotate', 'Scale']) {
+  for (const label of ['Move', 'Rotate', 'Scale', 'Wire']) {
     const b = button(label, () => {
+      pending = 0
+      note.textContent = ''
       mode = label
       refresh()
     })
     modes.append(b)
   }
-  function download() {
+  function command(cmd: WorldCommand) {
+    root.dispatchEvent(new CustomEvent('world-command', { detail: cmd }))
+    if (!cmd.result) {
+      note.textContent = cmd.error || 'Connection failed'
+      return
+    }
+    note.textContent = ''
+    if (cmd.port === undefined) {
+      const n = sources.find((n) => n.name === cmd.result)
+      if (n) add(n)
+    }
+  }
+  function pick(id: number) {
+    w.selected = id
+    const o = selected()!
+    if (mode === 'Wire') {
+      const live = sync(w, linked()),
+        first = w.items.find((i) => i.id === pending)
+      if (!live.has(o)) {
+        note.textContent = 'Link this object first.'
+      } else if (!first || !live.has(first)) {
+        pending = id
+        note.textContent = ''
+      } else {
+        pending = 0
+        if (w.items.length >= 24)
+          note.textContent = 'Remove a placement to make room for the result.'
+        else command({ from: first.tensor.name, to: o.tensor.name })
+      }
+    }
+    refresh()
+  }
+  function download(wires = false) {
+    let data
+    try {
+      data = wires ? program(sync(w, linked()), linked()) : inputs(w)
+    } catch (err) {
+      note.textContent = (err as Error).message
+      return
+    }
     const a = tag('a')
-    a.download = 'world.json'
+    a.download = wires ? 'wires.json' : 'world.json'
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(inputs(w), null, 2)], { type: 'application/json' }),
+      new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
     )
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
   tools.append(
     button('← Workbench', () => get('benchTab').click()),
-    tag('strong', '', 'World'),
+    button('Schematic', () => {
+      const o = selected()
+      get('benchTab').click()
+      root.querySelector<HTMLButtonElement>('.wsModes button:nth-child(2)')!.click()
+      if (o && sync(w, linked()).has(o)) choose?.(o.tensor.name)
+    }),
     modes,
     button(
       'Arrange',
@@ -226,8 +292,47 @@ export function explorerWorld() {
     tag('span', 'grow'),
     undo,
     redo,
-    button('Export inputs', download),
+    button('Export inputs', () => download()),
   )
+  const time = tag('input'),
+    parameter = get('benchT') as HTMLInputElement,
+    label = tag('output'),
+    bar = tag('div', 'ewLive')
+  time.type = 'range'
+  time.min = parameter.min
+  time.max = parameter.max
+  time.step = parameter.step
+  time.setAttribute('aria-label', 'Workbench parameter t')
+  time.oninput = () => {
+    parameter.value = time.value
+    parameter.dispatchEvent(new Event('input'))
+    time.value = parameter.value
+    note.textContent = get('benchStatus').classList.contains('problem')
+      ? get('benchStatus').textContent
+      : ''
+  }
+  time.onchange = () => parameter.dispatchEvent(new Event('change'))
+  undo.setAttribute('aria-label', 'Undo scene edit')
+  redo.setAttribute('aria-label', 'Redo scene edit')
+  function bring() {
+    change(() => {
+      for (const n of linked()) {
+        if (w.items.length === 24) break
+        if (!w.items.some((o) => o.live && resolve(o, sources) === n))
+          addInstance(w, snapshot(n)).live = true
+      }
+      frame()
+    })
+  }
+  bar.append(
+    button('Bring schematic', bring),
+    button('Undo graph', () => get('benchUndo').click()),
+    button('Redo graph', () => get('benchRedo').click()),
+    label,
+    time,
+    button('Export wires', () => download(true)),
+  )
+  tools.append(bar)
   function numberRow(label: string, xs: number[], apply: (x: number[]) => void, step: number) {
     const row = tag('div', 'ewNumbers')
     xs.forEach((value, i) => {
@@ -257,6 +362,35 @@ export function explorerWorld() {
         tag('h3', '', 'Selection  /  ' + o.id),
         tag('strong', '', t.name + '  ·  ' + t.kind),
       )
+      const n = resolve(o, linked())
+      const state = tag(
+        'p',
+        '',
+        o.live
+          ? n
+            ? 'Live · ' + n.op + '(' + n.args.join(', ') + ')'
+            : 'Link unavailable · showing last values'
+          : 'Frozen copy',
+      )
+      const link = button(o.live ? 'Freeze' : 'Link', () =>
+        change(() => {
+          o.live = !o.live
+          pending = 0
+        }),
+      )
+      link.disabled = !n && !o.live
+      right.append(state, link)
+      if (o.live && n && isWireOp(n.op)) {
+        n.args.forEach((key, port) => {
+          const names = sources
+            .filter((a) => a.kind === n.inputs[port] && a !== n)
+            .map((a) => a.name)
+          right.append(
+            tag('small', '', 'Input ' + (port + 1)),
+            menu('Input ' + (port + 1), names, key, (from) => command({ from, to: n.name, port })),
+          )
+        })
+      }
       const palette = tag('div', 'ewPalette')
       colors.forEach((color, i) => {
         const b = button('', () => change(() => (o.color = i)), 'Color ' + (i + 1))
@@ -316,7 +450,11 @@ export function explorerWorld() {
         matrix.append(cell)
       }
       right.append(
-        tag('h3', '', t.kind === 'bilinear' ? 'T(e' + t.bindAxis + ', ·)' : 'Snapshot'),
+        tag(
+          'h3',
+          '',
+          t.kind === 'bilinear' ? 'T(e' + t.bindAxis + ', ·)' : o.live ? 'Components' : 'Snapshot',
+        ),
         matrix,
       )
     }
@@ -345,6 +483,8 @@ export function explorerWorld() {
     )
   }
   function refresh() {
+    sync(w, linked())
+    if (!w.items.some((a) => a.id === pending && !a.hidden && a.live)) pending = 0
     undo.disabled = !past.length
     redo.disabled = !future.length
     for (const b of modes.children) b.classList.toggle('on', b.textContent === mode)
@@ -352,8 +492,7 @@ export function explorerWorld() {
     for (const o of w.items) {
       const row = tag('div', 'ewLayer'),
         b = button(o.tensor.name + ' · ' + o.id, () => {
-          w.selected = o.id
-          refresh()
+          pick(o.id)
         })
       b.classList.toggle('on', w.selected === o.id)
       b.style.borderLeft = '3px solid ' + colors[o.color]
@@ -367,6 +506,10 @@ export function explorerWorld() {
       ? mode +
         ' · drag a tensor or its label   /   drag background to orbit   /   Shift to pan   /   wheel to zoom'
       : 'Drag a tensor here to begin'
+    if (mode === 'Wire')
+      status.textContent = pending
+        ? 'From ' + selected()?.tensor.name + ' · pick a second object to create the result'
+        : 'Pick two live objects · maps act in click order · vectors add'
     inspect()
     draw()
   }
@@ -399,6 +542,10 @@ export function explorerWorld() {
     if (!view || e.isPrimary === false || e.button !== 0) return
     const [x, y] = point(e),
       id = e.shiftKey ? undefined : view.hit(x, y)
+    if (id && mode === 'Wire') {
+      pick(id)
+      return
+    }
     const before = copy(w),
       original = before.items.find((a) => a.id === id)
     if (id) {

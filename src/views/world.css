@@ -257,3 +257,26 @@ body.schematic:has(.worldActive) #tabs #explorerMenu.on {
 #explorerWorld .ewLayer button:last-child {
   flex-shrink: 0;
 }
+
+.ewLive {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  padding-top: 6px;
+  border-top: 1px solid #253a51;
+}
+.ewLive output {
+  min-width: 82px;
+  color: #79efda;
+  text-align: right;
+  font: 13px monospace;
+}
+.ewLive input {
+  flex: 1;
+  max-width: 350px;
+}
+.ewRight select {
+  width: 100%;
+}
