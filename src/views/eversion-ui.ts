@@ -1,3 +1,5 @@
+import { localUI, localInset } from './local-ui.ts'
+import type { Crossing } from '../tensorscript/fields/intersections.ts'
 import { lab } from './lab-kit.ts'
 import { eversionPlot } from './eversion-plot.ts'
 import { topologyPlan, eversionStage, eversionProbe } from '../tensorscript/fields/eversion.ts'
@@ -8,21 +10,21 @@ const fmt = (x: number) => (Math.abs(x) < 1e-9 ? '0' : String(+x.toPrecision(5))
 export function eversionUI() {
   const { q, open, stop, play } = lab(
     'eversionLab',
-    'Topology · Sphere eversion',
+    'Topology · Eversion and intersections',
     `
  <div class="controls"><button data-play class="prep">▶ Play</button><button data-start>Sphere</button><button data-mid>Halfway</button><button data-end>Inside out</button><select data-speed aria-label="Playback duration"><option value="20">20 s</option><option value="60">60 s</option><option value="10">10 s</option></select><strong data-phase></strong></div>
  <input style="width:100%;margin:14px 0" data-time type="range" aria-label="Eversion time" min="0" max="1" step=".001">
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:20px">
- <section style="min-width:0"><div class="controls"><button data-fit>Reset view</button><label><input type="checkbox" data-grid checked>Grid</label><label><input type="checkbox" data-bands>Cutaway</label><label><input type="checkbox" data-fixed>Fixed scale</label></div>
+ <section style="min-width:0"><div class="controls"><button data-fit>Reset view</button><label><input data-curves type="checkbox" checked>Crossings</label><label><input type="checkbox" data-grid checked>Grid</label><label><input type="checkbox" data-bands>Cutaway</label><label><input type="checkbox" data-fixed>Fixed scale</label></div>
  <canvas data-globe aria-label="Immersed sphere with material vector and normal" style="width:100%;height:auto;aspect-ratio:4/3;touch-action:none;background:radial-gradient(ellipse,#19324a,#060d18);cursor:grab;border-radius:12px"></canvas>
  <div class="controls"><span style="color:#4ce4d9">● Original outside</span><span style="color:#fa927a">● Inside</span><span style="color:#ffdc70">↗ Normal</span><span style="color:#cfa7ff">↗ Vector</span></div>
  <small>Drag to orbit · wheel to zoom · click a sheet to track it. Unit directions and the probe stay visible through folds.</small>
- <p><strong>Four preimages · one crossing</strong></p>
+ <div class="controls"><button data-switch disabled>Switch sheet</button><span data-gap></span></div><small>Gold curves show intersections through all layers. Click one to pause and inspect a sheet. Playback follows that material point.</small><p><strong>Four preimages · one crossing</strong></p>
  <div class="controls"><button data-cross>1 · 90°</button><button data-cross>2 · −90°</button><button data-cross>3 · 0°</button><button data-cross>4 · 180°</button></div>
  <p>Each button jumps to the same position at halfway. Compare the tangent vectors and normals. Cutaway hides latitude strips for inspection.</p>
  </section>
  <section style="min-width:0">
- <strong>01　Material point · degrees</strong>
+ <div data-inset>${localInset}</div><strong>01　Material point · degrees</strong>
  <div data-params></div>
  <pre data-position style="white-space:pre-wrap"></pre>
  <strong>02　Induced metric · Gram matrix</strong>
@@ -46,6 +48,25 @@ export function eversionUI() {
     plot: ReturnType<typeof eversionPlot> | undefined,
     running = false,
     draft = false
+  let pair: Crossing | undefined,
+    second = false
+  function selectSheet() {
+    if (!pair || draft) return
+    pause()
+    Object.assign(model, second ? pair.second : pair.first)
+    refresh(true)
+  }
+  q('[data-switch]').onclick = () => {
+    second = !second
+    selectSheet()
+  }
+  const local = localUI(q<HTMLElement>('[data-inset]'), (t, lon, lat) => {
+    if (draft) throw Error('Run or restore the topology draft first.')
+    pause()
+    Object.assign(model, { time: t, lon, lat })
+    pair = undefined
+    refresh()
+  })
   const adjust: (() => void)[] = []
   function pause() {
     stop()
@@ -104,12 +125,21 @@ export function eversionUI() {
   const metric = matrix('metric', 2),
     dyad = matrix('dyad', 3)
   const row = (xs: number[]) => '(' + xs.map(fmt).join(', ') + ')'
-  function refresh() {
+  function refresh(follow = false) {
     plot ??= eversionPlot(canvas)
     const { lon, lat, a, b } = model,
       stage = eversionStage(model.time),
       p = eversionProbe(stage, lon, lat, a, b)
-    plot.draw({ ...p, stage })
+    plot.draw({ ...p, stage }, input('curves').checked)
+    local(model.time, lon, lat, follow)
+    if (pair) {
+      const current = second ? pair.second : pair.first
+      if (current.lon !== lon || current.lat !== lat) pair = undefined
+    }
+    q('[data-switch]').disabled = !pair || draft
+    q('[data-gap]').textContent = pair
+      ? 'Sheet ' + (second ? 'B' : 'A') + ' · gap ' + pair.gap.toExponential(2)
+      : ''
     time.value = String(model.time)
     time.disabled = draft
     adjust.forEach((f) => f())
@@ -139,8 +169,9 @@ export function eversionUI() {
   function jump(t: number) {
     if (draft) return
     pause()
+    pair = undefined
     model.time = t
-    refresh()
+    refresh(true)
   }
   time.oninput = () => jump(+time.value)
   q('[data-start]').onclick = () => jump(0)
@@ -166,6 +197,7 @@ export function eversionUI() {
     }
     if (model.time >= 1) model.time = 0
     let t = model.time
+    pair = undefined
     running = true
     button.textContent = 'Pause'
     play((dt) => {
@@ -183,6 +215,7 @@ export function eversionUI() {
     pause()
     try {
       model = topologyPlan(text)
+      pair = undefined
       draft = false
       note.textContent = ''
       refresh()
@@ -209,7 +242,7 @@ export function eversionUI() {
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
-  for (const key of ['fixed', 'bands', 'grid'])
+  for (const key of ['fixed', 'bands', 'grid', 'curves'])
     input(key).onchange = () => {
       if (plot) {
         plot.view.fit = !input('fixed').checked
@@ -241,10 +274,17 @@ export function eversionUI() {
   }
   canvas.onpointerup = (e) => {
     if (drag && !draft && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4) {
+      pair = plot?.crossing(e)
+      second = false
+      if (pair) {
+        selectSheet()
+        drag = undefined
+        return
+      }
       const p = plot?.hit(e)
       if (p) {
         Object.assign(model, p)
-        refresh()
+        refresh(true)
       }
     }
     drag = undefined
@@ -256,6 +296,15 @@ export function eversionUI() {
       refresh()
     }
   }
+  document.getElementById('bench')!.addEventListener('intersection-workshop', () => {
+    open()
+    if (!draft) {
+      input('curves').checked = true
+      model.lon = 90
+      model.lat = 24.469800520702194
+      jump(0.5)
+    }
+  })
   document.getElementById('bench')!.addEventListener('eversion-workshop', (e) => {
     open()
     if (e instanceof CustomEvent && typeof e.detail === 'string') run(e.detail)

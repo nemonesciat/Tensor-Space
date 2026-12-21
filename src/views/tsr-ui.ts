@@ -9,6 +9,7 @@ import { renderFields } from './tsr-fields.ts'
 import { isAbstract } from '../tensorscript/language/abstract.ts'
 import { mathIR, readIR } from '../tensorscript/ir.ts'
 import { abstractLean } from '../tensorscript/abstract-lean.ts'
+import { isLocal, localStudy } from '../tensorscript/fields/local.ts'
 import { isTopology, topology } from '../tensorscript/fields/eversion.ts'
 import { isSpacetime, spacetime } from '../tensorscript/fields/spacetime.ts'
 import { isMetricChart } from '../tensorscript/fields/metric-chart.ts'
@@ -187,6 +188,25 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
         score.textContent = 'Geometry opened in the Manifold laboratory.'
         return
       }
+      if (isLocal(source.value)) {
+        const result = localStudy(source.value)
+        score.textContent =
+          'Jacobian rank ' + result.patch.rank + ' · ' + result.arcs.length + ' sampled arcs'
+        const pre = document.createElement('pre')
+        const { grid, ...summary } = result.patch
+        pre.textContent = JSON.stringify(summary, null, 2)
+        const button = document.createElement('button')
+        button.textContent = 'Inspect neighborhood'
+        const text = source.value
+        button.onclick = () =>
+          document
+            .getElementById('bench')!
+            .dispatchEvent(new CustomEvent('local-workshop', { detail: text }))
+        q('.symbolReplay').append(button, pre)
+        for (const key of ['.numericSteps', '.traceValue', '.send']) q(key).hidden = true
+        q('.json').disabled = false
+        return
+      }
       if (isTopology(source.value)) {
         const result = topology(source.value)
         score.textContent = 'Gram determinant = ' + result.det.toPrecision(6)
@@ -335,6 +355,7 @@ export function tsrUI(insert: Insert, openGeometry: (raw: string) => void) {
     const report =
       ir ??
       (isAbstract(source.value) ||
+      isLocal(source.value) ||
       isTopology(source.value) ||
       isSpacetime(source.value) ||
       isMetricChart(source.value)

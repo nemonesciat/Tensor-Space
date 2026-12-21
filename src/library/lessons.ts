@@ -935,6 +935,16 @@ add(
 
 add(
   'Workbench',
+  'intersections',
+  'Intersection and singularity laboratory',
+  'Do crossing sheets imply a singular Jacobian?',
+  'Click a gold curve, switch sheets and shrink the local radius. Compare the fold at the origin.',
+  'Distinct inputs can map to the same point with rank two on each sheet. The fold loses a derivative direction at y = 0.',
+  { kind: 'intersections' },
+)
+
+add(
+  'Workbench',
   'eversion',
   'Topology · Sphere eversion',
   'Can four sheets meet while each still has a tangent plane?',

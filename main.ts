@@ -1131,9 +1131,11 @@ library((l) => {
     $('benchTab').click()
     loadBench('contraction')
     if (!$('benchGraph').classList.contains('spatial')) $('spatialToggle').click()
-  } else if (l.kind === 'eversion') {
+  } else if (l.kind === 'eversion' || l.kind === 'intersections') {
     $('benchTab').click()
-    $('bench').dispatchEvent(new Event('eversion-workshop'))
+    $('bench').dispatchEvent(
+      new Event(l.kind === 'intersections' ? 'intersection-workshop' : 'eversion-workshop'),
+    )
   } else if (l.kind === 'spacetime') {
     $('benchTab').click()
     $('bench').dispatchEvent(new Event('spacetime-workshop'))

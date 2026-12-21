@@ -1,5 +1,6 @@
 import { eversionPoint, type Point, type topology } from '../tensorscript/fields/eversion.ts'
 
+import { intersections, type Crossing } from '../tensorscript/fields/intersections.ts'
 const W = 800,
   H = 600,
   N = 128,
@@ -17,7 +18,10 @@ export function eversionPlot(canvas: HTMLCanvasElement) {
     depth = new Float32Array(W * H),
     pick = new Float32Array(W * H)
   const view = { yaw: -0.6, pitch: 0.34, zoom: 1, grid: true, bands: false, fit: true }
-  function draw(sample: Sample) {
+  let arcs: Crossing[][] = [],
+    last = -1,
+    targets: { x: number; y: number; z: number; pair: Crossing }[] = []
+  function draw(sample: Sample, curves = true) {
     const ca = Math.cos(view.yaw),
       sa = Math.sin(view.yaw),
       cb = Math.cos(view.pitch),
@@ -109,7 +113,37 @@ export function eversionPlot(canvas: HTMLCanvasElement) {
         triangle(vertices[k], vertices[k + 1], vertices[k + N + 1])
         triangle(vertices[k + N + 1], vertices[k + 1], vertices[k + N + 2])
       }
+
     ctx.putImageData(image, 0, 0)
+    targets = []
+    if (curves) {
+      if (last !== sample.stage.time) {
+        last = sample.stage.time
+        arcs = intersections(last, 384)
+      }
+      ctx.save()
+      ctx.beginPath()
+      for (const arc of arcs) {
+        let prev: number[] | undefined
+        for (const pair of arc) {
+          const p = project(rotate(pair.point)),
+            [x, y, z] = p
+          if (prev && Math.hypot(x - prev[0], y - prev[1]) < 60 * view.zoom) ctx.lineTo(x, y)
+          else ctx.moveTo(x, y)
+          if (Math.abs(pair.first.lat) <= 89.9 && Math.abs(pair.second.lat) <= 89.9)
+            targets.push({ x, y, z, pair })
+          prev = p
+        }
+      }
+      ctx.strokeStyle = '#2c1b09'
+      ctx.lineWidth = 6
+      ctx.stroke()
+      ctx.strokeStyle = '#ffd166'
+      ctx.lineWidth = 3
+      ctx.stroke()
+      ctx.restore()
+    }
+
     const [x, y] = project(rotate(sample.point))
     function arrow(vector: Point, color: string) {
       const [dx, dy] = rotate(vector),
@@ -156,5 +190,22 @@ export function eversionPlot(canvas: HTMLCanvasElement) {
       lat: clamp((Math.floor(pick[k] / 256) / 100 / M) * 180 - 90, -89.9, 89.9),
     }
   }
-  return { draw, hit, view }
+  function crossing(e: PointerEvent) {
+    const box = canvas.getBoundingClientRect(),
+      x = ((e.clientX - box.left) * W) / box.width,
+      y = ((e.clientY - box.top) * H) / box.height
+    let best = 13,
+      z = -Infinity,
+      found: Crossing | undefined
+    for (const t of targets) {
+      const d = Math.hypot(t.x - x, t.y - y)
+      if (d < best - 0.2 || (d < best && t.z > z)) {
+        best = d
+        found = t.pair
+        z = t.z
+      }
+    }
+    return found
+  }
+  return { draw, hit, view, crossing }
 }
