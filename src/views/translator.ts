@@ -23,7 +23,7 @@ const initial = (i: number) => ({ x: 120 + 200 * (i % 4), y: 146 + 226 * Math.fl
 const demo = 'space V = 3\nsymbol A,B : [V V*]\nR = A[^i,_j] B[^j,_k] -> ^i,_k'
 const html =
   '<div class="kit experiment" style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere">' +
-  '<div class="controls"><button data-load>Load selection</button><button data-compare>Compare selection</button><button data-demo>AB vs BA</button><button data-trace>tr(AB) vs tr(BA)</button><select aria-label="Workbench tensor"></select><button data-add>+ Factor</button><button data-remove>Remove selected</button><button data-arrange>Arrange</button></div>' +
+  '<div class="controls"><button data-lab>Proof lab</button><button data-load>Load selection</button><button data-compare>Compare selection</button><button data-demo>AB vs BA</button><button data-trace>tr(AB) vs tr(BA)</button><select aria-label="Workbench tensor"></select><button data-add>+ Factor</button><button data-remove>Remove selected</button><button data-arrange>Arrange</button></div>' +
   '<small>Drag a box to move it. Click a connected dot to cut. Click two free dots to join dual slots. Numbers mark the output order.</small>' +
   '<div data-board style="overflow:auto;max-height:45vh;border:1px solid #31516a;border-radius:9px;background:#091522;touch-action:none"></div>' +
   '<div data-math style="overflow:auto;padding:6px"></div>' +
@@ -274,6 +274,7 @@ export function diagramEditor(
   function click(key: string, fn: () => void, allow = false) {
     q(key).onclick = () => guard(fn, allow)
   }
+  q('lab').onclick = () => document.getElementById('openDiagramProof')!.click()
   click('load', load)
   click('compare', () => {
     const c = current()

@@ -103,6 +103,12 @@ Each cell reports the largest signed margin 2r − distance over chart pairs wit
 
 **Keep preview** stores the source, cell and displayed evidence in the project. Replay under **Research notebook → Gluing experiments**. **Apply geometry** requires the current source to match the preview. It updates linked Atlas disks in the same undo step. Pinned geometry and unapplied drafts retain their existing protections. **Scan current disks** starts over from changed geometry. Projects hold up to 64 Discovery checkpoints and 32 Gluing previews.
 
+## Diagrammatic proof laboratory
+
+Open Build → Diagrammatic proof laboratory, or use Proof lab in the diagram translator. Choose a Bianchi identity. Drag one signed occurrence onto its partner or select them in succession. Hint highlights a valid pair. Step performs one cancellation. Rewind before making an alternate move. Save moves before changing identity or starting over.
+
+With commuting directions disabled, finish the available pairs in Second Bianchi. Read the six remaining mixed terms, export the defect, then turn commutation back on. The .thm proof checks the expansions and cancellation equations. First Bianchi exports a .tsr goal. The .json trace and generated Lean preserve the chosen order. Run Lean separately to check the exported theorem. [Assumptions and replay](https://github.com/nemonesciat/TensorScript/wiki/Diagram-Proof).
+
 ## Diagram translator
 
 Select a map, vector, covector, trace or pairing at Project level. Choose **Translate** above the schematic or **Build → Diagram translator**. The editor expands compose, apply, outer, pull, pair and trace into ordered ports. Everything else with a supported output stays a named input. The initial selection becomes the reference. Select another object in the same project and press **Compare selection** to keep the reference.

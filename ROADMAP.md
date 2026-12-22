@@ -8,6 +8,8 @@
 
 The [translator](docs/STUDIO.md#diagram-translator) now connects schematic contractions, editable typed diagrams, Einstein notation and TensorScript. Ordered port matches have replayable witnesses. Equal diagrams export polynomial claims for a separate Lean check. SVG and JSON retain editable data. LaTeX, TikZ and print serve publication.
 
+Version 0.103 introduces two guided Bianchi derivations. It replays ordered cancellations, tracks the exact hypothesis and exports the mixed derivative defect when commutation is absent. The next step is to extend these moves to user-selected diagrams.
+
 Next, extend the proof vocabulary to signed symmetries and sums, then support higher-rank Workbench sheets and stable IDs across projects. Preserve rewrite steps before normalization. For photo import, keep the original image, propose uncertain ports and crossings and require review before treating a drawing as an expression. Current transcription is manual.
 
 ### Next integration checkpoints

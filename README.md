@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Diagrammatic proof laboratory · 0.103](https://nemonesciat.github.io/Tensor-Space/proof-103.html) · Pair signed terms in both Bianchi identities. Drop commutation to expose the defect, then export the checked steps to TensorScript and Lean. [Guide](https://github.com/nemonesciat/TensorScript/wiki/Diagram-Proof)
+
 [Diagram translator · 0.102](https://nemonesciat.github.io/Tensor-Space/translator-102.html) · Select a map in Workbench and choose Translate. Compare AB with BA, then compare their traces. [Guide](docs/STUDIO.md#diagram-translator)
 
 [Two-parameter discovery · 0.101](https://nemonesciat.github.io/Tensor-Space/phase-101.html#phaseDiscovery) · Follow a rank drop through a phase diagram, branch from a sample and replay the experiment. [Discovery and overlap guide](docs/STUDIO.md#shared-experiments)

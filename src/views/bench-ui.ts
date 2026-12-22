@@ -1,3 +1,4 @@
+import { proofDiagram } from './diagram-proof.ts'
 import { diagramEditor } from './translator.ts'
 import { contextTools, checkedOperation } from './context-tools.ts'
 import { labTarget } from './lab-target.ts'
@@ -506,6 +507,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   notebookUI()
   algebraUI()
   bianchiUI()
+  const openProof = proofDiagram()
+  $('openDiagramProof').onclick = openProof
+  if (location.pathname.endsWith('/proof-103.html') && !location.hash) queueMicrotask(openProof)
   einsteinUI()
   spacetimeUI()
   eversionUI()

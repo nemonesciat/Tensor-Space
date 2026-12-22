@@ -179,3 +179,10 @@ console.log('TensorScript pin ' + pin.commit)
 const diagram = JSON.parse(readFileSync(target + 'diagram-pin.json', 'utf8'))
 if (digest(readFileSync(target + 'diagram.ts', 'utf8')) !== diagram.sha256)
   throw Error('Diagram checker differs from TensorScript ' + diagram.commit)
+
+// Pinned independently so the diagram lab uses the same proof exporter offline.
+const proofs = JSON.parse(readFileSync(target + 'proofs/diagram-pin.json', 'utf8'))
+for (const name of ['bianchi', 'bianchi-core', 'diagram-proof', 'theorems', 'theorem-lean']) {
+  if (digest(readFileSync(target + 'proofs/' + name + '.ts', 'utf8')) !== proofs.hashes[name])
+    throw Error(name + ' differs from diagram proof release ' + proofs.commit)
+}
