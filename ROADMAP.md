@@ -4,6 +4,17 @@
 
 **Baseline** · Tensor Space 0.102-dev with TensorScript 0.54-dev at 6f23d45 and the diagram checker pinned at 016e55e. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.
 
+### Feynman diagrammatics
+
+1. **0.104** · Editable QED graphs, 2D drawing and 3D embedding, particle conventions and file interchange.
+2. **0.104** · Twelve atlas examples through four loops. Next add external-state assignments, collections and permutation families.
+3. **0.104** · Topology keys, spanning-tree routing and signed port tensors. Next compare routings under loop variable changes and support vacuum graphs with automorphism counting.
+4. **0.104** · Formal amputated single-species QED kernels. Next attach external states, relative exchange signs and sums over diagrams.
+5. **Started** · Spinor slots, closed traces, a bounded 4D trace calculator and the polarization numerator. Next automate numerator expansion, metric contraction and Ward checks, with explicit dimension assumptions.
+6. **Started** · One subtracted spacelike bubble. Next represent regulators, subtraction conditions and controlled quadrature errors before extending to more integrals.
+
+Keep particle graphs as mathematical data across project editors. A cycle contributes an independent integration variable. An editable schematic can consume an acyclic projection such as the port trace. Preserve the original graph for round trips.
+
 ### Diagrammatic translation and reasoning
 
 The [translator](docs/STUDIO.md#diagram-translator) now connects schematic contractions, editable typed diagrams, Einstein notation and TensorScript. Ordered port matches have replayable witnesses. Equal diagrams export polynomial claims for a separate Lean check. SVG and JSON retain editable data. LaTeX, TikZ and print serve publication.

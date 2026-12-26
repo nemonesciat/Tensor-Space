@@ -143,3 +143,21 @@ test('wire probe reports the odd and even transverse parity before and after eac
   assert.equal(sample(1, 12).factor, 1)
   assert.equal(sample(1, 1, -2).factor, 1)
 })
+
+import { balanceSheet } from '../src/views/feynman-sheet.ts'
+import { atlas as qedAtlas } from '../src/tensorscript/feynman-atlas.ts'
+import { runProgram as runQED } from '../src/schematic/schematic.ts'
+test('QED port trace conserves every external and loop coefficient, and detects edits', () => {
+  for (const { graph } of qedAtlas) {
+    const source = balanceSheet(graph)
+    const balance = runQED(source, 0).at(-1)
+    assert.equal(balance.name, 'QEDBalance')
+    assert.ok(balance.value.every((v) => v === 0))
+    const changed = source.replace(/,1,1=-?1/, ',1,1=7')
+    assert.ok(
+      runQED(changed, 0)
+        .at(-1)
+        .value.some((v) => v !== 0),
+    )
+  }
+})

@@ -186,3 +186,9 @@ for (const name of ['bianchi', 'bianchi-core', 'diagram-proof', 'theorems', 'the
   if (digest(readFileSync(target + 'proofs/' + name + '.ts', 'utf8')) !== proofs.hashes[name])
     throw Error(name + ' differs from diagram proof release ' + proofs.commit)
 }
+
+const qed = JSON.parse(readFileSync(target + 'feynman-pin.json', 'utf8'))
+for (const name of ['feynman', 'feynman-atlas']) {
+  if (digest(readFileSync(target + name + '.ts', 'utf8')) !== qed.hashes[name])
+    throw Error(name + ' differs from QED release ' + qed.commit)
+}

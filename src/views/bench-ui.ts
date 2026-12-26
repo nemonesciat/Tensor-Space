@@ -1,3 +1,4 @@
+import { feynmanUI } from './feynman.ts'
 import { proofDiagram } from './diagram-proof.ts'
 import { diagramEditor } from './translator.ts'
 import { contextTools, checkedOperation } from './context-tools.ts'
@@ -507,6 +508,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   notebookUI()
   algebraUI()
   bianchiUI()
+  const openQED = feynmanUI(insertLab)
+  $('openQED').onclick = openQED
+  if (location.pathname.endsWith('/qed-104.html') && !location.hash) queueMicrotask(openQED)
   const openProof = proofDiagram()
   $('openDiagramProof').onclick = openProof
   if (location.pathname.endsWith('/proof-103.html') && !location.hash) queueMicrotask(openProof)
