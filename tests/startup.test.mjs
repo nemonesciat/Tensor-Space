@@ -3,11 +3,11 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 // Boot the self-contained bundle in a synthetic DOM. Stub drawing and layout only.
-test('the release bundle loads a map, binds Workbench and opens geometry labs', async () => {
+function syntheticWorkbench(path = '') {
   const s = fs.readFileSync('Tensor Space.html', 'utf8')
   const { window: w } = new JSDOM(s, {
     runScripts: 'outside-only',
-    url: 'https://example.invalid/',
+    url: 'https://example.invalid/' + path,
   })
   const ctx = new Proxy(
     {},
@@ -45,6 +45,22 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
   const errors = []
   w.addEventListener('error', (e) => errors.push(e.message))
   const el = (id) => w.document.getElementById(id)
+  return { w, el, errors, ctx }
+}
+test('the QED link opens the editor on the visible Workbench without a modal', () => {
+  const { w, el, errors } = syntheticWorkbench('qed-104.html')
+  try {
+    w.eval(w.document.querySelector('script').textContent)
+    assert.equal(el('bench').hidden, false)
+    assert.equal(el('qedLab').hidden, false)
+    assert.equal(el('library').open, false)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})
+test('the release bundle loads a map, binds Workbench and opens geometry labs', async () => {
+  const { w, el, errors, ctx } = syntheticWorkbench()
   try {
     w.eval(w.document.querySelector('script').textContent)
     assert.match(el('readout').textContent, /1\/1/)

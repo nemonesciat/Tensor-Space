@@ -510,10 +510,8 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   bianchiUI()
   const openQED = feynmanUI(insertLab)
   $('openQED').onclick = openQED
-  if (location.pathname.endsWith('/qed-104.html') && !location.hash) queueMicrotask(openQED)
   const openProof = proofDiagram()
   $('openDiagramProof').onclick = openProof
-  if (location.pathname.endsWith('/proof-103.html') && !location.hash) queueMicrotask(openProof)
   einsteinUI()
   spacetimeUI()
   eversionUI()

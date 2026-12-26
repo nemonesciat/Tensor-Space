@@ -210,5 +210,13 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
     else if (!dialog.open) dialog.showModal()
   }
   window.addEventListener('hashchange', start)
-  start()
+  const direct = location.pathname.endsWith('/qed-104.html')
+    ? 'openQED'
+    : location.pathname.endsWith('/proof-103.html')
+      ? 'openDiagramProof'
+      : null
+  if (direct && !location.hash) {
+    $('benchTab').click()
+    $(direct).click()
+  } else start()
 }
