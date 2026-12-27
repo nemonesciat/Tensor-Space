@@ -167,3 +167,11 @@ Gluing compares restrictions of a direct sum. Tensor examples test simultaneous 
 Open Labs → Cover refinement. Compare the two nerves. The amber letters under fine patches identify their coarse parents. Fill ABC to turn a global obstruction into a failed triple check. Try exact data to obtain patch potentials. The tetrahedral shell repeats this experiment one degree higher. Edit the five TensorScript lines to change the nerves and parent map. Only the fine complex and current probe are sent to C1.
 
 The model uses constant rational coefficients and at most twelve cells per degree, through quadruple intersections. Opening it from Synthetic sections starts a separate nerve experiment. General matrix restrictions need additional higher restriction data. Matching cohomology here cannot establish geometric equivalence of unknown spaces.
+
+## C3.3 · Sheaves and descent
+
+Open Labs → Sheaves and descent. Propagate the seed around the reflected loop. Probe a global basis vector to see the fixed direction. The timeline imposes seam equations in source order, with free coordinates displaying one possible solution. Full complex sends the entire diagram to C1. Extension test sends the current reduced equations, including the right side. See the TensorScript Descent wiki for the cellular sheaf convention and limits.
+
+## Working across screens
+
+Choose Pop out in a supported experiment, allow the site to open a window if prompted, then move it with the operating system. Keep the main project open. Use Return to studio or close the child window to return the live panel. Multiple lab windows use one running project. Independent tabs do not synchronize, and monitor placement is not saved. Save work before closing or reloading the project.

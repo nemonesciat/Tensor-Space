@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Sheaves, local systems and descent · 0.109](https://nemonesciat.github.io/Tensor-Space/descent-109.html) · Propagate a tensor across seams. Use Pop out in supported labs to work across monitors.
+
 [Cover refinement and higher gluing · 0.108](https://nemonesciat.github.io/Tensor-Space/covers-108.html) · Find an obstruction on a loop, fill the triple overlap and reconstruct patch values.
 
 [Synthetic Geometry and Section Laboratory · 0.107](https://nemonesciat.github.io/Tensor-Space/sections-107.html) · Turn on CA to reflect a section, inspect the rejected direction and compare the same map modulo 2.

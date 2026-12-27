@@ -1,4 +1,4 @@
-// Keep the original controls and their event bindings in their workspace.
+import { labWindow } from './lab-window.ts'
 type Bounds = { x: number; y: number; w: number; h: number }
 export function constrain(b: Bounds, width: number, height: number) {
   const w = Math.min(width - 8, Math.max(300, b.w)),
@@ -87,6 +87,11 @@ export function toolbox(
   let restoreBox: Bounds | undefined
   maximize.textContent = 'Maximize'
   head.append(handle)
+  maximize.dataset.maximize = ''
+  const external =
+    standalone && panel.querySelector(':scope > .kit.experiment')
+      ? labWindow(panel, title, head)
+      : undefined
   if (standalone) head.append(maximize)
   head.append(dock)
   const full = () => ({ x: 4, y: 4, w: innerWidth - 8, h: innerHeight - 8 })
@@ -124,6 +129,7 @@ export function toolbox(
     } catch {}
   }
   function close() {
+    external?.restore()
     if (!active()) return
     if (restoreBox) maximize.click()
     panel.classList.remove('floating')
@@ -135,6 +141,10 @@ export function toolbox(
     save()
   }
   function open() {
+    if (external?.away()) {
+      external.focus()
+      return
+    }
     for (const [node, restore] of panels)
       if (node !== panel && (node.contains(panel) || panel.contains(node))) restore()
     const count =
@@ -170,6 +180,10 @@ export function toolbox(
       },
     })
   launch.onclick = () => {
+    if (external?.away()) {
+      external.focus()
+      return
+    }
     if (active() && standalone) {
       front()
       handle.focus()
@@ -185,7 +199,7 @@ export function toolbox(
   panel.addEventListener('pointerdown', front, true)
   panel.addEventListener('focusin', front)
   handle.onpointerdown = (e) => {
-    if (restoreBox || e.button !== 0 || !saved) return
+    if (external?.away() || restoreBox || e.button !== 0 || !saved) return
     const box = saved,
       dx = e.clientX - box.x,
       dy = e.clientY - box.y
@@ -200,6 +214,7 @@ export function toolbox(
     }
   }
   handle.onkeydown = (e) => {
+    if (external?.away()) return
     if (e.key === 'Escape') {
       dock.click()
       return
@@ -218,10 +233,10 @@ export function toolbox(
     save()
   }
   window.addEventListener('resize', () => {
-    if (active() && saved) place(restoreBox ? full() : saved)
+    if (!external?.away() && active() && saved) place(restoreBox ? full() : saved)
   })
   new ResizeObserver(() => {
-    if (!active() || !saved || !panel.offsetWidth || !panel.offsetHeight) return
+    if (external?.away() || !active() || !saved || !panel.offsetWidth || !panel.offsetHeight) return
     if (panel.offsetWidth !== Math.round(saved.w) || panel.offsetHeight !== Math.round(saved.h)) {
       place({ ...saved, w: panel.offsetWidth, h: panel.offsetHeight })
       save()

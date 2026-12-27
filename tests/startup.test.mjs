@@ -119,6 +119,47 @@ test('C2 switches primes and powers, edits lattice data and sends snapshots', ()
     w.close()
   }
 })
+test('descent propagates, diagnoses, probes and returns the original panel across documents', () => {
+  const { w, el, errors } = syntheticWorkbench('descent-109.html')
+  const child = new JSDOM('<!doctype html><html><head></head><body></body></html>').window
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const panel = el('descentLab'),
+      q = (k) => panel.querySelector('[data-' + k + ']')
+    assert.equal(panel.hidden, false)
+    const pop = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Pop out')
+    w.open = () => null
+    pop.click()
+    assert.equal(panel.ownerDocument, w.document)
+    w.open = () => child
+    pop.click()
+    assert.equal(panel.ownerDocument, child.document)
+    for (let i = 0; i < 3; i++) q('next').click()
+    assert.match(q('state').textContent, /Blocked/)
+    q('test').click()
+    assert.equal(el('cochainLab').hidden, false)
+    q('v="0"').click()
+    assert.match(q('state').textContent, /Global section found/)
+    q('code').value = 'draft'
+    child.dispatchEvent(new child.Event('pagehide'))
+    assert.equal(el('descentLab'), panel)
+    assert.equal(q('code').value, 'draft')
+    q('revert').click()
+    q('ex').value = '1'
+    q('ex').dispatchEvent(new w.Event('change'))
+    q('next').click()
+    assert.match(q('values').textContent, /-2, -3/)
+    pop.click()
+    pop.click()
+    assert.equal(el('descentLab'), panel)
+    assert.deepEqual(errors, [])
+  } finally {
+    child.close()
+    w.close()
+  }
+})
+
 test('Cover refinement separates global obstruction, failed triple and exact data', () => {
   const { w, el, errors } = syntheticWorkbench('covers-108.html')
   try {

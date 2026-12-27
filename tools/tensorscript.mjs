@@ -222,3 +222,9 @@ for (const name of ['covers', 'cover-examples']) {
   if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== covers.hashes[name])
     throw Error(name + ' differs from cover release ' + covers.commit)
 }
+
+const descent = JSON.parse(readFileSync(target + 'c1/descent-pin.json', 'utf8'))
+for (const name of ['descent', 'descent-examples']) {
+  if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== descent.hashes[name])
+    throw Error(name + ' differs from descent release ' + descent.commit)
+}
