@@ -161,3 +161,14 @@ test('QED port trace conserves every external and loop coefficient, and detects 
     )
   }
 })
+
+import { graphComplex } from '../src/views/cohomology-bridge.ts'
+import { cohomology } from '../src/tensorscript/c1/cohomology.ts'
+import { analyze as qedReport } from '../src/tensorscript/feynman.ts'
+test('the first Betti number agrees with independent loop counts throughout the QED atlas', () => {
+  for (const { graph } of qedAtlas) {
+    const degrees = cohomology(graphComplex(graph)).complexes[0].degrees
+    assert.equal(degrees[0].betti, 1)
+    assert.equal(degrees[1].betti, qedReport(graph).loops)
+  }
+})

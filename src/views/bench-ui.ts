@@ -1,3 +1,4 @@
+import { cohomologyUI } from './cohomology.ts'
 import { feynmanUI } from './feynman.ts'
 import { proofDiagram } from './diagram-proof.ts'
 import { diagramEditor } from './translator.ts'
@@ -508,7 +509,9 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   notebookUI()
   algebraUI()
   bianchiUI()
-  const openQED = feynmanUI(insertLab)
+  const cochains = cohomologyUI(insertLab)
+  $('openC1').onclick = cochains.open
+  const openQED = feynmanUI(insertLab, cochains.fromGraph)
   $('openQED').onclick = openQED
   const openProof = proofDiagram()
   $('openDiagramProof').onclick = openProof

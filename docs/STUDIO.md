@@ -129,3 +129,16 @@ Open **Build → Feynman diagrams** or select the QED lab in Labs. Start with Va
 5. Save the applied graph as .qed, reopen it in the lab or analyze it with TensorScript. SVG captures the current drawing and Report includes source, topology and routing. Keep the .qed separately from the Workbench project.
 
 Only connected QED diagrams with labelled external legs receive physics rules. Scalar and gluon strokes support drawing. The formal kernel omits external states and renormalization. The numerical panel evaluates only an on-shell subtracted spacelike one-loop vacuum polarization correction. The Simpson difference is a convergence diagnostic. See the [TensorScript conventions and example](https://github.com/nemonesciat/TensorScript/wiki/Feynman).
+
+## Cohomology Laboratory
+
+Choose **Build → Cohomology**. The cards represent cochain degrees. Each colored strip shows the dimensions of three parts in an adapted basis. Amber gives boundaries, green gives independent classes and blue gives vectors mapped onto the next boundaries. Click any degree to see its matrix, representatives and dual witnesses.
+
+1. On the triangle rim, test (2, 3, −4). Its sum is 1. Press **+ Boundary** to change the vector while keeping its class. **Fill triangle** adds a face equation, so the same sum now prevents closure. Enter 2,3,-5 to recover a primitive.
+2. In **Diagonal**, restrict a polynomial to y = x. The kernel gives the surviving section y − x. In **Two evaluations**, change the bottom right 2 to 14 and apply the matrix. Over the rationals this removes the collision. Integral torsion is outside C1.
+3. **Homotopy** compares the identity and a collapse of the interval. **Joint kernels** stacks two restrictions on four coordinates and forms a direct sum with an exact complex.
+4. In Feynman diagrams choose **Loop cohomology**. Removing the external leaves preserves graph cycles. The first Betti number matches the independent loop count. This snapshot contains the internal incidence map, excluding propagators and amplitudes.
+
+**Run** checks the source. Invalid drafts leave the prior report visible. Add a probe line to preserve a custom vector in the .complex source. Report and Lean export use committed source. Lean export provides concrete arithmetic obligations for frames and differentials. Run Lean separately. **Degree → schematic** copies the Betti number, frame and any outgoing matrix as numerical Workbench objects. Keep the .complex file for exact rational arithmetic.
+
+The supplied complex defines the question being asked. Interpreting it as a geometric or arithmetic invariant needs a comparison argument. See the [C1–C7 plan](../ROADMAP.md) and [language reference](https://github.com/nemonesciat/TensorScript/wiki/Cohomology).

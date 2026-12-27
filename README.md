@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Cohomology Laboratory · 0.105](https://nemonesciat.github.io/Tensor-Space/cohomology-105.html) · Fill a triangle, inspect a gluing obstruction and construct a section space from restrictions. [Studio guide](docs/STUDIO.md#cohomology-laboratory) · [TensorScript reference](https://github.com/nemonesciat/TensorScript/wiki/Cohomology)
+
 [Feynman diagrams · 0.104](https://nemonesciat.github.io/Tensor-Space/qed-104.html) · Build a QED diagram, route momentum and send a conservation check to the schematic. [Guide](docs/STUDIO.md#feynman-diagrams)
 
 [Diagrammatic proof laboratory · 0.103](https://nemonesciat.github.io/Tensor-Space/proof-103.html) · Pair signed terms in both Bianchi identities. Drop commutation to expose the defect, then export the checked steps to TensorScript and Lean. [Guide](https://github.com/nemonesciat/TensorScript/wiki/Diagram-Proof)

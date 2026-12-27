@@ -1,5 +1,17 @@
 # Tensor Space development plan
 
+## C1–C7 · Geometry from sections and maps
+
+Build the algebra first. Give each stage a TensorScript interface, synchronized Tensor Space views, a wiki guide and exact, symbolic and Lean checks wherever available. Preserve witnesses and state each comparison's scope.
+
+1. **C1 · Cohomological algebra.** First release handles finite rational cochains, kernels, images, quotient representatives, exactness, direct sums, induced maps and supplied homotopies. Extend to arbitrary grading, composition, chain conventions and adapters for manifold overlaps, exterior derivatives and Feynman cycles.
+2. **C2 · Arithmetic modules.** Smith and Hermite forms with unimodular witnesses, integral lattices, torsion, valuation, localization and base change. Compare evaluation at 2 and 14 across primes.
+3. **C3 · Synthetic spaces.** Named section systems, restrictions, refinements, tensor quotients and joint seam kernels. Check compatibility and compare with explicit chart examples.
+4. **C4 · Filtered and measured objects.** Filtrations, weighted lengths, normalized growth, scale changes and tensor-compatible measurements. Separate finite samples from proved limiting hypotheses.
+5. **C5 · Derived constructions.** Mapping cones, long exact sequences, quasi-isomorphism witnesses, spectral sequences, derived tensor products and Lean comparison theorems.
+6. **C6 · Synthetic arithmetic Riemann–Roch.** Explore adjusted widths, seam energies, forest determinants, Euler predictions and finite spectral models. Flag cycles outside theorem hypotheses and distinguish supplied zeros from recovered data.
+7. **C7 · Independent reproduction.** Test comparisons with ATG, audit assumptions, replay proofs, publish reproducible examples and identify unresolved steps.
+
 ## Guided roadmap · one project, many views
 
 **Baseline** · Tensor Space 0.102-dev with TensorScript 0.54-dev at 6f23d45 and the diagram checker pinned at 016e55e. [Studio](docs/STUDIO.md) connects six Workbench views and four geometry and result editors. [S1 and L1 first working pair](docs/SHARED-OBJECTS.md) covers Atlas and Gluing. Next extend the [TensorScript contract](https://github.com/nemonesciat/TensorScript/blob/main/ROADMAP.md) to other editors. This guide sets the order of work. Older release notes below preserve the individual ideas and experiments. Milestones describe proposed work and exit tests. They carry no release dates.

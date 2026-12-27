@@ -192,3 +192,15 @@ for (const name of ['feynman', 'feynman-atlas']) {
   if (digest(readFileSync(target + name + '.ts', 'utf8')) !== qed.hashes[name])
     throw Error(name + ' differs from QED release ' + qed.commit)
 }
+
+const c1 = JSON.parse(readFileSync(target + 'c1/pin.json', 'utf8'))
+for (const name of [
+  'cohomology',
+  'cohomology-examples',
+  'cohomology-lean',
+  'language/scalars',
+  'language/types',
+]) {
+  if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== c1.hashes[name])
+    throw Error(name + ' differs from C1 release ' + c1.commit)
+}

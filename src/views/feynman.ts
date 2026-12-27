@@ -1,3 +1,4 @@
+import { graphComplex } from './cohomology-bridge.ts'
 import { balanceSheet } from './feynman-sheet.ts'
 import { lab, type Insert } from './lab-kit.ts'
 import { atlas } from '../tensorscript/feynman-atlas.ts'
@@ -34,7 +35,7 @@ const html = `<style>
 #qedLab [data-info]{margin-top:10px}
 #qedLab input{max-width:145px}
 </style>
-<div class="controls"><strong>QED atlas</strong><button data-blank>New drawing</button><button data-undo>Undo</button><button data-load>Open .qed</button><input hidden type="file" data-file accept=".qed"><button data-save>Save .qed</button><button data-svg>SVG</button><button data-json>Report</button><button data-bench>Balance → schematic</button></div>
+<div class="controls"><strong>QED atlas</strong><button data-blank>New drawing</button><button data-undo>Undo</button><button data-load>Open .qed</button><input hidden type="file" data-file accept=".qed"><button data-save>Save .qed</button><button data-svg>SVG</button><button data-json>Report</button><button data-c1>Loop cohomology →</button><button data-bench>Balance → schematic</button></div>
 <div class="qAtlas" data-gallery></div>
 <div class="qGrid"><div>
 <div class="controls"><button data-space>3D geometry</button><button data-minus>−</button><button data-plus>+</button><button data-reset>Reset view</button><strong data-summary></strong></div>
@@ -52,7 +53,7 @@ const html = `<style>
 </div></div>
 <details><summary>TensorScript · edit diagram source</summary><textarea data-code aria-label="QED source" spellcheck="false"></textarea><div class="controls"><button data-apply>Apply source</button><button data-revert>Revert</button><small>Coordinates x y z · lines from to bend · one-based points · exports use applied drawing</small></div></details>`
 
-export function feynmanUI(insert: Insert) {
+export function feynmanUI(insert: Insert, send: (s: string) => void) {
   const { root, q, open } = lab('qedLab', 'Feynman diagrams · QED', html, 1170)
   const el = (s: string) => q('[data-' + s + ']')
   const board = root.querySelector<SVGSVGElement>('[data-board]')!
@@ -84,6 +85,7 @@ export function feynmanUI(insert: Insert) {
     el('numeric').hidden = !(d?.polarization && tab === 'Algebra')
     el('trace').hidden = tab !== 'Tensor'
     el('bubble').hidden = el('expanded').hidden = !d?.polarization
+    el('c1').disabled = !d
     el('bench').disabled = !d
     el('bench').textContent =
       Math.max(r.vertices.length, r.legs.length - 1 + r.loops) > 12
@@ -363,6 +365,14 @@ export function feynmanUI(insert: Insert) {
   el('json').onclick = () =>
     download('json', JSON.stringify({ source: graphSource(g), ...analyze(g) }, null, 2))
   el('svg').onclick = () => download('svg', board.outerHTML)
+  el('c1').onclick = () => {
+    if (!blocked())
+      try {
+        send(graphComplex(g))
+      } catch (e) {
+        status.textContent = String(e)
+      }
+  }
   el('bench').onclick = () => {
     if (!blocked()) status.textContent = insert(balanceSheet(g))
   }

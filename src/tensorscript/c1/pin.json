@@ -1,0 +1,10 @@
+{
+  "commit": "a0d220d0284f362df0ef49073821752de16efeef",
+  "hashes": {
+    "cohomology": "740ea4b998c3277cdfff1ba14541c29be62afc93500ddce5598de5d4101b9016",
+    "cohomology-examples": "ec3362274128440c63290f1e6b1f0caac732c44dede39d0e6fcfc1bc80ede430",
+    "cohomology-lean": "1d9572fdab800f071da5cf29a1d9d42476365b8b08add5aefe80ac0c0794cfc6",
+    "language/scalars": "300f62e119fea15e7a4cddc50ea7e37fa6f4f762dbabd490d91941522d09a8d0",
+    "language/types": "7e49fa83a1dc6529e2bfb75aa8cb396cc581e97a95f7e43e255466fc4ace69e6"
+  }
+}

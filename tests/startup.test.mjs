@@ -47,12 +47,45 @@ function syntheticWorkbench(path = '') {
   const el = (id) => w.document.getElementById(id)
   return { w, el, errors, ctx }
 }
+test('C1 classifies a probe, changes topology, rejects broken squares and exports a sheet', () => {
+  const { w, el, errors } = syntheticWorkbench('cohomology-105.html')
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const lab = el('cochainLab'),
+      q = (k) => lab.querySelector('[data-' + k + ']')
+    assert.equal(lab.hidden, false)
+    assert.equal(el('library').open, false)
+    assert.match(q('witness').textContent, /Survives/)
+    q('shift').click()
+    assert.equal(q('total').textContent, 'Σ = 1')
+    q('fill').click()
+    assert.match(q('witness').textContent, /Not closed/)
+    q('vector').value = '2,3,-5'
+    q('test').click()
+    assert.match(q('witness').textContent, /Boundary/)
+    q('matrix').querySelector('input').value = '0'
+    q('update').click()
+    assert.match(q('error').textContent, /basis vector/)
+    q('ex').value = '1'
+    q('ex').onchange()
+    assert.match(q('basis').textContent, /0, -1, 1, 0/)
+    q('sheet').click()
+    assert.match(el('benchSource').value, /AdaptedFrame = sheet/)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})
 test('the QED link opens the editor on the visible Workbench without a modal', () => {
   const { w, el, errors } = syntheticWorkbench('qed-104.html')
   try {
     w.eval(w.document.querySelector('script').textContent)
     assert.equal(el('bench').hidden, false)
     assert.equal(el('qedLab').hidden, false)
+    el('qedLab').querySelector('[data-c1]').click()
+    assert.equal(el('cochainLab').hidden, false)
+    assert.match(el('cochainLab').querySelector('[data-stats]').textContent, /Betti \(1, 1\)/)
     assert.equal(el('library').open, false)
     assert.deepEqual(errors, [])
   } finally {
