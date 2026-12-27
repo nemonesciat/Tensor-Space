@@ -195,6 +195,7 @@ export function workshop(place?: (v: number[]) => void) {
   make('Build', [
     ...ids(
       'translateDiagram',
+      'openInstrument',
       'openObserver',
       'openDescent',
       'openCover',

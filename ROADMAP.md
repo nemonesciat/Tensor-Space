@@ -64,6 +64,8 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 **0.112.** The Observation Laboratory compares fixed reads, greedy suggestions and minimum additional certificate cost for five quantities on a finite 3 × 3 product family. [Reconstruction contract](https://github.com/nemonesciat/TensorScript/wiki/Observation-Laboratory)
 
+**0.113.** The Adaptive Observer and Instrument Laboratory checks forward decision graphs on every member of the finite matrix family. Compare the sample, mean, worst case and solved count against pinned wiring and exact finite decision-tree benchmarks. [Instrument contract](https://github.com/nemonesciat/TensorScript/wiki/Adaptive-Instruments)
+
 **Next experiment.** Extend observation to a finite cover. Compare a fixed seam scan with adaptive queries. Record the input promises, inspected entries and a mismatched restriction as a witness. Separate detecting failure, constructing a global section and repairing data. Track setup, repeated reads and invalidation separately, and require independent lower bounds for optimality claims. [Instrument cost research note](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/notes/visibility/instrument-cost.md)
 
 

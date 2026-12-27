@@ -442,3 +442,31 @@
 .obsLab details {margin-top:14px}
 .obsLab summary {cursor:pointer;color:#85d9ff}
 @container (max-width:680px) { .obsLayout {grid-template-columns:minmax(0,1fr)} }
+
+.instrument {container-type:inline-size; min-width:0; overflow-wrap:anywhere}
+.instrument .controls {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.instrument p {color:#c0d1df;margin:8px 0}
+.instScroll {overflow:auto;max-height:380px;border:1px solid #355269;border-radius:10px;background:radial-gradient(#193649 1px, transparent 1px) 0 0/16px 16px,#07121e}
+.instrument [data-board] {position:relative;margin:auto}
+.instGate {position:absolute;width:114px;height:92px;border-radius:9px;overflow:hidden;background:#102538;border:1px solid #365269}
+.instGate.traveled {border-color:#78ead7}
+.instGate.editing {outline:2px solid #ffcb79;outline-offset:2px}
+.instGate button {display:block;width:100%;height:30px;padding:0 8px;text-align:left;border-radius:0;border:0;background:transparent;color:#9fd8ff;font:13px Consolas,monospace}
+.instGate button:first-child {background:#203953;color:white;font-weight:bold}
+.instGate button:last-child {color:#d4beff}
+.instGate button.taken,.instrument [data-sample] button.read {background:#12443e;color:#89ffed}
+.instGate button:hover,.instGate button[aria-pressed=true] {background:#624926;color:white}
+.instSplit {display:grid;grid-template-columns:minmax(250px,2fr) minmax(370px,3fr);gap:12px;margin-top:12px}
+.instSplit section {background:#0a1626;border:1px solid #294258;padding:14px;border-radius:12px;min-width:0;overflow:auto}
+.instSplit h3,.instrument [data-failure] b {color:#7ee9d4;margin:0 0 8px}
+.instSplit table {width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.instSplit td,.instSplit th {padding:6px;border-bottom:1px solid #233a52}
+.instSplit tr>:first-child {text-align:left}
+.instSplit tbody tr:first-child {background:#113c39}
+.instSplit tr.incomplete,.instrument [data-failure]:has(button) b {color:#ffce85}
+.instrument [data-sample] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.instrument [data-sample] :is(input,button) {width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.instrument [data-failure] b {display:block}
+.instrument [data-failure] button {white-space:pre-wrap;font:13px Consolas,monospace;margin-right:8px;max-width:45%}
+.instrument [data-trace] {font:13px/1.6 Consolas,monospace;color:#b1d7ff}
+@container (max-width:700px){.instSplit {grid-template-columns:minmax(0,1fr)}}

@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Adaptive instruments · 0.113](https://nemonesciat.github.io/Tensor-Space/instrument-113.html) · Wire zero and nonzero branches, replay counterexamples, and compare two policies with optimal read costs. [Guide](docs/STUDIO.md#adaptive-instruments)
+
 [Observation Laboratory · 0.112](https://nemonesciat.github.io/Tensor-Space/observe-112.html) · Reveal tensor entries, compare witnesses and price the reads. [Experiment guide](docs/STUDIO.md#observation-laboratory)
 
 [Linked objects · 0.111](https://nemonesciat.github.io/Tensor-Space/linked-111.html) · Select a tensor, compare its geometry and entries, and export a reproducible calculation to Lean. [Guide](docs/STUDIO.md#linked-objects)

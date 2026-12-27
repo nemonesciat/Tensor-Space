@@ -218,5 +218,5 @@ export function observerUI(current: () => NodeResult | undefined) {
     () => ({ input: start(), source: 'Shear', preset: 0 }),
   )
   render()
-  return open
+  return { open, read: () => input }
 }

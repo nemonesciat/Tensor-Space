@@ -236,3 +236,7 @@ if (digest(readFileSync(target + 'observation.ts', 'utf8')) !== observation.sha)
 const reconstruction = JSON.parse(readFileSync(target + 'reconstruct-pin.json', 'utf8'))
 if (digest(readFileSync(target + 'reconstruct.ts', 'utf8')) !== reconstruction.sha)
   throw Error('Reconstruction differs from ' + reconstruction.commit)
+
+const instrument = JSON.parse(readFileSync(target + 'instrument-pin.json', 'utf8'))
+if (digest(readFileSync(target + 'instrument.ts', 'utf8')) !== instrument.sha)
+  throw Error('Instrument differs from ' + instrument.commit)

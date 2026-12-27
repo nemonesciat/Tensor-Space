@@ -1645,3 +1645,68 @@ test('observation lab compares indistinguishable matrices, prices and linked imp
     w.close()
   }
 })
+
+test('adaptive instrument wires branches, rejects early stops and restores project', async () => {
+  const { w, el, errors } = syntheticWorkbench('instrument-113.html')
+  try {
+    w.eval(w.document.querySelector('script').textContent)
+    const p = el('instrumentLab'),
+      q = (k) => p.querySelector('[data-' + k + ']')
+    assert.equal(p.hidden, false)
+    const solved = () => q('reports').rows[0].cells[4].textContent
+    assert.equal(solved(), '512')
+    assert.equal(q('reports').rows[0].cells[2].textContent, '3.5')
+    q('pin').click()
+    const gate = (i) => q('board').querySelectorAll('.instGate')[i]
+    gate(0).children[2].click()
+    q('stop').click()
+    assert.equal(solved(), '256')
+    assert.equal(q('reports').rows[4].cells[4].textContent, '512')
+    assert.equal(q('failure').querySelectorAll('button').length, 2)
+    q('failure').querySelector('button').click()
+    assert.match(q('verdict').textContent, /unresolved/)
+    gate(0).children[2].click()
+    gate(2).children[0].click()
+    assert.equal(solved(), '512')
+    q('blank').click()
+    gate(0).children[2].click()
+    q('add').click()
+    assert.match(gate(0).children[2].textContent, /#2/)
+    q('delete').click()
+    assert.match(gate(0).children[2].textContent, /stop/)
+    for (const j of [1, 2]) {
+      gate(0).children[j].click()
+      q('auto').click()
+    }
+    assert.equal(solved(), '512')
+    q('back').click()
+    assert.match(q('verdict').textContent, /Next/)
+    q('run').click()
+    q('copy').click()
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.URL.revokeObjectURL = () => {}
+    w.HTMLAnchorElement.prototype.click = () => {}
+    q('save').click()
+    assert.equal(JSON.parse(await saved.text()).gates[0].zero, 'auto')
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    assert.ok(JSON.parse(await saved.text()).sections.instrument)
+    q('reset').click()
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { get: () => [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.equal(q('board').querySelectorAll('.instGate').length, 1)
+    q('recall').click()
+    assert.equal(q('board').querySelectorAll('.instGate').length, 9)
+    assert.equal(solved(), '512')
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})

@@ -1,3 +1,4 @@
+import { instrumentUI } from './instrument-ui.ts'
 import { observerUI } from './observer-ui.ts'
 import { studioElement } from './lab-window.ts'
 import { descentUI } from './sections-descent.ts'
@@ -506,7 +507,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   filmUI()
   const atlasStudio = atlasUI(insertExample, (source) => openManifold(source, true))
   const targetLink = labTarget(root)
-  $('openObserver').onclick = observerUI(() => targetLink.current('observerLab'))
+  const observer = observerUI(() => targetLink.current('observerLab'))
+  $('openObserver').onclick = observer.open
+  $('openInstrument').onclick = instrumentUI(
+    () => targetLink.current('instrumentLab'),
+    observer.read,
+  )
   $('openLinked').onclick = targetLink.open
   function linkedMap(id: string) {
     const n = targetLink.current(id)

@@ -216,3 +216,16 @@ Open **Build → Observation Laboratory**. The lab can pop out to another displa
 * Choose **Use linked 3 × 3** to take an independent snapshot. At each position the two possible values are zero and a known level. Imported nonzero values become public levels, and zero entries use level one. This is a finite promise about the input.
 
 Visible cost prices the current mask. Hindsight uses the full sample to find a cheapest extra certificate. Fixed cost is the minimum price for one mask sufficient on all 512 inputs. These counts exclude the work of setting up and running the observer. Export includes hidden values. Use **TensorScript JSON** and run `tsr reconstruct experiment.observer.json` to replay the experiment.
+
+## Adaptive instruments
+
+Choose **Build → Adaptive instruments** or [open the demonstration](https://nemonesciat.github.io/Tensor-Space/instrument-113.html). The first gate reads A12. Its zero and nonzero branches each read A21, but they continue on opposite outcomes. The other two pairs work the same way. A single disagreement forces the answer false.
+
+1. Click **Pin wiring**. The pinned row tracks the same sample, prices, levels and quantity as the active circuit. Use **Recall** to restore its gates.
+2. Click the nonzero branch of gate 1, then **Stop**. The early stop leaves 256 inputs unresolved. Click either counterexample to replay its path. Click the same branch and then the title of gate 3 to repair it.
+3. Choose **One gate** for a new circuit. Select its component. Choose a branch, then **＋ Gate** to connect a new test, a later gate title to share a suffix, or **Auto finish** to minimize conditional mean read cost. A gate added without selecting a branch starts unconnected. Removing a gate turns incoming wires into stops. **Undo edit** restores the previous design.
+4. Change the sample or the prices. Step backwards and forwards through the read history. A gate can reuse a previously observed value at zero additional cost. Each run starts afresh.
+5. **From Observation** copies that lab's input, quantity and prices without changing your gates. **Use linked 3 × 3** takes a snapshot with public nonzero levels or level one at zeros. Each entry independently takes zero or its level. Every policy starts with an empty cache.
+6. Project saves retain the instrument and pinned comparison. **Export JSON** includes the active gates and full sample for **Import** or TensorScript. Run `tsr instrument observer.instrument.json` to reproduce the measurements. JSON gates and entries use offsets starting at zero.
+
+The mean weights all 512 inputs equally. The worst price is the most spent on one input. Incomplete rows count price through the failed stops too. Compare solved counts first. Stop decodes from the full read history. Only fresh reads are priced. See [the TensorScript wiki](https://github.com/nemonesciat/TensorScript/wiki/Adaptive-Instruments) for the two optimization recurrences and their limits.
