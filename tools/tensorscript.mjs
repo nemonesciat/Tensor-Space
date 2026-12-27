@@ -216,3 +216,9 @@ for (const name of ['sections', 'section-examples']) {
   if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== c3.hashes[name])
     throw Error(name + ' differs from C3 release ' + c3.commit)
 }
+
+const covers = JSON.parse(readFileSync(target + 'c1/covers-pin.json', 'utf8'))
+for (const name of ['covers', 'cover-examples']) {
+  if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== covers.hashes[name])
+    throw Error(name + ' differs from cover release ' + covers.commit)
+}

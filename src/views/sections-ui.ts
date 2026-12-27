@@ -24,7 +24,7 @@ const html = `<style>
 </style>
 <div class="controls"><select data-ex aria-label="Section experiment">${sectionExamples.map((e, i) => `<option value="${i}">${e.title}</option>`).join('')}<option value="" disabled>Custom</option></select>
 <button data-reset>Reload example</button><button data-new>New</button><button data-undo>Undo</button>
-<button data-c1>Cohomology ↗</button><button data-c2 title="Needs a nonempty integral test matrix">Prime powers ↗</button>
+<button data-cover>Cover refinement ↗</button><button data-c1>Cohomology ↗</button><button data-c2 title="Needs a nonempty integral test matrix">Prime powers ↗</button>
 <button data-sendcount>Insert dimension</button></div>
 <div data-summary></div><div data-note role="status"></div>
 <div class="sGrid"><div>
@@ -304,6 +304,7 @@ export function sectionUI(insert: Insert, toC1: (s: string) => void, toC2: (d: D
       edit((g) => {
         g.probe = r.tests[selected].excluded
       }),
+    cover: () => document.getElementById('openCover')!.click(),
     c1: () => toC1(r.complexSource),
     c2: () => toC2({ degree: 0, dimension: r.dimension, incoming: [], outgoing: r.rows }),
     sendcount: () => note(insert('SectionCount = scalar(' + r.survivors + ')')),

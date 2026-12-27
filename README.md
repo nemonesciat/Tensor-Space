@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Cover refinement and higher gluing · 0.108](https://nemonesciat.github.io/Tensor-Space/covers-108.html) · Find an obstruction on a loop, fill the triple overlap and reconstruct patch values.
+
 [Synthetic Geometry and Section Laboratory · 0.107](https://nemonesciat.github.io/Tensor-Space/sections-107.html) · Turn on CA to reflect a section, inspect the rejected direction and compare the same map modulo 2.
 
 [Arithmetic Modules and Intersection Laboratory · 0.106](https://nemonesciat.github.io/Tensor-Space/arithmetic-106.html) · Compare a tensor across primes, follow a collision through successive powers and inspect the obstruction to integral interpolation. [Guide](docs/STUDIO.md#arithmetic-modules-and-intersections) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Arithmetic-Modules)

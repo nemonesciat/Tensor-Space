@@ -119,6 +119,38 @@ test('C2 switches primes and powers, edits lattice data and sends snapshots', ()
     w.close()
   }
 })
+test('Cover refinement separates global obstruction, failed triple and exact data', () => {
+  const { w, el, errors } = syntheticWorkbench('covers-108.html')
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const panel = el('coverLab'),
+      q = (k) => panel.querySelector('[data-' + k + ']')
+    assert.equal(panel.hidden, false)
+    assert.match(q('finding').textContent, /Global obstruction/)
+    q('fill').click()
+    assert.match(q('finding').textContent, /ABC = 1/)
+    q('repair').click()
+    assert.match(q('finding').textContent, /Reconstructed/)
+    q('cell').value = '4'
+    q('cell').dispatchEvent(new w.Event('change', { bubbles: true }))
+    assert.match(q('finding').textContent, /Local inconsistency/)
+    q('ex').value = '3'
+    q('ex').dispatchEvent(new w.Event('change'))
+    q('fill').click()
+    assert.match(q('finding').textContent, /ABCD = -1/)
+    q('code').value = 'bad'
+    q('run').click()
+    assert.match(q('error').textContent, /Expected/)
+    q('revert').click()
+    q('c1').click()
+    assert.equal(el('cochainLab').hidden, false)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})
+
 test('C3 joins sections, detects a twist, protects drafts and exports the same map', () => {
   const { w, el, errors } = syntheticWorkbench('sections-107.html')
   try {

@@ -161,3 +161,9 @@ The Lean export consists of concrete change-of-basis identities. See the [arithm
 Open **Labs → Synthetic sections**. Enable CA in the twisted triangle, then click a basis vector or probe the excluded direction. Amber seams mark failed active tests. The dimension trail counts independent conditions in declaration order. Dragging a node only changes its drawing. Click two nodes to connect them, then edit the two matrices. Adding or deleting a space clears the probe because its coordinates have changed.
 
 Gluing compares restrictions of a direct sum. Tensor examples test simultaneous vanishing on a tensor product. Both compute exact kernels over ℚ with up to twelve ambient coordinates and twelve active rows. Send the current matrix to C1 in degree zero or an integral matrix to C2. Save and reopen the mathematical system as .sections. JSON includes witnesses. Lean checks the concrete C1 frame equations. The Workbench dimension is a snapshot.
+
+## C3.2 · Cover refinement and higher gluing
+
+Open Labs → Cover refinement. Compare the two nerves. The amber letters under fine patches identify their coarse parents. Fill ABC to turn a global obstruction into a failed triple check. Try exact data to obtain patch potentials. The tetrahedral shell repeats this experiment one degree higher. Edit the five TensorScript lines to change the nerves and parent map. Only the fine complex and current probe are sent to C1.
+
+The model uses constant rational coefficients and at most twelve cells per degree, through quadruple intersections. Opening it from Synthetic sections starts a separate nerve experiment. General matrix restrictions need additional higher restriction data. Matching cohomology here cannot establish geometric equivalence of unknown spaces.
