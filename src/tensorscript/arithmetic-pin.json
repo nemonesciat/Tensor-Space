@@ -1,0 +1,8 @@
+{
+  "commit": "2bdfb02a2b2e308f4c495cb7b334ace7d2b158e6",
+  "hashes": {
+    "arithmetic": "feb9772a85724555160eadb373e7c601c6080a1aa82f530c1e792fe1a62d4cba",
+    "arithmetic-lean": "27fd47eac0add8125e1081595ffcf94932a89ef1c85d70058323d6f4e9a653ce",
+    "module-input": "0e491ef7eed342c8cdc7b62f2a77cb9225c7b9a0cdb4b6520204ce39ccc1ee20"
+  }
+}

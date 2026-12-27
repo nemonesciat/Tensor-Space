@@ -26,7 +26,7 @@ const html = `<style>
 #cochainLab .chainMatrix input{width:100%;min-width:48px;text-align:center;color:#a9f1e5;font:14px monospace}
 #cochainLab summary{cursor:pointer;color:#8de5da}
 </style>
-<div class="controls"><select aria-label="Cohomology experiment" data-ex></select><button data-new>New complex</button><button data-load>Open</button><input type="file" accept=".complex" hidden data-file><button data-save>Save source</button><button data-json>Report</button><button data-lean>Export Lean</button><button data-sheet>Degree → schematic</button></div>
+<div class="controls"><select aria-label="Cohomology experiment" data-ex></select><button data-new>New complex</button><button data-load>Open</button><input type="file" accept=".complex" hidden data-file><button data-save>Save source</button><button data-json>Report</button><button data-lean>Export Lean</button><button data-integral>Integral degree →</button><button data-sheet>Degree → schematic</button></div>
 <div class="controls"><select data-object aria-label="Complex"></select><strong data-stats></strong></div>
 <div class="chainGrid">
 <section class="chainCard">
@@ -55,7 +55,15 @@ const html = `<style>
 <small>Only Run commits source edits. Save keeps the source draft. Lean checks concrete frame and differential identities only.</small>
 </section></div>`
 const fmt = (vs: string[][]) => vs.map((v) => '(' + v.join(', ') + ')').join('  ') || '∅'
-export function cohomologyUI(insert: Insert) {
+export function cohomologyUI(
+  insert: Insert,
+  send: (d: {
+    degree: number
+    dimension: number
+    incoming: string[][]
+    outgoing: string[][]
+  }) => void,
+) {
   const { root, q, open, panel } = lab(
     'cochainLab',
     'Cohomology · sections and obstructions',
@@ -302,6 +310,19 @@ export function cohomologyUI(insert: Insert) {
     if (!blocked() && history.length) run(history.pop()!, degree, current().name, false)
   }
   el('revert').onclick = () => run(source, degree, current().name)
+  el('integral').onclick = () => {
+    if (blocked()) return
+    try {
+      const incoming = current().degrees[degree - 1]?.differential ?? [],
+        outgoing = term().differential
+      if ([...incoming, ...outgoing].some((row) => row.some((x) => x.includes('/'))))
+        throw Error('Choose integer differentials. A rational basis does not specify a lattice.')
+      send({ degree, dimension: term().dimension, incoming, outgoing })
+      error.textContent = ''
+    } catch (e) {
+      error.textContent = String(e)
+    }
+  }
   el('sheet').onclick = () => {
     if (!blocked()) error.textContent = insert(degreeSheet(term()))
   }

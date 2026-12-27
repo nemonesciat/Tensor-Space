@@ -142,3 +142,16 @@ Choose **Build → Cohomology**. The cards represent cochain degrees. Each color
 **Run** checks the source. Invalid drafts leave the prior report visible. Add a probe line to preserve a custom vector in the .complex source. Report and Lean export use committed source. Lean export provides concrete arithmetic obligations for frames and differentials. Run Lean separately. **Degree → schematic** copies the Betti number, frame and any outgoing matrix as numerical Workbench objects. Keep the .complex file for exact rational arithmetic.
 
 The supplied complex defines the question being asked. Interpreting it as a geometric or arithmetic invariant needs a comparison argument. See the [C1–C7 plan](../ROADMAP.md) and [language reference](https://github.com/nemonesciat/TensorScript/wiki/Cohomology).
+
+## Arithmetic modules and intersections
+
+Choose **Build → Arithmetic modules**. Start with evaluations at 2 and 14. The two columns are the coefficients of the constant and linear terms. Each row evaluates a polynomial at one point.
+
+1. Select 2 and move the power slider from 1 to 3. The two residues coincide through 4 and split at 8. The line separation records equality only. The kernel size remains four at 8. Compare 3 and 5, then enter a custom prime. The rank on a prime tile is always over the field.
+2. Test the target 0,1. A failed test produces a row and divisor. At 5, one solution exists locally but the target is still impossible over the integers. Try 0,12 for a reachable pair. Apply the matrix and target to put both into the source snapshot.
+3. Compare the examples with cokernels ℤ/4 and ℤ/2 ⊕ ℤ/2. Equal order allows different prime-power behavior. The depth chart shows each Smith slot up to the current precision. Loss counts only nonzero Smith factors. Inspect the Hermite columns for the image lattice.
+4. Compare multiplication by 2 before and after reduction. To import adjacent integer differentials choose **Integral degree** in the Cohomology Laboratory. C2 treats these coordinates as a standard integral lattice. An edited matrix starts a separate two-term problem.
+
+**Selected map** copies a 3×3 numerical Workbench map at its current parameter if all entries are safe integers. **Sheets → schematic** copies the applied matrix, Smith diagonal and residues as independent numerical snapshots. Export JSON for the full exact report and target. The .tsr file keeps the source, separate from prime settings and any imported cochain context. The bundled integer language expects a map A and optional target b. Use the TensorScript CLI for other names and the full current language.
+
+The Lean export consists of concrete change-of-basis identities. See the [arithmetic reference](https://github.com/nemonesciat/TensorScript/wiki/Arithmetic-Modules) for definitions, limits and independent checks.

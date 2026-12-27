@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Arithmetic Modules and Intersection Laboratory · 0.106](https://nemonesciat.github.io/Tensor-Space/arithmetic-106.html) · Compare a tensor across primes, follow a collision through successive powers and inspect the obstruction to integral interpolation. [Guide](docs/STUDIO.md#arithmetic-modules-and-intersections) · [TensorScript](https://github.com/nemonesciat/TensorScript/wiki/Arithmetic-Modules)
+
 [Cohomology Laboratory · 0.105](https://nemonesciat.github.io/Tensor-Space/cohomology-105.html) · Fill a triangle, inspect a gluing obstruction and construct a section space from restrictions. [Studio guide](docs/STUDIO.md#cohomology-laboratory) · [TensorScript reference](https://github.com/nemonesciat/TensorScript/wiki/Cohomology)
 
 [Feynman diagrams · 0.104](https://nemonesciat.github.io/Tensor-Space/qed-104.html) · Build a QED diagram, route momentum and send a conservation check to the schematic. [Guide](docs/STUDIO.md#feynman-diagrams)

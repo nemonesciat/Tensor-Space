@@ -72,6 +72,48 @@ test('C1 classifies a probe, changes topology, rejects broken squares and export
     assert.match(q('basis').textContent, /0, -1, 1, 0/)
     q('sheet').click()
     assert.match(el('benchSource').value, /AdaptedFrame = sheet/)
+    q('integral').click()
+    assert.equal(el('arithmeticLab').hidden, false)
+    assert.match(
+      el('arithmeticLab').querySelector('[data-group]').textContent,
+      /Imported C1 degree 0/,
+    )
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})
+test('C2 switches primes and powers, edits lattice data and sends snapshots', () => {
+  const { w, el, errors } = syntheticWorkbench('arithmetic-106.html')
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const lab = el('arithmeticLab'),
+      q = (k) => lab.querySelector('[data-' + k + ']')
+    assert.equal(lab.hidden, false)
+    assert.equal(el('library').open, false)
+    assert.match(q('loss').textContent, /separate modulo 8/)
+    assert.equal(q('kernel').textContent, '4')
+    q('power').value = '2'
+    q('power').oninput()
+    assert.match(q('loss').textContent, /coincide modulo 4/)
+    q('place="5"').click()
+    assert.match(q('solution').textContent, /One local solution/)
+    q('sample').value = '6'
+    q('sample').onchange()
+    q('place="2"').click()
+    assert.match(q('group').textContent, /Extra classes/)
+    q('cells').querySelector('input').value = '3'
+    q('apply').click()
+    assert.equal(q('kernel').textContent, '1')
+    q('send').click()
+    assert.match(el('benchSource').value, /Smith = sheet/)
+    q('code').value = 'domain Int\n' + q('code').value
+    q('run').click()
+    assert.equal(q('message').textContent, '')
+    q('prime').value = '4'
+    q('prime').onchange()
+    assert.match(q('message').textContent, /composite/)
     assert.deepEqual(errors, [])
   } finally {
     w.close()

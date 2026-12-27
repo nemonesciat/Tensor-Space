@@ -210,13 +210,15 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
     else if (!dialog.open) dialog.showModal()
   }
   window.addEventListener('hashchange', start)
-  const direct = location.pathname.endsWith('/cohomology-105.html')
-    ? 'openC1'
-    : location.pathname.endsWith('/qed-104.html')
-      ? 'openQED'
-      : location.pathname.endsWith('/proof-103.html')
-        ? 'openDiagramProof'
-        : null
+  const direct = location.pathname.endsWith('/arithmetic-106.html')
+    ? 'openC2'
+    : location.pathname.endsWith('/cohomology-105.html')
+      ? 'openC1'
+      : location.pathname.endsWith('/qed-104.html')
+        ? 'openQED'
+        : location.pathname.endsWith('/proof-103.html')
+          ? 'openDiagramProof'
+          : null
   if (direct && !location.hash) {
     $('benchTab').click()
     $(direct).click()

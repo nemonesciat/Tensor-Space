@@ -1,3 +1,4 @@
+import { arithmeticUI } from './arithmetic-ui.ts'
 import { cohomologyUI } from './cohomology.ts'
 import { feynmanUI } from './feynman.ts'
 import { proofDiagram } from './diagram-proof.ts'
@@ -509,7 +510,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   notebookUI()
   algebraUI()
   bianchiUI()
-  const cochains = cohomologyUI(insertLab)
+  const integers = arithmeticUI(
+    insertLab,
+    () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
+  )
+  $('openC2').onclick = integers.open
+  const cochains = cohomologyUI(insertLab, integers.fromDegree)
   $('openC1').onclick = cochains.open
   const openQED = feynmanUI(insertLab, cochains.fromGraph)
   $('openQED').onclick = openQED
