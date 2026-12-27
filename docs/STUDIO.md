@@ -205,3 +205,14 @@ Inspection follows evaluated values. Draft source must be run first. A laborator
 Run **B = stretch(2,3,4)** and select B. The first two rows have squared area 36. Change 3 to 4 and run again to get 64. Proof compares the Gram determinant with a sum of squared minors on the stored binary values. For higher ranks the last axis supplies columns and the preceding axes flatten into rows. The calculation uses the ordinary coordinate dot product, up to 32 columns. A single row gives its squared norm.
 
 **Snapshot JSON** records the input for TensorScript. **Lean equations** exports scaled integer equalities for that sample. Run Lean separately for verification. The operation counts describe the two formulas and do not measure runtime or prove optimality. [TensorScript replay guide](https://github.com/nemonesciat/TensorScript/wiki/Linked-Objects)
+
+## Observation Laboratory
+
+Open **Build → Observation Laboratory**. The lab can pop out to another display. Project saves include the full sample, visible mask, quantity and prices.
+
+* Start with Shear and Symmetry. Reveal (1,2) and (2,1). The disagreement settles the question even though 128 matrices remain. Hide either read to see two compatible matrices with opposite answers.
+* Switch to Zero row, hide all entries and choose Determinant. Reveal the first row. Three zeroes force a zero determinant. A single fixed observer for the entire binary family needs all nine positions.
+* Under Trace, increase the price of (1,1). Suggested read considers relevant entries and scores how many pairs with different answers a read separates per unit price. This heuristic uses only public data and revealed entries.
+* Choose **Use linked 3 × 3** to take an independent snapshot. At each position the two possible values are zero and a known level. Imported nonzero values become public levels, and zero entries use level one. This is a finite promise about the input.
+
+Visible cost prices the current mask. Hindsight uses the full sample to find a cheapest extra certificate. Fixed cost is the minimum price for one mask sufficient on all 512 inputs. These counts exclude the work of setting up and running the observer. Export includes hidden values. Use **TensorScript JSON** and run `tsr reconstruct experiment.observer.json` to replay the experiment.

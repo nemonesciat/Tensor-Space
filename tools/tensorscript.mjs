@@ -232,3 +232,7 @@ for (const name of ['descent', 'descent-examples']) {
 const observation = JSON.parse(readFileSync(target + 'observation-pin.json', 'utf8'))
 if (digest(readFileSync(target + 'observation.ts', 'utf8')) !== observation.sha)
   throw Error('Observation differs from ' + observation.commit)
+
+const reconstruction = JSON.parse(readFileSync(target + 'reconstruct-pin.json', 'utf8'))
+if (digest(readFileSync(target + 'reconstruct.ts', 'utf8')) !== reconstruction.sha)
+  throw Error('Reconstruction differs from ' + reconstruction.commit)

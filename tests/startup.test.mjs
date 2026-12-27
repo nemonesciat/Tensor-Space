@@ -1587,3 +1587,61 @@ test('the release bundle loads a map, binds Workbench and opens geometry labs', 
     w.close()
   }
 })
+
+test('observation lab compares indistinguishable matrices, prices and linked imports', async () => {
+  const { w, el, errors } = syntheticWorkbench('observe-112.html')
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const panel = el('observerLab'),
+      q = (k) => panel.querySelector('[data-' + k + ']')
+    assert.equal(panel.hidden, false)
+    assert.equal(q('pair').children.length, 2)
+    const cells = q('grid').children
+    cells[1].click()
+    cells[3].click()
+    assert.match(q('result').textContent, /false/)
+    assert.equal(q('step').disabled, true)
+    q('hide').click()
+    function change(field, value) {
+      field.value = value
+      field.dispatchEvent(new w.Event('change'))
+    }
+    change(q('quantity'), 'trace')
+    assert.match(q('step').textContent, /1,1/)
+    change(q('prices').querySelector('input'), '8')
+    assert.match(q('step').textContent, /2,2/)
+    q('step').click()
+    const source = el('benchSource')
+    source.value = 'X = stretch(2,3,4)'
+    source.dispatchEvent(new w.Event('input'))
+    el('runBench').click()
+    el('benchCards').querySelector('[title^="X ="]').click()
+    q('import').click()
+    assert.match(q('source').textContent, /X ·/)
+    for (let i = 0; i < 3; i++) q('step').click()
+    assert.match(q('result').textContent, /Determined · 9/)
+    assert.equal(q('meter').querySelector('b').textContent, '10')
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.URL.revokeObjectURL = () => {}
+    w.HTMLAnchorElement.prototype.click = () => {}
+    q('export').click()
+    assert.deepEqual(JSON.parse(await saved.text()).visible, [4, 8, 0])
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    q('hide').click()
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { get: () => [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.match(q('result').textContent, /Determined · 9/)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})

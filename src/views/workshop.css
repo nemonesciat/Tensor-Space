@@ -421,3 +421,24 @@
 #bench .linkedObject td {text-align:right;padding:7px;border-bottom:1px solid #304456}
 #bench .linkedObject td:first-child {text-align:left}
 #bench .linkedObject tr:first-child {color:#84c4e7}
+
+.obsLab { container-type:inline-size; min-width:0; overflow-wrap:anywhere }
+.obsLab .controls {display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.obsLayout,.obsPair,.obsGrid {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.obsLayout section {background:#0a1626;border:1px solid #294258;padding:16px;border-radius:12px;min-width:0}
+.obsLab h3 {color:#7ee9d4;font-size:15px;margin:4px 0 12px}
+.obsLab p {color:#bed0e3;line-height:1.5}
+.obsGrid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.obsGrid button {display:grid;justify-items:center;gap:5px;padding:10px 2px;white-space:normal;font:13px Consolas,monospace}
+.obsGrid button strong,.obsLab [data-result]{font-size:20px;color:#e0f1ff}
+.obsGrid button[aria-pressed=true],.obsPair .read {background:#11433f;color:#91ffe5;border-color:#54decb}
+.obsGrid label {display:grid; gap:5px;font-size:11px}
+.obsGrid input {width:100%;min-width:0}
+.obsPair {text-align:center;font:14px Consolas,monospace}
+.obsPair span {background:#172739;border-radius:4px;padding:6px 0}
+.obsPair .diff {color:#ffcd82;background:#453320}
+.obsLab [data-meter] div {display:grid;grid-template-columns:120px 1fr 40px;align-items:center;gap:7px;margin:10px 0}
+.obsLab progress {accent-color:#6be6cf;width:100%;height:10px}
+.obsLab details {margin-top:14px}
+.obsLab summary {cursor:pointer;color:#85d9ff}
+@container (max-width:680px) { .obsLayout {grid-template-columns:minmax(0,1fr)} }

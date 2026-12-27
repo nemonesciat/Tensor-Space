@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Observation Laboratory · 0.112](https://nemonesciat.github.io/Tensor-Space/observe-112.html) · Reveal tensor entries, compare witnesses and price the reads. [Experiment guide](docs/STUDIO.md#observation-laboratory)
+
 [Linked objects · 0.111](https://nemonesciat.github.io/Tensor-Space/linked-111.html) · Select a tensor, compare its geometry and entries, and export a reproducible calculation to Lean. [Guide](docs/STUDIO.md#linked-objects)
 
 [Multi-Display Studio · 0.110](https://nemonesciat.github.io/Tensor-Space/displays-110.html) · Choose Three screens, move the render and code windows to other monitors, then save a named layout. [Display guide](docs/STUDIO.md#multi-display-studio)
