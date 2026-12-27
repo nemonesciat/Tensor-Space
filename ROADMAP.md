@@ -60,6 +60,8 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 ### S2 · Interchangeable editors and a movable studio
 
+0.110 adds synchronized multi-window editing, named browser layouts and a project display plan. Next investigate portable monitor remapping and linked sessions with explicit conflict handling.
+
 **First S2 release** · Workbench objects now have sphere, chart, components, expression, dependency and measurement views. The linked probe is a direction on the unit sphere. Pins refer to a scoped name. The layout, floating groups and cameras are project data. See [the walkthrough and limits](docs/STUDIO.md). Version 0.95 adds Atlas, Gluing, Curvature and Results to the same movable layout. Explorer groups five specialized tools and accepts a map snapshot in Model. Version 0.96 adds [Explorer World](docs/STUDIO.md#explorer-world) with independently placed Cartesian tensor snapshots and common-probe replay. Model remains a separate surface workspace. Version 0.97 connects named World objects to the schematic, adds typed wiring and replay, and brings zoom controls to both boards. Version 0.98 adds [Find](docs/STUDIO.md#find-in-tensor-space) for scoped objects, views, tools and laboratories. Keyboard navigation is covered by synthetic tests. Real-screen checks for focus, layout and pointer interactions remain open.
 
 Treat Workbench as the project entrance. Give each area an editor selector, an object selector, a link or pin control and a local toolbar. Expose a searchable object tree grouped by type, collection, dependency or recent use. Support user ordering, filters, rename, hide, isolate and keyboard alternatives to dragging. A lab opens a saved arrangement of ordinary editors and tools.

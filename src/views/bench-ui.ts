@@ -1,3 +1,4 @@
+import { studioElement } from './lab-window.ts'
 import { descentUI } from './sections-descent.ts'
 import { coverUI } from './sections-cover.ts'
 import { sectionUI } from './sections-ui.ts'
@@ -88,7 +89,7 @@ import {
   reconnect,
   type NodeResult,
 } from '../schematic/schematic.ts'
-const $ = (id: string) => document.getElementById(id)!
+const $ = (id: string) => studioElement(id)
 const input = (id: string) => $(id) as HTMLInputElement
 const fmt = (x: number) => String(+x.toPrecision(5))
 const color = {
@@ -646,7 +647,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   const viewport = objectView((index) => {
     paintProbe.highlight(index)
     const n = nodes.find((n) => n.name === selected)
-    const detail = document.getElementById('componentDetail')
+    const detail = studioElement('componentDetail')
     if (detail && n)
       detail.textContent =
         index < 0 ? '' : n.name + '[' + indices(n, index) + '] = ' + n.value[index]
@@ -849,6 +850,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
     edit.onclick = () => {
       const lines = scene.source.split('\n'),
         start = lines.slice(0, n.line - 1).reduce((s, l) => s + l.length + 1, 0)
+      $('benchDock').dispatchEvent(new Event('show-live-source'))
       source.focus()
       source.setSelectionRange(start, start + lines[n.line - 1].length)
     }
@@ -1337,7 +1339,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       motion.open(true)
       inspect()
     }
-    const floating = $('benchSurface').querySelector('.floating')
+    const floating =
+      $('benchSurface').querySelector('.floating') ||
+      $('probePane').ownerDocument !== document ||
+      $('diagramWindow').ownerDocument !== document
     if (!floating) $('bothPanes').click()
     $('probeFit').click()
     $('sumView').click()
@@ -1491,7 +1496,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   }
   input('findOp').oninput = catalog
   $('closeAdd').onclick = () => dialog.close()
-  window.addEventListener('keydown', (e) => {
+  function boardKey(e: KeyboardEvent) {
     if (
       root.classList.contains('worldActive') ||
       root.hidden ||
@@ -1556,6 +1561,10 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       e.preventDefault()
       $('addNode').click()
     }
+  }
+  window.addEventListener('keydown', boardKey)
+  $('diagramWindow').addEventListener('keydown', (e) => {
+    if ($('diagramWindow').ownerDocument !== document) boardKey(e)
   })
   $('saveBench').onclick = () => {
     if (clean()) downloadScene(scene, 'tensor-schematic.json')

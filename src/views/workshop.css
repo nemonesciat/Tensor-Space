@@ -360,3 +360,31 @@
     grid-column: 2;
   }
 }
+
+/* Companion windows share one Workbench. Reclaim the vacated flex tracks. */
+#benchSurface:is(.externalGraph,.externalRender) #plotHandle,
+#benchPanels.externalSource #dockHandle {display:none}
+#benchSurface.externalGraph #probePane {flex:1;min-height:0}
+#benchSurface.externalRender #diagramWindow {flex:1;min-height:0}
+#benchPanels:not(.externalSource):has(.externalGraph.externalRender) #benchSurface {display:none}
+#benchPanels:has(.externalGraph.externalRender) #benchDock {flex:1;width:100%}
+#benchPanels.externalSource .externalGraph.externalRender::after {
+ content:'All three views are in companion windows. Use Layout → Displays to return them.';
+ margin:auto;color:var(--dim);padding:24px;
+}
+#displayDialog {
+ box-sizing:border-box;width:min(550px,95vw);max-height:92dvh;overflow:auto;color:#e5f3ff;
+ border:1px solid #34536d;background:#0b1725;border-radius:16px;padding:22px;
+ box-shadow:0 24px 80px #0009
+}
+#displayDialog::backdrop {background:#02081499}
+#displayDialog .displayTitle,#displayDialog .displayRow {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0}
+#displayDialog .displayTitle {justify-content:space-between;font-size:20px;color:var(--mint)}
+#displayDialog .displayCard {padding:12px;background:#112437;border-radius:10px;border:1px solid #233f56}
+#displayDialog .displayCard div,#displayDialog input,#displayDialog select {flex:1;min-width:120px}
+#displayDialog input {background:#08121f;border:1px solid #395971;border-radius:7px;color:white;padding:9px}
+#displayDialog small {display:block;color:#aec4d7;line-height:1.45;margin-top:3px}
+#displayDialog [data-rows] {margin:16px 0}
+#displayDialog [data-message] {color:#ffce8d;margin-top:10px}
+#displayDialog hr {border:0;border-top:1px solid #284458;margin:18px 0}
+#displayDialog :is([data-three],[data-load]) {background:#73e4d0;color:#041927}

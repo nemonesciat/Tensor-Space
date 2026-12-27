@@ -1,4 +1,4 @@
-import { labWindow } from './lab-window.ts'
+import { labWindow, corePanels, displays } from './lab-window.ts'
 type Bounds = { x: number; y: number; w: number; h: number }
 export function constrain(b: Bounds, width: number, height: number) {
   const w = Math.min(width - 8, Math.max(300, b.w)),
@@ -89,7 +89,7 @@ export function toolbox(
   head.append(handle)
   maximize.dataset.maximize = ''
   const external =
-    standalone && panel.querySelector(':scope > .kit.experiment')
+    corePanels.includes(panel.id) || (standalone && panel.querySelector(':scope > .kit.experiment'))
       ? labWindow(panel, title, head)
       : undefined
   if (standalone) head.append(maximize)
@@ -141,6 +141,10 @@ export function toolbox(
     save()
   }
   function open() {
+    if (panel.id === 'tsrLab' && panel.closest('#benchDock')) {
+      panel.ownerDocument.defaultView?.focus()
+      return
+    }
     if (external?.away()) {
       external.focus()
       return
@@ -284,6 +288,7 @@ export function installToolboxes() {
     reset.textContent = 'Dock all'
     reset.title = 'Return all floating tools in this workspace'
     reset.onclick = () => {
+      if (root.id === 'bench') for (const d of displays.values()) d.restore()
       for (const [node, restore] of panels) if (root.contains(node)) restore()
     }
     target.append(reset)

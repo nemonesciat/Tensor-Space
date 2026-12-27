@@ -1,7 +1,8 @@
+import { studioElement } from './lab-window.ts'
 import { indices, products, sizes } from '../project/components.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
 import { studioFile, check } from '../project/archive.ts'
-const get = (id: string) => document.getElementById(id)!
+const get = (id: string) => studioElement(id)
 const fmt = (v: number) => String(+v.toPrecision(6))
 function button(label: string, click: () => void) {
   const b = document.createElement('button')

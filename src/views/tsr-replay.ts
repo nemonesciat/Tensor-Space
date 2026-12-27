@@ -1,3 +1,4 @@
+import { studioElement } from './lab-window.ts'
 import { advance } from '../tensorscript/recurrent.ts'
 import { literal, type Program, type Result } from '../tensorscript/core.ts'
 import { button, el } from '../workshops/ui.ts'
@@ -54,7 +55,7 @@ export function recurrence(
   const load = button('Inspect this tick', () => {
     source.value = frames[index]
     source.dispatchEvent(new Event('input'))
-    document.querySelector<HTMLButtonElement>('#tsrLab .prep')!.click()
+    studioElement('tsrLab').querySelector<HTMLButtonElement>('.prep')!.click()
   })
   function draw() {
     prev.disabled = !index

@@ -1,3 +1,4 @@
+import { studioElement } from './lab-window.ts'
 import { lab, type Insert } from './lab-kit.ts'
 import { plate } from './feedback-plate.ts'
 import { inspectStep, sampledLift } from '../tensorscript/fields/feedback.ts'
@@ -186,12 +187,12 @@ export function feedbackUI(insert: Insert) {
       const menu = document.getElementById('labMenu') as HTMLSelectElement
       menu.value = 'tsrLab'
       menu.dispatchEvent(new Event('change'))
-      const choose = document.querySelector<HTMLSelectElement>('#tsrLab select.experiment')!
+      const choose = studioElement('tsrLab').querySelector<HTMLSelectElement>('select.experiment')!
       choose.value = text === code ? 'memory-angle' : 'recurrent'
       choose.dispatchEvent(new Event('change'))
       return
     }
-    const source = document.querySelector<HTMLTextAreaElement>('#tsrLab textarea')!
+    const source = studioElement('tsrLab').querySelector<HTMLTextAreaElement>('textarea')!
     if (
       source.value !== text &&
       source.value.trim() &&
@@ -203,7 +204,7 @@ export function feedbackUI(insert: Insert) {
     menu.dispatchEvent(new Event('change'))
     source.value = text
     source.dispatchEvent(new Event('input'))
-    document.querySelector<HTMLButtonElement>('#tsrLab .prep')!.click()
+    studioElement('tsrLab').querySelector<HTMLButtonElement>('.prep')!.click()
   }
   q('[data-run]').onclick = () => editor(code)
   const selected = () =>

@@ -119,6 +119,108 @@ test('C2 switches primes and powers, edits lattice data and sends snapshots', ()
     w.close()
   }
 })
+test('display studio shares the live schematic and restores named and project layouts', async () => {
+  const { w, el, errors } = syntheticWorkbench('displays-110.html')
+  const children = []
+  let blocked = true
+  w.open = (_url, _name, features) => {
+    if (blocked && children.length === 1) return null
+    const x = new JSDOM('<!doctype html><html><head></head><body></body></html>').window
+    x.features = features
+    x.addEventListener('error', (e) => errors.push(e.message))
+    children.push(x)
+    return x
+  }
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const dialog = el('displayDialog'),
+      q = (k) => dialog.querySelector('[data-' + k + ']')
+    assert.equal(dialog.open, true)
+    const source = el('benchSource'),
+      run = el('runBench'),
+      render = el('probePane'),
+      formula = el('nodeFormula'),
+      graph = el('diagramWindow')
+    q('three').click()
+    assert.match(q('message').textContent, /blocked/)
+    blocked = false
+    q('panel="benchDock"').click()
+    assert.equal(children.length, 2)
+    assert.equal(render.ownerDocument, children[0].document)
+    assert.equal(source.ownerDocument, children[1].document)
+    assert.equal(graph.ownerDocument, w.document)
+    source.value = 'TestMap = shear(2)\nOther = rotate(1)'
+    source.dispatchEvent(new w.Event('input'))
+    run.click()
+    assert.ok(graph.querySelector('[data-name="TestMap"]'))
+    assert.match(formula.textContent, /TestMap|Other/)
+    const script = el('tsrLab'),
+      ts = script.querySelector('textarea')
+    const tabs = children[1].document.querySelectorAll('.codeTabs button')
+    tabs[1].click()
+    assert.equal(script.ownerDocument, source.ownerDocument)
+    graph.querySelector('[title^="Other ="]').click()
+    await Promise.resolve()
+    assert.match(formula.textContent, /Other/)
+    assert.match(children[1].document.querySelector('.codeTabs small').textContent, /Other/)
+    ts.value = '# My independent draft'
+    tabs[0].click()
+    assert.equal(ts.value, '# My independent draft')
+    assert.equal(script.ownerDocument, w.document)
+    tabs[1].click()
+    q('name').value = 'Research'
+    q('save').click()
+    assert.match(q('list').textContent, /Research/)
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.URL.revokeObjectURL = () => {}
+    w.HTMLAnchorElement.prototype.click = () => {}
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    assert.ok(saved, project.querySelector('[role=status]').textContent)
+    const record = JSON.parse(await saved.text())
+    assert.deepEqual(record.sections.displays.map((r) => r.id).sort(), ['benchDock', 'probePane'])
+    q('home').click()
+    assert.equal(el('benchSource'), source)
+    assert.equal(el('tsrLab'), script)
+    assert.equal(ts.value, '# My independent draft')
+    q('load').click()
+    assert.equal(children.length, 4)
+    assert.equal(script.ownerDocument, source.ownerDocument)
+    assert.match(children[2].features, /left=/)
+    assert.equal(source.value, 'TestMap = shear(2)\nOther = rotate(1)')
+    q('home').click()
+    q('panel="diagramWindow"').click()
+    assert.equal(graph.ownerDocument, children[4].document)
+    source.value = 'NextMap = shear(1)'
+    run.click()
+    assert.ok(graph.querySelector('[data-name="NextMap"]'))
+    q('home').click()
+    q('close').click()
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { get: () => [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.equal(project.open, false, project.querySelector('[role=status]').textContent)
+    assert.equal(children.length, 5)
+    assert.equal(el('restoreDisplays').hidden, false)
+    el('restoreDisplays').click()
+    q('load').click()
+    assert.equal(children.length, 7)
+    assert.equal(source.value, 'TestMap = shear(2)\nOther = rotate(1)')
+    q('home').click()
+    assert.deepEqual(errors, [])
+  } finally {
+    for (const x of children) x.close()
+    w.close()
+  }
+})
+
 test('descent propagates, diagnoses, probes and returns the original panel across documents', () => {
   const { w, el, errors } = syntheticWorkbench('descent-109.html')
   const child = new JSDOM('<!doctype html><html><head></head><body></body></html>').window

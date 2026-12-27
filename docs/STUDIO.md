@@ -174,4 +174,19 @@ Open Labs → Sheaves and descent. Propagate the seed around the reflected loop.
 
 ## Working across screens
 
-Choose Pop out in a supported experiment, allow the site to open a window if prompted, then move it with the operating system. Keep the main project open. Use Return to studio or close the child window to return the live panel. Multiple lab windows use one running project. Independent tabs do not synchronize, and monitor placement is not saved. Save work before closing or reloading the project.
+Choose Pop out in a supported experiment, allow the site to open a window if prompted, then move it with the operating system. Keep the main project open. Use Return to studio or close the child window to return the live panel. Multiple lab windows use one running project. Independent tabs have separate state. Save work before closing or reloading the project.
+
+## Multi-Display Studio
+
+Choose **Workbench → Layout → Displays…** and then **Three screens**. The schematic stays in the project window. Move the 3D render to another monitor and the code window to a third. Press **Done** to resume editing the schematic. If a popup is blocked, click **Retry** on the affected row. You can also pop out individual panels and labs. Use **Return to studio** or close a companion window to dock it.
+
+**Schematic source** edits the actual graph. Run or press Ctrl+Enter to update it. The live readout follows the selected object. **TensorScript** uses its own program. Use its insert or snapshot commands to send supported values to the schematic. The two editors preserve independent drafts. If the lab is already open, the tab focuses that instance. Close its separate panel to use it inside the code window.
+
+### Save and restore
+
+1. Move and resize the companion windows. Open Displays, enter a name and click **Save layout**. Saving under the same name updates the arrangement.
+2. To reuse a layout in any project in this browser, choose its name and click **Restore**. Named layouts store the companion panel list, sizes and positions. They do not save mathematical work.
+3. Use Project to save the work, including the current display plan. Opening the file stages the plan. Choose **Restore displays… → Restore** to request those windows. Older projects start without a plan.
+4. Use **Bring all back** to work on one screen again.
+
+The main browser window stays where you put it. Browsers can adjust positions, open a tab instead of a window, or require a click per window. Move windows manually if the suggested locations are unavailable. A project file with a display plan contains window coordinates and sizes. Bring all windows back before exporting if you want to omit those details.

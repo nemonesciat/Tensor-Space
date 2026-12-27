@@ -1,4 +1,5 @@
-const get = (id: string) => document.getElementById(id)!
+import { studioElement } from './lab-window.ts'
+const get = (id: string) => studioElement(id)
 export type Action = [string, () => void]
 export function menuPosition(
   x: number,
@@ -26,7 +27,14 @@ export function contextActions() {
     parent.append(b)
     return b
   }
-  function display(label: string, actions: Action[], x: number, y: number) {
+  function display(
+    label: string,
+    actions: Action[],
+    x: number,
+    y: number,
+    owner: Document = document,
+  ) {
+    if (popup.ownerDocument !== owner) owner.body.append(popup)
     popup.replaceChildren()
     const title = document.createElement('strong')
     title.textContent = label
@@ -39,8 +47,8 @@ export function contextActions() {
       y,
       popup.offsetWidth,
       popup.offsetHeight,
-      innerWidth,
-      innerHeight,
+      owner.defaultView!.innerWidth,
+      owner.defaultView!.innerHeight,
     )
     popup.style.left = left + 'px'
     popup.style.top = top + 'px'
@@ -57,7 +65,7 @@ export function contextActions() {
         ? 0
         : e.key === 'End'
           ? n - 1
-          : (buttons.indexOf(document.activeElement as HTMLButtonElement) +
+          : (buttons.indexOf(popup.ownerDocument.activeElement as HTMLButtonElement) +
               (e.key === 'ArrowDown' ? 1 : -1) +
               n) %
             n
@@ -160,6 +168,7 @@ export function viewActions(
       list,
       x,
       y,
+      (plotMode ? world : graph).ownerDocument,
     )
   }
   for (const surface of [graph, world, get('objectBody')]) {

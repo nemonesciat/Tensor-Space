@@ -1,10 +1,13 @@
+import { studioElement } from './lab-window.ts'
+import { multiDisplay } from './multi-display.ts'
+import { displays } from './lab-window.ts'
 import { commands } from './commands.ts'
 import { explorerWorld, worldEligible } from './world-ui.ts'
 import { button, tag } from './studio-editors.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
 import { studioFile, check } from '../project/archive.ts'
 
-const get = (id: string) => document.getElementById(id)!
+const get = (id: string) => studioElement(id)
 export function workshop(place?: (v: number[]) => void) {
   const bench = get('bench'),
     top = bench.querySelector<HTMLElement>('.benchBar')!,
@@ -120,6 +123,12 @@ export function workshop(place?: (v: number[]) => void) {
   bench.prepend(strip)
   const focus = ['Workshop', 'Schematic', '3D view', 'Source']
   const switchTo = (i: number) => {
+    const away = displays.get(['', 'diagramWindow', 'probePane', 'benchDock'][i])
+    if (away?.away()) {
+      expand()
+      away.focus()
+      return
+    }
     if (bench.classList.contains('studioMode')) bench.dispatchEvent(new Event('leave-studio'))
     expand()
     bench.dataset.focus = String(i)
@@ -214,7 +223,9 @@ export function workshop(place?: (v: number[]) => void) {
   )
   geometry.className = 'on'
   make('Labs', [geometry, ...labs])
+  const screens = multiDisplay(() => switchTo(0))
   make('Layout', [
+    screens,
     ...ids(
       'showObjects',
       'workspacePreset',

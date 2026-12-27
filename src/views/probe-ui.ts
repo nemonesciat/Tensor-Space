@@ -1,3 +1,4 @@
+import { studioElement } from './lab-window.ts'
 import { studioFile, check } from '../project/archive.ts'
 import { zeroPairs } from '../schematic/compounds.ts'
 import { Vector3 as V } from 'three'
@@ -6,7 +7,7 @@ import { measure, action, frame, formula } from '../schematic/probe.ts'
 import { aimAlong, captureProjection } from '../schematic/camera.ts'
 import { projectionMenu, type SplitView } from './camera-ui.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
-const $ = (id: string) => document.getElementById(id)!
+const $ = (id: string) => studioElement(id)
 const palette = ['#55ddff', '#ffbd66', '#bc96ff', '#72efd0', '#ff95b6']
 const fmt = (n: number) => String(+n.toPrecision(4))
 const vec = (v: V) => '(' + v.toArray().map(fmt).join(', ') + ')'
@@ -499,14 +500,14 @@ export function probeUI(pause: () => void, split: SplitView) {
         const b = document.createElement('button')
         b.textContent = 'Σ ' + key + ' · trace wires'
         const highlight = (on: boolean) => {
-          for (const card of document.querySelectorAll<HTMLElement>('#benchCards .mathCard')) {
+          for (const card of $('benchCards').querySelectorAll<HTMLElement>('.mathCard')) {
             const name = card.dataset.name!
             card.classList.toggle(
               'traced',
               on && n.args.some((v, i) => v === name && n.indices!.slots[i].includes(key)),
             )
           }
-          for (const wire of document.querySelectorAll<SVGPathElement>('#cables path'))
+          for (const wire of $('cables').querySelectorAll<SVGPathElement>('path'))
             wire.classList.toggle(
               'traced',
               on &&

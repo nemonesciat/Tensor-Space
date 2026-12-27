@@ -1,8 +1,9 @@
+import { studioElement } from './lab-window.ts'
 import { registry } from './geometry-link.ts'
 import { studioFile, check, limit, text } from '../project/archive.ts'
 import { closeWindows, showWindow, windowLayout, prepareWindows, toolbox } from './toolboxes.ts'
 import type { NodeResult } from '../schematic/schematic.ts'
-const get = (id: string) => document.getElementById(id)!
+const get = (id: string) => studioElement(id)
 const tabs = ['benchTab', 'network', 'spaces', 'branchTab', 'curvature', 'modelTab', 'proofTab']
 const layouts = ['bothPanes', 'graphPane', 'plotPane']
 export function projectUI(network: () => string[], pick: (name: string) => void) {
