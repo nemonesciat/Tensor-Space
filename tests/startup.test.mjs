@@ -119,6 +119,72 @@ test('C2 switches primes and powers, edits lattice data and sends snapshots', ()
     w.close()
   }
 })
+test('linked views follow, pin by identity, detach and reject name reuse', async () => {
+  const { w, el, errors } = syntheticWorkbench('linked-111.html')
+  const child = new JSDOM('<!doctype html><html><head></head><body></body></html>').window
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    await Promise.resolve()
+    const proof = el('linkedProof'),
+      components = el('linkedComponents')
+    assert.equal(proof.hidden, false)
+    assert.equal(components.hidden, false)
+    for (const p of w.document.querySelectorAll('.kit.experiment'))
+      assert.ok(p.parentElement.querySelector('.linkedObject'), p.parentElement.id)
+    const source = el('benchSource')
+    function run(text) {
+      source.value = text
+      source.dispatchEvent(new w.Event('input'))
+      el('runBench').click()
+    }
+    const click = (name) =>
+      el('benchCards')
+        .querySelector('[title^="' + name + ' ="]')
+        .click()
+    run('A = shear(2)\nB = stretch(2,3,4)')
+    click('B')
+    assert.match(proof.querySelector('.linkResult').textContent, / = 36$/)
+    const pin = () => proof.querySelector('[title="Keep this identity in this panel"]').click()
+    pin()
+    click('A')
+    assert.match(components.querySelector('.linkedObject summary').textContent, /A  \//)
+    assert.match(proof.querySelector('summary').textContent, /Pinned · B/)
+    w.open = () => child
+    proof.querySelector('.floatHead button').click()
+    assert.equal(proof.ownerDocument, child.document)
+    run('A = shear(2)\nB = stretch(2,4,4)')
+    assert.match(proof.querySelector('.linkResult').textContent, / = 64$/)
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.URL.revokeObjectURL = () => {}
+    w.HTMLAnchorElement.prototype.click = () => {}
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    assert.ok(saved, project.querySelector('[role=status]').textContent)
+    run('A = shear(2)')
+    run('A = shear(2)\nB = stretch(2,3,4)')
+    assert.match(proof.querySelector('summary').textContent, /unavailable/)
+    assert.equal(proof.querySelector('.linkResult'), null)
+    child.dispatchEvent(new child.Event('pagehide'))
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { get: () => [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.equal(project.open, false, project.querySelector('[role=status]').textContent)
+    await Promise.resolve()
+    assert.match(proof.querySelector('.linkResult').textContent, / = 64$/)
+    assert.deepEqual(errors, [])
+  } finally {
+    child.close()
+    w.close()
+  }
+})
+
 test('display studio shares the live schematic and restores named and project layouts', async () => {
   const { w, el, errors } = syntheticWorkbench('displays-110.html')
   const children = []
@@ -213,6 +279,19 @@ test('display studio shares the live schematic and restores named and project la
     q('load').click()
     assert.equal(children.length, 7)
     assert.equal(source.value, 'TestMap = shear(2)\nOther = rotate(1)')
+    q('linked').click()
+    assert.equal(render.ownerDocument, w.document)
+    assert.equal(children.length, 9)
+    graph.querySelector('[title^="TestMap ="]').click()
+    await Promise.resolve()
+    assert.match(
+      children[7].document.querySelector('#linkedComponents summary').textContent,
+      /TestMap/,
+    )
+    assert.match(
+      children[8].document.querySelector('#linkedProof .linkResult').textContent,
+      / = 1$/,
+    )
     q('home').click()
     assert.deepEqual(errors, [])
   } finally {

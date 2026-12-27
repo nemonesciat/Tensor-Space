@@ -60,6 +60,11 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 ### S2 · Interchangeable editors and a movable studio
 
+**0.111.** Laboratory inspectors and companion displays follow one Workbench selection with optional per-panel identity pins. Compare exact Gram and minor calculations and export a snapshot for Lean. [Linked objects](docs/STUDIO.md#linked-objects)
+
+**Next experiment.** Build an observation studio for a finite cover. Compare a fixed seam scan with adaptive queries. Record the input promises, inspected entries and a mismatched restriction as a witness. Separate detecting failure, constructing a global section and repairing data. Track setup, repeated reads and invalidation separately, and require independent lower bounds for optimality claims. [Instrument cost research note](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/notes/visibility/instrument-cost.md)
+
+
 0.110 adds synchronized multi-window editing, named browser layouts and a project display plan. Next investigate portable monitor remapping and linked sessions with explicit conflict handling.
 
 **First S2 release** · Workbench objects now have sphere, chart, components, expression, dependency and measurement views. The linked probe is a direction on the unit sphere. Pins refer to a scoped name. The layout, floating groups and cameras are project data. See [the walkthrough and limits](docs/STUDIO.md). Version 0.95 adds Atlas, Gluing, Curvature and Results to the same movable layout. Explorer groups five specialized tools and accepts a map snapshot in Model. Version 0.96 adds [Explorer World](docs/STUDIO.md#explorer-world) with independently placed Cartesian tensor snapshots and common-probe replay. Model remains a separate surface workspace. Version 0.97 connects named World objects to the schematic, adds typed wiring and replay, and brings zoom controls to both boards. Version 0.98 adds [Find](docs/STUDIO.md#find-in-tensor-space) for scoped objects, views, tools and laboratories. Keyboard navigation is covered by synthetic tests. Real-screen checks for focus, layout and pointer interactions remain open.

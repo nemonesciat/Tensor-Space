@@ -190,3 +190,18 @@ Choose **Workbench → Layout → Displays…** and then **Three screens**. The 
 4. Use **Bring all back** to work on one screen again.
 
 The main browser window stays where you put it. Browsers can adjust positions, open a tab instead of a window, or require a click per window. Move windows manually if the suggested locations are unavailable. A project file with a display plan contains window coordinates and sizes. Bring all windows back before exporting if you want to omit those details.
+
+## Linked objects
+
+1. Select a top-level schematic node. Choose **Layout → Linked views** for two inspectors, or **Layout → Displays → Components + proof** to leave the Workbench geometry here and open two companions. Use Retry for any blocked window.
+2. Expand **Linked** in a laboratory or choose a view in either inspector. Try Geometry, Components, Expression, Chart, Measures, Schematic or Proof. Choosing a different object here changes the Workbench selection and releases the shared pin.
+3. **Pin here** keeps one panel on that identity while you select another object elsewhere. Edits to the pinned object still propagate. **Follow** returns to the shared target. A shared pin from the object list overrides ordinary selection until released. A deleted pin stays unavailable even if a new object takes its name. Return from a nested definition to Project to inspect top-level objects.
+4. Save the project to retain pins, modes and proof row choices. Save a display layout separately to reuse window positions across projects.
+
+Inspection follows evaluated values. Draft source must be run first. A laboratory keeps its own experiment until you explicitly use a compatible input. Discovery and Compare geometries can capture the target. Surface Sculptor and Arithmetic Modules can import an ordinary 3 × 3 Workbench map subject to their input checks.
+
+### Replay a calculation
+
+Run **B = stretch(2,3,4)** and select B. The first two rows have squared area 36. Change 3 to 4 and run again to get 64. Proof compares the Gram determinant with a sum of squared minors on the stored binary values. For higher ranks the last axis supplies columns and the preceding axes flatten into rows. The calculation uses the ordinary coordinate dot product, up to 32 columns. A single row gives its squared norm.
+
+**Snapshot JSON** records the input for TensorScript. **Lean equations** exports scaled integer equalities for that sample. Run Lean separately for verification. The operation counts describe the two formulas and do not measure runtime or prove optimality. [TensorScript replay guide](https://github.com/nemonesciat/TensorScript/wiki/Linked-Objects)

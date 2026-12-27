@@ -211,6 +211,7 @@ export function workshop(place?: (v: number[]) => void) {
     ),
     ...original.filter(
       (el) =>
+        el.id !== 'openLinked' &&
         !file.includes(el as HTMLElement) &&
         !actions.includes(el as HTMLElement) &&
         !labs.includes(el) &&
@@ -223,10 +224,12 @@ export function workshop(place?: (v: number[]) => void) {
   )
   geometry.className = 'on'
   make('Labs', [geometry, ...labs])
+  bench.dispatchEvent(new Event('install-linked-views'))
   const screens = multiDisplay(() => switchTo(0))
   make('Layout', [
     screens,
     ...ids(
+      'openLinked',
       'showObjects',
       'workspacePreset',
       'bothPanes',

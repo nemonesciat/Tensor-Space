@@ -7,12 +7,18 @@ const names: Record<string, string> = {
   probePane: '3D render',
   benchDock: 'Source & TensorScript',
   tsrLab: 'Dedicated TensorScript window',
+  linkedGeometry: 'Linked geometry',
+  linkedComponents: 'Linked components',
+  linkedProof: 'Linked proof',
 }
 const hints: Record<string, string> = {
   diagramWindow: 'Wire and select objects',
   probePane: 'Orbit and probe the selection',
   benchDock: 'Run edits on the live schematic',
   tsrLab: 'Separate .tsr program · insert results',
+  linkedGeometry: 'Orbit the shared object',
+  linkedComponents: 'Inspect entries and slices',
+  linkedProof: 'Check exact component identities',
 }
 const storage = 'tensor-space.displays.v1'
 type Profile = { name: string; windows: Placement[] }
@@ -45,7 +51,7 @@ export function multiDisplay(workshop: () => void) {
   dialog.setAttribute('aria-labelledby', 'displayTitle')
   dialog.innerHTML = `<div class="displayTitle"><strong id="displayTitle">Multi-Display Studio</strong><button data-close>Done</button></div>
  <p>Move each window to a monitor. Keep this project open.</p>
- <div class="displayRow"><button data-three>Three screens</button><button data-home>Bring all back</button></div>
+ <div class="displayRow"><button data-three>Three screens</button><button data-linked>Components + proof</button><button data-home>Bring all back</button></div>
  <small>Three screens keeps the schematic here and opens the 3D render and a tabbed Source / TensorScript editor separately.</small>
  <div data-rows></div>
  <div class="displayRow"><select data-labs aria-label="Additional laboratory"></select><button data-open>Pop out lab</button></div>
@@ -182,6 +188,16 @@ export function multiDisplay(workshop: () => void) {
     for (const box of rows) openOne(box.id, box)
     if (!rows.length) note('All views are in this window.')
   }
+  q('linked').onclick = () =>
+    apply(
+      ['linkedComponents', 'linkedProof'].map((id, i) => ({
+        id,
+        x: 50 + i * 60,
+        y: 50 + i * 60,
+        w: 800,
+        h: 720,
+      })),
+    )
   q('three').onclick = () => {
     home()
     normalize()

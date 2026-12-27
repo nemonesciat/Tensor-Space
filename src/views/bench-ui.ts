@@ -504,20 +504,23 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   stokesUI()
   filmUI()
   const atlasStudio = atlasUI(insertExample, (source) => openManifold(source, true))
+  const targetLink = labTarget(root)
+  $('openLinked').onclick = targetLink.open
+  function linkedMap(id: string) {
+    const n = targetLink.current(id)
+    return n?.kind === 'map' && !n.axes && n.value.length === 9 ? [...n.value] : undefined
+  }
   const placeMap = sculptorUI(
     insertExample,
     (source) => openManifold(source, true),
     atlasStudio,
-    () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
+    () => linkedMap('sculptorLab'),
   )
   flowUI(proofUI())
   notebookUI()
   algebraUI()
   bianchiUI()
-  const integers = arithmeticUI(
-    insertLab,
-    () => nodes.find((n) => n.name === selected && n.kind === 'map')?.value,
-  )
+  const integers = arithmeticUI(insertLab, () => linkedMap('arithmeticLab'))
   $('openC2').onclick = integers.open
   const cochains = cohomologyUI(insertLab, integers.fromDegree)
   $('openC1').onclick = cochains.open
@@ -536,13 +539,12 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   gluingUI()
   geodesicAtlasUI()
   neighborhoodUI()
-  const targetLink = labTarget(root)
   discoveryUI(
     () => {
       motion.stop()
       if (path.length) throw Error('Return to Project before sweeping.')
       if (!clean()) throw Error('Run or revert the Workbench draft before sweeping.')
-      return { source: scene.source, t: scene.t, selected: targetLink.name(selected) }
+      return { source: scene.source, t: scene.t, selected: targetLink.name('discoveryLab') }
     },
     (source, t, target, original) => {
       motion.stop()
@@ -590,7 +592,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
         source: scene.source,
         t: scene.t,
         layout: Object.fromEntries(positions),
-        selected: targetLink.name(selected),
+        selected: targetLink.name('diagramLab'),
       }
     },
     placeMap.shape,
@@ -714,8 +716,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
       pin.onclick = () => {
         targetLink.pin()
         status(
-          n.name +
-            ' pinned for Discovery and Compare geometries. Use Workbench in either lab to refresh.',
+          n.name + ' pinned for linked views. Use the lab’s apply control to capture a new input.',
         )
       }
       const save = el('button', 'Save tensor')

@@ -1,3 +1,4 @@
+import { linkedViews } from './linked-views.ts'
 import { validId } from '../schematic/identity.ts'
 import { studioFile, check } from '../project/archive.ts'
 import { button, tag } from './studio-editors.ts'
@@ -8,9 +9,18 @@ export function labTarget(root: HTMLElement) {
   let id = '',
     list: NodeResult[] = [],
     selected = ''
+  const links = linkedViews(root, () => id)
+  root.addEventListener('release-lab-target', () => {
+    id = ''
+    refresh()
+  })
   const rows: HTMLElement[] = []
   const find = () => list.find((n) => n.objectId === id)
   function refresh() {
+    links.refresh()
+    refreshRows()
+  }
+  function refreshRows() {
     for (const row of rows) {
       const current = find()
       const pin = row.querySelector('button')!
@@ -27,7 +37,7 @@ export function labTarget(root: HTMLElement) {
     const d = (e as CustomEvent).detail
     list = d.path.length ? [] : d.list
     selected = d.selected
-    refresh()
+    refreshRows()
   })
   studioFile.register(
     'labTarget',
@@ -48,7 +58,7 @@ export function labTarget(root: HTMLElement) {
   function attach(use: HTMLElement) {
     const row = tag('span', 'controls')
     row.title =
-      'Shared by Discovery and Diagram geometry. Use Workbench to recompute with the target.'
+      'Shared by linked views. Use Workbench to recompute. Local pins override the shared choice.'
     row.append(
       tag('small'),
       button('Pin selection', pin),
@@ -61,14 +71,13 @@ export function labTarget(root: HTMLElement) {
     use.after(row)
     refresh()
   }
-  function name(fallback: string) {
-    if (!id) return fallback
-    const n = find()
+  function name(lab: string) {
+    const n = links.current(lab)
     if (!n)
       throw Error(
         'Pinned tensor unavailable. Restore it, pin a new selection or release the target.',
       )
     return n.name
   }
-  return { name, attach, pin }
+  return { name, attach, pin, ...links }
 }

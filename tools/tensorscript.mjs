@@ -228,3 +228,7 @@ for (const name of ['descent', 'descent-examples']) {
   if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== descent.hashes[name])
     throw Error(name + ' differs from descent release ' + descent.commit)
 }
+
+const observation = JSON.parse(readFileSync(target + 'observation-pin.json', 'utf8'))
+if (digest(readFileSync(target + 'observation.ts', 'utf8')) !== observation.sha)
+  throw Error('Observation differs from ' + observation.commit)
