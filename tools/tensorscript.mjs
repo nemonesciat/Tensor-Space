@@ -210,3 +210,9 @@ for (const name of ['arithmetic', 'arithmetic-lean', 'module-input']) {
   if (digest(readFileSync(target + name + '.ts', 'utf8')) !== c2.hashes[name])
     throw Error(name + ' differs from C2 release ' + c2.commit)
 }
+
+const c3 = JSON.parse(readFileSync(target + 'c1/sections-pin.json', 'utf8'))
+for (const name of ['sections', 'section-examples']) {
+  if (digest(readFileSync(target + 'c1/' + name + '.ts', 'utf8')) !== c3.hashes[name])
+    throw Error(name + ' differs from C3 release ' + c3.commit)
+}

@@ -362,9 +362,9 @@ export function cohomologyUI(
   run(source, 1)
   return {
     open,
-    fromGraph: (s: string) => {
+    fromGraph: (s: string, k = 1) => {
       if (blocked()) throw Error('Run or revert your cohomology draft first.')
-      run(s, 1)
+      run(s, k)
       if (panel.hidden) open()
     },
   }

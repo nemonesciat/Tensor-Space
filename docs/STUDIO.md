@@ -155,3 +155,9 @@ Choose **Build → Arithmetic modules**. Start with evaluations at 2 and 14. The
 **Selected map** copies a 3×3 numerical Workbench map at its current parameter if all entries are safe integers. **Sheets → schematic** copies the applied matrix, Smith diagonal and residues as independent numerical snapshots. Export JSON for the full exact report and target. The .tsr file keeps the source, separate from prime settings and any imported cochain context. The bundled integer language expects a map A and optional target b. Use the TensorScript CLI for other names and the full current language.
 
 The Lean export consists of concrete change-of-basis identities. See the [arithmetic reference](https://github.com/nemonesciat/TensorScript/wiki/Arithmetic-Modules) for definitions, limits and independent checks.
+
+## C3 · Synthetic Geometry and Section Laboratory
+
+Open **Labs → Synthetic sections**. Enable CA in the twisted triangle, then click a basis vector or probe the excluded direction. Amber seams mark failed active tests. The dimension trail counts independent conditions in declaration order. Dragging a node only changes its drawing. Click two nodes to connect them, then edit the two matrices. Adding or deleting a space clears the probe because its coordinates have changed.
+
+Gluing compares restrictions of a direct sum. Tensor examples test simultaneous vanishing on a tensor product. Both compute exact kernels over ℚ with up to twelve ambient coordinates and twelve active rows. Send the current matrix to C1 in degree zero or an integral matrix to C2. Save and reopen the mathematical system as .sections. JSON includes witnesses. Lean checks the concrete C1 frame equations. The Workbench dimension is a snapshot.

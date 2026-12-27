@@ -1,3 +1,4 @@
+import { sectionUI } from './sections-ui.ts'
 import { arithmeticUI } from './arithmetic-ui.ts'
 import { cohomologyUI } from './cohomology.ts'
 import { feynmanUI } from './feynman.ts'
@@ -517,6 +518,7 @@ export function benchUI(send: ((matrix: number[]) => void) | undefined) {
   $('openC2').onclick = integers.open
   const cochains = cohomologyUI(insertLab, integers.fromDegree)
   $('openC1').onclick = cochains.open
+  $('openC3').onclick = sectionUI(insertLab, (s) => cochains.fromGraph(s, 0), integers.fromDegree)
   const openQED = feynmanUI(insertLab, cochains.fromGraph)
   $('openQED').onclick = openQED
   const openProof = proofDiagram()

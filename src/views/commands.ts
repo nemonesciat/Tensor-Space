@@ -117,6 +117,7 @@ export function commands(focus: (i: number) => void, world: () => void, explorer
     for (const [id, title, hint] of [
       ['addNode', 'Add object', 'Build a schematic node'],
       ['newSheet', 'Tensor sheet', 'Edit indexed components'],
+      ['openC3', 'Synthetic geometry', 'Sections, seams and joint kernels'],
       ['openC2', 'Arithmetic modules', 'Smith, Hermite, prime powers and intersections'],
       ['openC1', 'Cohomology', 'Complexes, exactness, obstructions and quotient witnesses'],
       ['openQED', 'Feynman diagrams', 'QED atlas, amplitudes and momentum routing'],

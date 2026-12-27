@@ -119,6 +119,49 @@ test('C2 switches primes and powers, edits lattice data and sends snapshots', ()
     w.close()
   }
 })
+test('C3 joins sections, detects a twist, protects drafts and exports the same map', () => {
+  const { w, el, errors } = syntheticWorkbench('sections-107.html')
+  try {
+    w.HTMLElement.prototype.scrollTo = () => {}
+    w.eval(w.document.querySelector('script').textContent)
+    const panel = el('sectionLab'),
+      q = (k) => panel.querySelector('[data-' + k + ']')
+    assert.equal(panel.hidden, false)
+    assert.match(q('count').textContent, /2 surviving/)
+    q('toggle="2"').click()
+    assert.match(q('count').textContent, /1 surviving/)
+    assert.match(q('status').textContent, /Fails on CA/)
+    q('v="0"').click()
+    assert.match(q('status').textContent, /Survives/)
+    q('lost').click()
+    assert.match(q('status').textContent, /Fails on CA/)
+    q('c1').click()
+    assert.equal(el('cochainLab').hidden, false)
+    q('c2').click()
+    assert.equal(el('arithmeticLab').hidden, false)
+    q('code').value = 'bad'
+    q('toggle="2"').click()
+    assert.equal(q('toggle="2"').checked, true)
+    q('run').click()
+    assert.match(q('note').textContent, /Begin/)
+    q('new').click()
+    assert.equal(q('code').value, 'bad')
+    q('revert').click()
+    q('new').click()
+    q('add').click()
+    for (const name of ['A', 'B']) {
+      const node = q('space="' + name + '"')
+      q('space').ownerSVGElement.setPointerCapture = () => {}
+      node.dispatchEvent(new w.Event('pointerdown', { bubbles: true }))
+      node.dispatchEvent(new w.Event('pointerup', { bubbles: true }))
+    }
+    assert.match(q('code').value, /seam C A B/)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})
+
 test('the QED link opens the editor on the visible Workbench without a modal', () => {
   const { w, el, errors } = syntheticWorkbench('qed-104.html')
   try {
