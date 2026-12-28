@@ -66,7 +66,9 @@ Today [archive.ts](src/project/archive.ts) prepares workspace sections before ap
 
 **0.113.** The Adaptive Observer and Instrument Laboratory checks forward decision graphs on every member of the finite matrix family. Compare the sample, mean, worst case and solved count against pinned wiring and exact finite decision-tree benchmarks. [Instrument contract](https://github.com/nemonesciat/TensorScript/wiki/Adaptive-Instruments)
 
-**Next experiment.** Extend observation to a finite cover. Compare a fixed seam scan with adaptive queries. Record the input promises, inspected entries and a mismatched restriction as a witness. Separate detecting failure, constructing a global section and repairing data. Track setup, repeated reads and invalidation separately, and require independent lower bounds for optimality claims. [Instrument cost research note](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/notes/visibility/instrument-cost.md)
+**0.114.** Geometric Observer compares fixed and adaptive seam inspections on connected graphs with signed rank-one transports. Reconstruct a section, highlight a negative cycle or compare indistinguishable completions. Replay the complete experiment in rational descent. [Model and limits](https://github.com/nemonesciat/TensorScript/wiki/Geometric-Observer)
+
+**Next experiment.** Extend to higher-rank restrictions and compare the cost of reading a seam with the cost of changing it. Record the input promises, inspected entries and a mismatched restriction as a witness. Separate detecting failure, constructing a global section and repairing data. Track setup, repeated reads and invalidation separately, and require independent lower bounds for optimality claims. [Instrument cost research note](https://github.com/nemonesciat/Arithmetic-Tensor-Geometry/blob/main/notes/visibility/instrument-cost.md)
 
 
 0.110 adds synchronized multi-window editing, named browser layouts and a project display plan. Next investigate portable monitor remapping and linked sessions with explicit conflict handling.

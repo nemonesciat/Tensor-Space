@@ -211,29 +211,31 @@ export function library(launch: (l: Lesson) => void, webgl: boolean) {
     else if (!dialog.open) dialog.showModal()
   }
   window.addEventListener('hashchange', start)
-  const direct = location.pathname.endsWith('/instrument-113.html')
-    ? 'openInstrument'
-    : location.pathname.endsWith('/observe-112.html')
-      ? 'openObserver'
-      : location.pathname.endsWith('/linked-111.html')
-        ? 'openLinked'
-        : location.pathname.endsWith('/displays-110.html')
-          ? 'displayManager'
-          : location.pathname.endsWith('/descent-109.html')
-            ? 'openDescent'
-            : location.pathname.endsWith('/covers-108.html')
-              ? 'openCover'
-              : location.pathname.endsWith('/sections-107.html')
-                ? 'openC3'
-                : location.pathname.endsWith('/arithmetic-106.html')
-                  ? 'openC2'
-                  : location.pathname.endsWith('/cohomology-105.html')
-                    ? 'openC1'
-                    : location.pathname.endsWith('/qed-104.html')
-                      ? 'openQED'
-                      : location.pathname.endsWith('/proof-103.html')
-                        ? 'openDiagramProof'
-                        : null
+  const direct = location.pathname.endsWith('/geometry-observer-114.html')
+    ? 'openGeometric'
+    : location.pathname.endsWith('/instrument-113.html')
+      ? 'openInstrument'
+      : location.pathname.endsWith('/observe-112.html')
+        ? 'openObserver'
+        : location.pathname.endsWith('/linked-111.html')
+          ? 'openLinked'
+          : location.pathname.endsWith('/displays-110.html')
+            ? 'displayManager'
+            : location.pathname.endsWith('/descent-109.html')
+              ? 'openDescent'
+              : location.pathname.endsWith('/covers-108.html')
+                ? 'openCover'
+                : location.pathname.endsWith('/sections-107.html')
+                  ? 'openC3'
+                  : location.pathname.endsWith('/arithmetic-106.html')
+                    ? 'openC2'
+                    : location.pathname.endsWith('/cohomology-105.html')
+                      ? 'openC1'
+                      : location.pathname.endsWith('/qed-104.html')
+                        ? 'openQED'
+                        : location.pathname.endsWith('/proof-103.html')
+                          ? 'openDiagramProof'
+                          : null
   if (direct && !location.hash) {
     $('benchTab').click()
     $(direct).click()

@@ -229,3 +229,20 @@ Choose **Build → Adaptive instruments** or [open the demonstration](https://ne
 6. Project saves retain the instrument and pinned comparison. **Export JSON** includes the active gates and full sample for **Import** or TensorScript. Run `tsr instrument observer.instrument.json` to reproduce the measurements. JSON gates and entries use offsets starting at zero.
 
 The mean weights all 512 inputs equally. The worst price is the most spent on one input. Incomplete rows count price through the failed stops too. Compare solved counts first. Stop decodes from the full read history. Only fresh reads are priced. See [the TensorScript wiki](https://github.com/nemonesciat/TensorScript/wiki/Adaptive-Instruments) for the two optimization recurrences and their limits.
+
+## Geometric Observer
+
+Choose **Build → Geometric observer**. The diagram is a graph of patches and overlaps. Triangular loops have no filled face. Each seam transports a rational scalar unchanged or with its sign reversed. We require +1 on the first patch. Without that condition the zero section would always work.
+
+### Detect a failure
+
+1. Open **Two loops · obstruction**. There are 128 possible sign patterns. Initially 32 extend. Read AB and BC, then AC by clicking their labels. Each costs one.
+2. The orange cycle returns −1 where +1 is required. Stop here. The total cost is 3, and the unread signs cannot undo this contradiction. Hide any of those three readings to see two possible completions with different outcomes.
+3. Compare that sample with the best mean over independent fair signs. The left loop always costs 3 to inspect. Half the time it passes and the second loop costs 6 more. The mean is 6. Every fixed mask deciding existence must cover both loops and costs 9. Neither plan needs the bridge CD.
+4. Try **Two loops · compatible** and **Finish · best mean**. After spending 9 you know the section exists. Switch to **Reconstruct section**. Only the bridge is missing. Reading it costs another 9 and determines the three signs on the right.
+
+### Design another experiment
+
+Edit the graph with one line per seam, for example **AB -1 3**. The fields are patch pair in alphabetical order, sign and price. Use one to nine distinct seams on a connected graph. Applying resets the reads. Hide and undo adjust the current mask, with no permanent charge for earlier experiments. The two recommendation buttons minimize conditional mean and worst remaining costs separately. The hindsight panel uses the actual hidden signs.
+
+Save the project or export the full input and visible mask with **Export JSON**. Replay with `tsr geometric-observer seams.observer.json`. The verification panel reveals all seams. Open the full equations in Sheaves to inspect the final rational solution or detector. This replaces the current Sheaves example and protects unrun source edits. [TensorScript reference](https://github.com/nemonesciat/TensorScript/wiki/Geometric-Observer)

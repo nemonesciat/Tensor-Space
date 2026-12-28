@@ -1710,3 +1710,72 @@ test('adaptive instrument wires branches, rejects early stops and restores proje
     w.close()
   }
 })
+
+test('geometric observer distinguishes obstruction detection from reconstruction and exports descent', async () => {
+  const { w, el, errors } = syntheticWorkbench('geometry-observer-114.html')
+  try {
+    w.eval(w.document.querySelector('script').textContent)
+    const p = el('geometricLab'),
+      q = (k) => p.querySelector('[data-' + k + ']')
+    assert.equal(p.hidden, false)
+    assert.match(q('count').textContent, /32 of 128/)
+    const pick = (e) =>
+      q('world')
+        .querySelector('[data-edge="' + e + '"]')
+        .dispatchEvent(new w.MouseEvent('click'))
+    pick('AB')
+    q('next').click()
+    q('next').click()
+    assert.match(q('answer').textContent, /cannot extend/)
+    assert.match(q('spent').textContent, /Spent 3/)
+    assert.match(q('certificate').textContent, /A → B → C → A/)
+    assert.equal(q('next').disabled, true)
+    q('send').click()
+    const sheaf = el('descentLab')
+    assert.equal(sheaf.hidden, false)
+    assert.match(sheaf.querySelector('[data-values]').textContent, /Detector/)
+    const code = sheaf.querySelector('[data-code]')
+    code.value = 'editing'
+    q('send').click()
+    assert.equal(code.value, 'editing')
+    assert.match(q('message').textContent, /draft/)
+    q('demo').selectedIndex = 1
+    q('demo').dispatchEvent(new w.Event('change'))
+    q('finish').click()
+    assert.match(q('spent').textContent, /Spent 9/)
+    assert.match(q('answer').textContent, /guaranteed/)
+    assert.equal(q('next').disabled, true)
+    q('goal').value = 'reconstruct'
+    q('goal').dispatchEvent(new w.Event('change'))
+    assert.match(q('next').textContent, /CD/)
+    pick('CD')
+    assert.match(q('certificate').textContent, /F = -1/)
+    q('editor').value = 'AB 1 2\nCD 1 1'
+    q('apply').click()
+    assert.match(q('error').textContent, /Connect/)
+    assert.match(q('certificate').textContent, /F = -1/)
+    let saved
+    w.Blob = Blob
+    w.URL.createObjectURL = (b) => {
+      saved = b
+      return 'blob:local'
+    }
+    w.URL.revokeObjectURL = () => {}
+    w.HTMLAnchorElement.prototype.click = () => {}
+    q('export').click()
+    assert.equal(JSON.parse(await saved.text()).visible.length, 7)
+    sheaf.querySelector('[data-revert]').click()
+    const project = el('projectDialog')
+    project.querySelector('[data-write]').click()
+    assert.equal(JSON.parse(await saved.text()).sections.geometricObserver.goal, 'reconstruct')
+    q('hide').click()
+    const file = project.querySelector('input[type=file]')
+    Object.defineProperty(file, 'files', { get: () => [saved] })
+    project.showModal()
+    await file.onchange()
+    assert.match(q('certificate').textContent, /F = -1/)
+    assert.deepEqual(errors, [])
+  } finally {
+    w.close()
+  }
+})

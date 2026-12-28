@@ -240,3 +240,9 @@ if (digest(readFileSync(target + 'reconstruct.ts', 'utf8')) !== reconstruction.s
 const instrument = JSON.parse(readFileSync(target + 'instrument-pin.json', 'utf8'))
 if (digest(readFileSync(target + 'instrument.ts', 'utf8')) !== instrument.sha)
   throw Error('Instrument differs from ' + instrument.commit)
+
+for (const name of ['binary-policy', 'geometric-observer']) {
+  const pin = JSON.parse(readFileSync(target + name + '-pin.json', 'utf8'))
+  if (digest(readFileSync(target + name + '.ts', 'utf8')) !== pin.sha)
+    throw Error(name + ' differs from ' + pin.commit)
+}

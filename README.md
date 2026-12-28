@@ -2,6 +2,8 @@
 
 [Tensor Space home](https://nemonesciat.github.io/Tensor-Space/) · **[Launch Tensor Space](https://nemonesciat.github.io/Tensor-Space/app.html)**
 
+[Geometric Observer · 0.114](https://nemonesciat.github.io/Tensor-Space/geometry-observer-114.html) · Price a gluing obstruction, reveal a negative loop and reconstruct a normalized section. [Experiment guide](docs/STUDIO.md#geometric-observer)
+
 [Adaptive instruments · 0.113](https://nemonesciat.github.io/Tensor-Space/instrument-113.html) · Wire zero and nonzero branches, replay counterexamples, and compare two policies with optimal read costs. [Guide](docs/STUDIO.md#adaptive-instruments)
 
 [Observation Laboratory · 0.112](https://nemonesciat.github.io/Tensor-Space/observe-112.html) · Reveal tensor entries, compare witnesses and price the reads. [Experiment guide](docs/STUDIO.md#observation-laboratory)

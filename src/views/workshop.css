@@ -470,3 +470,23 @@
 .instrument [data-failure] button {white-space:pre-wrap;font:13px Consolas,monospace;margin-right:8px;max-width:45%}
 .instrument [data-trace] {font:13px/1.6 Consolas,monospace;color:#b1d7ff}
 @container (max-width:700px){.instSplit {grid-template-columns:minmax(0,1fr)}}
+
+.geoObserve {container-type:inline-size;min-width:0}
+.geoObserve .controls,.geoObserve [data-path]{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.geoSplit {display:grid;grid-template-columns: 1.65fr 1fr;gap:12px;margin:12px 0}
+.geoSplit section {min-width:0;padding:14px;background:#091728;border:1px solid #294258;border-radius:12px}
+.geoObserve h3,.geoObserve summary {color:#80eadc;margin:8px 0}
+.geoObserve summary {cursor:pointer}
+.geoObserve [data-world] {background:radial-gradient(ellipse,#143149,#06111e);border-radius:12px;margin:12px 0}
+.geoObserve [data-world] svg {display:block;width:100%;height:auto}
+.geoObserve [data-world] g[data-edge]:hover rect {fill:#385269}
+.geoObserve [data-answer] {font-size:19px;color:#81ebd5}
+.geoObserve [data-answer].blocked,.geoObserve [data-error],.geoObserve [data-message] {color:#ffb07e}
+.geoObserve [data-certificate],.geoObserve [data-spent] {padding:10px;background:#102739;border-radius:8px;margin-bottom:14px}
+.geoObserve [data-path] button[aria-pressed=true]{border-color:#62ddc8;background:#19443f}
+.geoObserve table {width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin:10px 0}
+.geoObserve td,.geoObserve th {padding:6px;border-bottom:1px solid #254258}
+.geoObserve tr>:first-child {text-align:left}
+.geoObserve pre {white-space:pre-wrap;overflow-wrap:anywhere}
+.geoObserve textarea {width:100%;display:block;box-sizing:border-box}
+@container (max-width:760px){.geoSplit {grid-template-columns:minmax(0,1fr)}}

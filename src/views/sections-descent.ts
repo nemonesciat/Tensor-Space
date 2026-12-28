@@ -244,5 +244,14 @@ export function descentUI(toC1: (s: string, k: number) => void) {
         setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       })
   run(descentExamples[0].source)
-  return open
+  return {
+    open,
+    inspect: (text: string) => {
+      if (el('code').value !== source)
+        throw Error('Run or revert the Sheaves draft before importing.')
+      run(text)
+      show(r.steps.length)
+      open()
+    },
+  }
 }
